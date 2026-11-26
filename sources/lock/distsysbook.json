@@ -1,0 +1,30 @@
+{
+  "id": "distsysbook",
+  "kind": "git",
+  "title": "Distributed systems for fun and profit (Mikito Takada)",
+  "domain": "distributed-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:18.832Z",
+  "urls": [
+    "https://github.com/mixu/distsysbook.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/mixu/distsysbook.git",
+      "final_url": null,
+      "path": "git/distsysbook",
+      "bytes": 4905135,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/mixu/distsysbook.git",
+  "git": {
+    "commit": "4c86e54b1e601790c7d5fcbb34da6bf1188740d8",
+    "commit_date": "2018-03-30T09:17:49-07:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "annotated-paper-implementations",
+  "kind": "git",
+  "title": "Annotated deep learning paper implementations (labml.ai)",
+  "domain": "deep-learning",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:15.191Z",
+  "urls": [
+    "https://github.com/labmlai/annotated_deep_learning_paper_implementations.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/labmlai/annotated_deep_learning_paper_implementations.git",
+      "final_url": null,
+      "path": "git/annotated-paper-implementations",
+      "bytes": 364757984,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/labmlai/annotated_deep_learning_paper_implementations.git",
+  "git": {
+    "commit": "db59a04a8a2c6af922f1656f8c0fd113dd9a51b8",
+    "commit_date": "2026-11-01T21:57:42-08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "license",
+    "text": "The MIT License (MIT)\n\nCopyright (c) 2020 Varuna Jayasiri\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Softwa"
+  }
+}

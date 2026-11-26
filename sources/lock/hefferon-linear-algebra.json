@@ -1,0 +1,23 @@
+{
+  "id": "hefferon-linear-algebra",
+  "kind": "file",
+  "title": "Linear Algebra (Jim Hefferon)",
+  "domain": "math/linear-algebra",
+  "license": "CC-BY-SA-2.5 OR GFDL",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:53.588Z",
+  "urls": [
+    "https://jheffero.w3.uvm.edu/linearalgebra/book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://jheffero.w3.uvm.edu/linearalgebra/book.pdf",
+      "final_url": "https://jheffero.w3.uvm.edu/linearalgebra/book.pdf",
+      "path": "files/hefferon-linear-algebra/book.pdf",
+      "bytes": 7626685,
+      "sha256": "5240f2782e645bc6351ad9eba69d8c19500142a5cca9c90450c17b3765a1a400",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

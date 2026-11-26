@@ -1,0 +1,23 @@
+{
+  "id": "evans-rosenthal-probability",
+  "kind": "file",
+  "title": "Probability and Statistics: The Science of Uncertainty (Evans & Rosenthal)",
+  "domain": "math/probability-statistics",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:16.878Z",
+  "urls": [
+    "http://www.utstat.toronto.edu/mikevans/jeffrosenthal/book.pdf"
+  ],
+  "items": [
+    {
+      "url": "http://www.utstat.toronto.edu/mikevans/jeffrosenthal/book.pdf",
+      "final_url": "https://utstat.utoronto.ca/mikevans/jeffrosenthal/book.pdf",
+      "path": "files/evans-rosenthal-probability/book.pdf",
+      "bytes": 18374586,
+      "sha256": "9c434679624d12084c243f647746dd3dbf5ea878ae15158e9de8c89126a5a65b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

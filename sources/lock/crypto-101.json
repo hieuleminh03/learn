@@ -1,0 +1,23 @@
+{
+  "id": "crypto-101",
+  "kind": "file",
+  "title": "Crypto 101",
+  "domain": "security",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:20:23.185Z",
+  "urls": [
+    "https://www.crypto101.io/Crypto101.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.crypto101.io/Crypto101.pdf",
+      "final_url": "https://www.crypto101.io/Crypto101.pdf",
+      "path": "files/crypto-101/Crypto101.pdf",
+      "bytes": 15656638,
+      "sha256": "527c06ac5a3e3c8f997327e76b7fa5f29caff689c55b44d7b049b77b0f209503",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

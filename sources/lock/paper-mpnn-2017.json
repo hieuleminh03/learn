@@ -1,0 +1,23 @@
+{
+  "id": "paper-mpnn-2017",
+  "kind": "file",
+  "title": "Neural Message Passing for Quantum Chemistry",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:26.708Z",
+  "urls": [
+    "https://arxiv.org/pdf/1704.01212"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1704.01212",
+      "final_url": "https://arxiv.org/pdf/1704.01212",
+      "path": "files/paper-mpnn-2017/1704.01212.pdf",
+      "bytes": 523413,
+      "sha256": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

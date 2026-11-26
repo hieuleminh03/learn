@@ -1,0 +1,23 @@
+{
+  "id": "paper-mamba-2023",
+  "kind": "file",
+  "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:28:31.509Z",
+  "urls": [
+    "https://arxiv.org/pdf/2312.00752"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2312.00752",
+      "final_url": "https://arxiv.org/pdf/2312.00752",
+      "path": "files/paper-mamba-2023/2312.00752.pdf",
+      "bytes": 1168615,
+      "sha256": "adf70ed1803c85b1899dec3e21f3af0b124411439e8654b840ea65f7b9f52b2e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

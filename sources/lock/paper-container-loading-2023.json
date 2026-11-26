@@ -1,0 +1,23 @@
+{
+  "id": "paper-container-loading-2023",
+  "kind": "file",
+  "title": "On-Demand Container Loading in Serverless Platforms",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:06:29.226Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/atc23-brooker.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/atc23-brooker.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/atc23-brooker.pdf",
+      "path": "files/paper-container-loading-2023/atc23-brooker.pdf",
+      "bytes": 3024250,
+      "sha256": "b7892006fc63fd97c1fe0ffe8f4408392d1fcdc7bf673d23d20d4473755eaad2",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

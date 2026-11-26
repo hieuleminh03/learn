@@ -1,0 +1,345 @@
+/* PDF reader: frame around PdfViewer island, styled through pdfv-* classes. */
+
+.reader-pdf {
+  grid-template-columns: 268px minmax(0, 1fr);
+}
+.reader-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reader-solo .reader-nav,
+.shell-reader:has(~ #appMain .reader-solo) .nav-toggle {
+  display: none;
+}
+@media (min-width: 960px) {
+  .nav-collapsed .reader-pdf {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+}
+@media (max-width: 959px) {
+  .reader-pdf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pdf-stage {
+  min-width: 0;
+  height: calc(100dvh - var(--topbar-h) - var(--safe-top));
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--safe-top));
+  overflow: hidden;
+}
+
+.pdf-stage .pdfv {
+  height: 100%;
+  background: var(--bg);
+}
+
+/* Toolbar: crisp 1px hairline under top bar */
+.pdf-stage .pdfv-toolbar {
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 13px;
+}
+.pdf-stage .pdfv-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 1;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.pdf-stage .pdfv-toolbar button:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.pdf-stage .pdfv-zoom-out,
+.pdf-stage .pdfv-zoom-in,
+.pdf-stage .pdfv-find-prev,
+.pdf-stage .pdfv-find-next {
+  font-family: var(--font-mono);
+  font-size: 15px !important;
+  padding: 0 !important;
+}
+.pdf-stage .pdfv-toolbar input {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13px;
+}
+.pdf-stage .pdfv-toolbar input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+.pdf-stage .pdfv-pagenav {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--fg-3);
+  padding-right: 8px;
+  margin-right: 4px !important;
+  border-right: 1px solid var(--border);
+}
+.pdf-stage .pdfv-page-input {
+  width: 4.2em !important;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.pdf-stage .pdfv-page-total {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pdf-stage .pdfv-zoom-level {
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.pdf-stage .pdfv-fit[aria-pressed='true'] {
+  color: var(--fg);
+  background: var(--surface-2) !important;
+}
+.pdf-stage .pdfv-find {
+  flex: none;
+  margin-left: auto !important;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+.pdf-stage .pdfv-find-input {
+  width: 180px;
+}
+.pdf-stage .pdfv-find-count {
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-3);
+  text-align: center;
+}
+.pdf-stage .pdfv-dark-toggle {
+  border-color: var(--border) !important;
+  margin-left: 4px;
+}
+.pdf-stage .pdfv-dark-toggle::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+}
+.pdf-stage .pdfv-dark-toggle[aria-pressed='true'] {
+  color: var(--fg) !important;
+  background: var(--surface-2) !important;
+}
+.pdf-stage .pdfv-dark-toggle[aria-pressed='true']::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Outline / page list */
+.pdf-stage .pdfv-side {
+  padding: 16px 8px 32px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+}
+:root.focus-mode .pdf-stage .pdfv-side {
+  display: none;
+}
+.pdf-stage .pdfv-side::before {
+  content: attr(aria-label);
+  display: block;
+  margin: 0 0 8px 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.pdf-stage .pdfv-outline-list,
+.pdf-stage .pdfv-pagelist {
+  padding-left: 0 !important;
+}
+.pdf-stage .pdfv-outline-list .pdfv-outline-list {
+  margin-left: 12px !important;
+  padding-left: 6px !important;
+  border-left: 1px solid var(--border);
+}
+.pdf-stage .pdfv-outline-link,
+.pdf-stage .pdfv-pagelist-link {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 8px !important;
+  border-radius: var(--r-control);
+  color: var(--fg-2);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.pdf-stage .pdfv-outline-link:hover,
+.pdf-stage .pdfv-pagelist-link:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.pdf-stage .pdfv-outline-link:focus-visible,
+.pdf-stage .pdfv-pagelist-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pdf-stage .pdfv-side > .pdfv-outline-list > .pdfv-outline-item > .pdfv-outline-link {
+  color: var(--fg);
+  font-weight: 500;
+}
+.pdf-stage .pdfv-pagelist-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.pdf-stage .pdfv-pagelist-link[aria-current='page'] {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+/* Page area */
+.pdf-stage .pdfv-scroller {
+  background: var(--bg);
+  -webkit-overflow-scrolling: touch;
+}
+.pdf-stage .pdfv-scroller:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pdf-stage .pdfv-page {
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 3px rgb(0 0 0 / 0.05);
+}
+:root[data-theme='dark'] .pdf-stage .pdfv-page {
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+/* Comfortable inverted dark-page mode (softened graphite instead of harsh pure black) */
+.pdf-stage .pdfv-dark .pdfv-page {
+  background: #141518;
+  filter: invert(0.92) hue-rotate(180deg) contrast(0.96);
+}
+
+.pdf-stage .pdfv-error {
+  margin: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--danger);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--fg-2);
+}
+
+@media (max-width: 720px) {
+  .pdf-stage .pdfv-side {
+    display: none;
+  }
+  .pdf-stage .pdfv-find-input {
+    width: 112px;
+  }
+}
+
+/* Small screens (Samsung A14 5G): clean single-row toolbar + "⋯" popover */
+.pdf-more {
+  display: none;
+}
+@media (max-width: 640px) {
+  .pdf-stage .pdfv-toolbar {
+    overflow: visible;
+    padding: 0 48px 0 8px;
+    min-height: 46px;
+  }
+  .pdf-stage .pdfv-toolbar button {
+    min-width: 34px;
+    height: 34px;
+  }
+  .pdf-stage .pdfv-toolbar input {
+    height: 34px;
+  }
+  .pdf-stage :is(.pdfv-zoom-out, .pdfv-zoom-in, .pdfv-zoom-level, .pdfv-fit, .pdfv-dark-toggle) {
+    display: none !important;
+  }
+  .pdf-stage .pdfv-find {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0 !important;
+    padding-left: 4px;
+    border-left: 0;
+  }
+  .pdf-stage .pdfv-find-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 56px;
+  }
+  .pdf-stage .pdfv-find-count:empty {
+    display: none;
+  }
+  .pdf-more {
+    display: block;
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 20;
+  }
+  .pdf-more-pop {
+    position: absolute;
+    top: 42px;
+    right: 0;
+    display: grid;
+    gap: 8px;
+    width: 232px;
+    padding: 12px;
+    border-radius: var(--r-panel);
+  }
+  .pdf-more-pop[hidden] {
+    display: none;
+  }
+  .pdf-more-zoom {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 6px;
+  }
+  .pdf-more-zoom .label {
+    margin: 0;
+  }
+  .pdf-more-level {
+    min-width: 44px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--fg-2);
+  }
+  .pdf-more-pop .btn {
+    justify-content: center;
+  }
+  .pdf-more-pop [aria-pressed='true'] {
+    border-color: var(--fg);
+    background: var(--surface-2);
+  }
+}

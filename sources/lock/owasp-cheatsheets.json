@@ -1,0 +1,33 @@
+{
+  "id": "owasp-cheatsheets",
+  "kind": "git",
+  "title": "OWASP Cheat Sheet Series",
+  "domain": "security",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:43.937Z",
+  "urls": [
+    "https://github.com/OWASP/CheatSheetSeries.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/OWASP/CheatSheetSeries.git",
+      "final_url": null,
+      "path": "git/owasp-cheatsheets",
+      "bytes": 42010368,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/OWASP/CheatSheetSeries.git",
+  "git": {
+    "commit": "05861f28ed88269db390afeb67486abc0adfc076",
+    "commit_date": "2026-11-25T00:08:15-08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "# Attribution-ShareAlike 4.0 International\n\n// SPDX-License-Identifier: CC-BY-SA-4.0\n\nCreative Commons Corporation (“Creative Commons”) is not a law firm and does not provide legal services or legal a"
+  }
+}

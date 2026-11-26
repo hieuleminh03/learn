@@ -1,0 +1,23 @@
+{
+  "id": "paper-layernorm-2016",
+  "kind": "file",
+  "title": "Layer Normalization",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:20:27.181Z",
+  "urls": [
+    "https://arxiv.org/pdf/1607.06450"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1607.06450",
+      "final_url": "https://arxiv.org/pdf/1607.06450",
+      "path": "files/paper-layernorm-2016/1607.06450.pdf",
+      "bytes": 612446,
+      "sha256": "c464f839fb8d59f7fde92f9b4caa67c2d1f2f196b88f93fb60502249df0aaef7",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

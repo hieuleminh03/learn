@@ -1,0 +1,23 @@
+{
+  "id": "corral-vector-calculus",
+  "kind": "file",
+  "title": "Vector Calculus (Michael Corral)",
+  "domain": "math/calculus",
+  "license": "GFDL",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:24.520Z",
+  "urls": [
+    "https://www.mecmath.net/VectorCalculus.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.mecmath.net/VectorCalculus.pdf",
+      "final_url": "https://www.mecmath.net/VectorCalculus.pdf",
+      "path": "files/corral-vector-calculus/VectorCalculus.pdf",
+      "bytes": 2707451,
+      "sha256": "73c899d67fec43c2b7748780300a74f0184b43543d5730a27d21ff6a5167d1aa",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

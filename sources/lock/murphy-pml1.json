@@ -1,0 +1,23 @@
+{
+  "id": "murphy-pml1",
+  "kind": "file",
+  "title": "Probabilistic Machine Learning: An Introduction (Kevin Murphy)",
+  "domain": "ml",
+  "license": "CC-BY-NC-ND-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:40.093Z",
+  "urls": [
+    "https://github.com/probml/pml-book/releases/latest/download/book1.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/probml/pml-book/releases/latest/download/book1.pdf",
+      "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/324201721/ff6466ff-fe63-4f15-9ef2-ccfa22323ba3?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-25T18%3A52%3A58Z&rscd=attachment%3B+filename%3Dbook1.pdf&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-25T17%3A52%3A41Z&ske=2026-11-25T18%3A52%3A58Z&sks=b&skv=2018-11-09&sig=0FdR3tEp8IgpGGEtBPKS4tBKnNASjb4zUp%2Fi0IOjDVY%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTYzMjI3MCwibmJmIjoxNzk1NjMwNDcwLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.6Zepbzw1DD2_wM2lIOI8Q4MWcZuiSsRKjLo4NOt0LEk&response-content-disposition=attachment%3B%20filename%3Dbook1.pdf&response-content-type=application%2Foctet-stream",
+      "path": "files/murphy-pml1/book1.pdf",
+      "bytes": 92323940,
+      "sha256": "89749245bc8065d7575f990815c621a091de3facca1585168fc0369542742dcf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-monarch-2020",
+  "kind": "file",
+  "title": "Monarch: Planet-Scale In-Memory Time Series Database",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:51.736Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol13/p3181-adams.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol13/p3181-adams.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol13/p3181-adams.pdf",
+      "path": "files/paper-monarch-2020/p3181-adams.pdf",
+      "bytes": 980483,
+      "sha256": "4e7f37dcdfd20ffc2564d969ce41dca275495e22ac78d4ac3f0ffc026f4f8c9f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

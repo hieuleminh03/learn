@@ -1,0 +1,23 @@
+{
+  "id": "paper-rope-2021",
+  "kind": "file",
+  "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:24:21.774Z",
+  "urls": [
+    "https://arxiv.org/pdf/2104.09864"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2104.09864",
+      "final_url": "https://arxiv.org/pdf/2104.09864",
+      "path": "files/paper-rope-2021/2104.09864.pdf",
+      "bytes": 599289,
+      "sha256": "e9a481fbe1c8a20b7b1fa566b13102a1896c7829fa9a8b4c80528452a5ddaf79",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-calvin-2012",
+  "kind": "file",
+  "title": "Calvin: Fast Distributed Transactions for Partitioned Database Systems",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:58:12.624Z",
+  "urls": [
+    "https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf",
+      "final_url": "https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf",
+      "path": "files/paper-calvin-2012/calvin-sigmod12.pdf",
+      "bytes": 544074,
+      "sha256": "097cba7ed0b4500ffd78f3544da23c1561770cbf5bb45aeb7ea89faa25ad6924",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

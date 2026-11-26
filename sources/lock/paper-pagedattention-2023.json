@@ -1,0 +1,23 @@
+{
+  "id": "paper-pagedattention-2023",
+  "kind": "file",
+  "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:28:15.945Z",
+  "urls": [
+    "https://arxiv.org/pdf/2309.06180"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2309.06180",
+      "final_url": "https://arxiv.org/pdf/2309.06180",
+      "path": "files/paper-pagedattention-2023/2309.06180.pdf",
+      "bytes": 1459631,
+      "sha256": "55b3b324d779a67c59dac2519445e3b07c14e6ff5c656fadb47a3d7b5997469e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "murphy-pml2",
+  "kind": "file",
+  "title": "Probabilistic Machine Learning: Advanced Topics (Kevin Murphy)",
+  "domain": "ml",
+  "license": "CC-BY-NC-ND-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:37.966Z",
+  "urls": [
+    "https://github.com/probml/pml2-book/releases/latest/download/book2.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/probml/pml2-book/releases/latest/download/book2.pdf",
+      "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/464291578/96119696-a79c-4b9d-8dc3-6976b42286bd?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-25T19%3A12%3A04Z&rscd=attachment%3B+filename%3Dbook2.pdf&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-25T18%3A11%3A09Z&ske=2026-11-25T19%3A12%3A04Z&sks=b&skv=2018-11-09&sig=xWuVvbiUBoKWzpLDZIUSpLpGw8R99FkwYJAoNjWgP1g%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTYzNDI0NywibmJmIjoxNzk1NjMwNjQ3LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.POF2FN-NoKCB9dZ_B5CG326N20A_AQOBjr43GeqS_Ks&response-content-disposition=attachment%3B%20filename%3Dbook2.pdf&response-content-type=application%2Foctet-stream",
+      "path": "files/murphy-pml2/book2.pdf",
+      "bytes": 151421194,
+      "sha256": "54d6bfa8cc4a367bb553bea1c5127ca63696a9655b2ca1f6137a8584dccfdbaf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}

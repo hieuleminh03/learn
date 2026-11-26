@@ -1,0 +1,23 @@
+{
+  "id": "architecture-of-a-database-system",
+  "kind": "file",
+  "title": "Architecture of a Database System (Hellerstein, Stonebraker, Hamilton)",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:48:58.217Z",
+  "urls": [
+    "https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf",
+      "final_url": "https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf",
+      "path": "files/architecture-of-a-database-system/fntdb07-architecture.pdf",
+      "bytes": 931364,
+      "sha256": "f922de7ac782e8c5e075b03adf8f4bffc29bd5edb52bd19ac407c5110a7c1fc2",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

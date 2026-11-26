@@ -1,0 +1,11 @@
+---
+import { domainDot, domainLabel } from './view';
+
+interface Props {
+  domain: string;
+  label?: string;
+}
+const { domain, label = domainLabel(domain) } = Astro.props;
+---
+
+<span class="tag"><span class="dot" style={domainDot(domain)}></span><span class="tag-label">{label}</span></span>

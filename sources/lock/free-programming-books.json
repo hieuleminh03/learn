@@ -1,0 +1,33 @@
+{
+  "id": "free-programming-books",
+  "kind": "git",
+  "title": "Free Programming Books",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:41.203Z",
+  "urls": [
+    "https://github.com/EbookFoundation/free-programming-books.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/EbookFoundation/free-programming-books.git",
+      "final_url": null,
+      "path": "git/free-programming-books",
+      "bytes": 3218109,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/EbookFoundation/free-programming-books.git",
+  "git": {
+    "commit": "53ea9c736e54178c7a4d64ea3a1c8fc51b185723",
+    "commit_date": "2026-11-25T11:23:45-05:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Attribution 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and\ndoes not provide legal s"
+  }
+}

@@ -1,0 +1,306 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import StatusTick from '../components/StatusTick.astro';
+import Tag from '../components/Tag.astro';
+import { AVAILABILITY, paperDomain } from '../components/view';
+import { getPapers, paperOfDay } from '../lib/aggregate';
+
+const q = Astro.url.searchParams;
+const domain = q.get('domain') === 'systems' || q.get('domain') === 'ml' ? q.get('domain')! : '';
+const unread = q.get('unread') === '1';
+const order = q.get('order') === 'old' ? 'old' : 'new';
+const all = getPapers();
+const papers = all.filter((p) => (!domain || p.domain === `papers/${domain}`) && (!unread || p.status !== 'done'));
+const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => (order === 'new' ? (b ?? 0) - (a ?? 0) : (a ?? 0) - (b ?? 0)));
+const pod = paperOfDay();
+const link = (patch: Record<string, string>) => {
+  const p = new URLSearchParams({ ...(domain ? { domain } : {}), ...(unread ? { unread: '1' } : {}), ...(order === 'old' ? { order } : {}), ...patch });
+  for (const [k, v] of [...p]) if (!v) p.delete(k);
+  const s = p.toString();
+  return s ? `/papers?${s}` : '/papers';
+};
+const read = all.filter((p) => p.status === 'done').length;
+---
+
+<AppShell title="Papers" nav="papers">
+  <main class="page">
+    <header class="page-head">
+      <p class="kicker">Papers</p>
+      <h1 class="page-title">Papers</h1>
+      <p class="meta page-sub">{all.length} papers · {read} read</p>
+    </header>
+
+    {
+      pod && (
+        <section class="panel pod" aria-labelledby="pod-h">
+          <p class="label" id="pod-h">
+            Paper of the day
+          </p>
+          <a class="pod-title serif" href={pod.href}>
+            {pod.title}
+          </a>
+          <p class="pod-meta">
+            <span class="mono">{pod.year ?? 'n.d.'}</span>
+            <Tag domain={pod.domain} label={paperDomain(pod.domain)} />
+            {pod.pages && <span class="count">{pod.pages} pp.</span>}
+          </p>
+          <a class="btn btn-primary btn-sm" href={pod.href}>
+            {pod.status === 'reading' ? `Continue${pod.page ? ` at p. ${pod.page}` : ''}` : 'Open PDF'} <Icon name="arrow-right" />
+          </a>
+        </section>
+      )
+    }
+
+    <nav class="papers-tools" aria-label="Filters">
+      <label class="papers-q">
+        <Icon name="search" />
+        <span class="sr-only">Filter papers</span>
+        <input class="field" type="search" id="papers-filter" placeholder="Filter by title or year…" autocomplete="off" />
+      </label>
+      <div class="tabs" role="group" aria-label="Domain">
+        <a href={link({ domain: '' })} aria-current={domain === '' ? 'true' : undefined}>All</a>
+        <a href={link({ domain: 'systems' })} aria-current={domain === 'systems' ? 'true' : undefined}>Systems</a>
+        <a href={link({ domain: 'ml' })} aria-current={domain === 'ml' ? 'true' : undefined}>ML</a>
+      </div>
+      <div class="tabs" role="group" aria-label="Status">
+        <a href={link({ unread: unread ? '' : '1' })} aria-current={unread ? 'true' : undefined}>Unread only</a>
+      </div>
+      <span class="papers-gap"></span>
+      <div class="tabs" role="group" aria-label="Order">
+        <a href={link({ order: '' })} aria-current={order === 'new' ? 'true' : undefined}>Newest first</a>
+        <a href={link({ order: 'old' })} aria-current={order === 'old' ? 'true' : undefined}>Oldest first</a>
+      </div>
+    </nav>
+
+    {
+      papers.length === 0 ? (
+        <EmptyState title="No papers match these filters.">
+          <a slot="actions" class="btn" href="/papers">
+            Show all papers
+          </a>
+        </EmptyState>
+      ) : (
+        <>
+          <div class="timeline" id="papers-timeline">
+            {years.map((y) => (
+              <section class="year" data-year-group>
+                <h2 class="year-h mono">{y ?? 'n.d.'}</h2>
+                <ol class="rows" role="list">
+                  {papers
+                    .filter((p) => p.year === y)
+                    .map((p) => {
+                      const missing = p.sourceStatus !== 'ok';
+                      return (
+                        <li class="paper-item" data-search={`${p.title} ${p.year ?? ''}`.toLowerCase()}>
+                          <a class="row paper-row" href={missing ? `/s/${p.id}` : p.href}>
+                            <span class="paper-main">
+                              <span class="paper-title serif">{p.title}</span>
+                              <span class="paper-mobile-meta count">
+                                {paperDomain(p.domain)}
+                                {missing ? ` · ${AVAILABILITY[p.sourceStatus]}` : p.page ? ` · p. ${p.page}${p.pages ? `/${p.pages}` : ''}` : p.pages ? ` · ${p.pages} pp.` : ''}
+                              </span>
+                            </span>
+                            <span class="paper-domain">
+                              <Tag domain={p.domain} label={paperDomain(p.domain)} />
+                            </span>
+                            <span class="count paper-prog">
+                              {missing ? AVAILABILITY[p.sourceStatus] : p.page ? `p. ${p.page}${p.pages ? `/${p.pages}` : ''}` : p.pages ? `${p.pages} pp.` : ''}
+                            </span>
+                            {missing ? <StatusTick status={p.sourceStatus === 'failed' ? 'failed' : 'missing'} /> : <StatusTick status={p.status} />}
+                            <span class="paper-open">{missing ? 'Details' : p.status === 'reading' ? 'Continue' : 'Open'}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                </ol>
+              </section>
+            ))}
+          </div>
+          <div id="papers-empty" hidden>
+            <div class="empty">
+              <p class="empty-title">No papers match this search.</p>
+              <div class="empty-actions"><button type="button" class="btn" id="papers-clear">Clear search</button></div>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </main>
+</AppShell>
+
+<style>
+  .pod {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 20px 24px 24px;
+    margin-bottom: 32px;
+  }
+  .pod .label {
+    margin: 0;
+  }
+  .pod-title {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .pod-title:hover {
+    color: var(--accent);
+  }
+  .pod-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--fg-2);
+  }
+  .papers-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .papers-q {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 240px;
+    color: var(--fg-3);
+  }
+  .papers-q :global(.icon) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .papers-q input {
+    width: 100%;
+    padding-left: 32px;
+  }
+  .papers-tools .tabs a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .papers-gap {
+    flex: 1;
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .year + .year:not([hidden]) {
+    margin-top: 24px;
+  }
+  .year-h {
+    padding-top: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--fg-2);
+    position: sticky;
+    top: calc(var(--topbar-h) + 8px);
+    align-self: start;
+  }
+  .paper-row {
+    grid-template-columns: minmax(0, 1fr) 140px 90px 14px 72px;
+    min-height: 48px;
+  }
+  .paper-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .paper-mobile-meta {
+    display: none;
+  }
+  .paper-title {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .paper-row:hover .paper-title {
+    color: var(--accent);
+  }
+  .paper-prog {
+    text-align: right;
+  }
+  .paper-open {
+    font-size: 13px;
+    color: var(--fg-2);
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .pod {
+      padding: 16px 18px 18px;
+      margin-bottom: 24px;
+    }
+    .pod-title {
+      font-size: 20px;
+      line-height: 1.3;
+    }
+    .papers-q {
+      flex: 1 1 100%;
+    }
+    .year {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+    .year-h {
+      position: static;
+      padding-top: 0;
+    }
+    .paper-row {
+      grid-template-columns: minmax(0, 1fr) 14px;
+      padding: 10px 4px;
+    }
+    .paper-mobile-meta {
+      display: block;
+      font-size: 11.5px;
+    }
+    .paper-domain,
+    .paper-prog,
+    .paper-open {
+      display: none;
+    }
+    .papers-gap {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const input = document.getElementById('papers-filter') as HTMLInputElement | null;
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-year-group]')];
+  const empty = document.getElementById('papers-empty');
+
+  function apply() {
+    const q = (input?.value ?? '').trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const g of groups) {
+      let gShown = 0;
+      for (const li of g.querySelectorAll<HTMLLIElement>('li.paper-item')) {
+        const ok = !terms.length || terms.every((t) => li.dataset.search!.includes(t));
+        li.hidden = !ok;
+        if (ok) {
+          gShown++;
+          shown++;
+        }
+      }
+      g.hidden = gShown === 0;
+    }
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  input?.addEventListener('input', apply);
+  document.getElementById('papers-clear')?.addEventListener('click', () => {
+    if (input) input.value = '';
+    apply();
+  });
+</script>

@@ -1,0 +1,33 @@
+{
+  "id": "llms-from-scratch",
+  "kind": "git",
+  "title": "LLMs from Scratch: code and notebooks (Sebastian Raschka)",
+  "domain": "llm",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:23.615Z",
+  "urls": [
+    "https://github.com/rasbt/LLMs-from-scratch.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rasbt/LLMs-from-scratch.git",
+      "final_url": null,
+      "path": "git/llms-from-scratch",
+      "bytes": 9981134,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rasbt/LLMs-from-scratch.git",
+  "git": {
+    "commit": "edf9488fce0cab4762b877864e9c2a9a3ef6b5a5",
+    "commit_date": "2026-11-25T17:29:24Z",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.txt",
+    "text": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUC"
+  }
+}

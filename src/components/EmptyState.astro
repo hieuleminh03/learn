@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<div class="empty">
+  <p class="empty-title">{title}</p>
+  <slot />
+  {Astro.slots.has('actions') && <div class="empty-actions"><slot name="actions" /></div>}
+</div>

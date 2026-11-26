@@ -1,0 +1,33 @@
+{
+  "id": "awesome-scalability",
+  "kind": "git",
+  "title": "Awesome Scalability (engineering blog index)",
+  "domain": "catalog",
+  "license": "MIT",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:14.435Z",
+  "urls": [
+    "https://github.com/binhnguyennus/awesome-scalability.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/binhnguyennus/awesome-scalability.git",
+      "final_url": null,
+      "path": "git/awesome-scalability",
+      "bytes": 238567,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/binhnguyennus/awesome-scalability.git",
+  "git": {
+    "commit": "c9ca9f248d4dbbde63a8460188f6324f00f34ddd",
+    "commit_date": "2026-01-04T11:51:41+08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2019 Nguyễn Quốc Bình\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to "
+  }
+}

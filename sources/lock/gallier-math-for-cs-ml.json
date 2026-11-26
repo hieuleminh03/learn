@@ -1,0 +1,23 @@
+{
+  "id": "gallier-math-for-cs-ml",
+  "kind": "file",
+  "title": "Algebra, Topology, Differential Calculus, and Optimization Theory for CS and ML (Gallier & Quaintance)",
+  "domain": "math/ml-math",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:14.616Z",
+  "urls": [
+    "https://www.cis.upenn.edu/~jean/math-deep.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cis.upenn.edu/~jean/math-deep.pdf",
+      "final_url": "https://www.cis.upenn.edu/~jean/math-deep.pdf",
+      "path": "files/gallier-math-for-cs-ml/math-deep.pdf",
+      "bytes": 25333572,
+      "sha256": "ec4878a651583420f955726c32b56cbed89fa2af158827eeb1039bf211c13f2c",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

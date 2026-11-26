@@ -1,0 +1,266 @@
+{
+  "id": "jvm-anatomy-quarks",
+  "kind": "index",
+  "title": "JVM Runtime & GC Anatomy",
+  "domain": "programming",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:41.605Z",
+  "urls": [
+    "https://shipilev.net/jvm/anatomy-quarks/"
+  ],
+  "items": [
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/",
+      "path": "web/jvm-anatomy-quarks/_index.html",
+      "bytes": 45428,
+      "sha256": "9fcf65b3b7816d5ff3cd3f1d1881dec7ada6096acc353013d372e85ee6de142e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/1-lock-coarsening-for-loops",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/1-lock-coarsening-for-loops/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/1-lock-coarsening-for-loops/index.html",
+      "bytes": 40829,
+      "sha256": "81bb7a727daa96e394cffe7cf4e3bb54b62771356ce5e988a4c456cecc391aed",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/2-transparent-huge-pages",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/2-transparent-huge-pages/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/2-transparent-huge-pages/index.html",
+      "bytes": 44485,
+      "sha256": "7b108cc4b36614c1ef548e6dff357c68bd8537058504316b4b7104760693e177",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/3-gc-design-and-pauses",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/3-gc-design-and-pauses/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/3-gc-design-and-pauses/index.html",
+      "bytes": 44392,
+      "sha256": "c0adcd2436a44f636e4e06f94ec115cab71f630f60bec7c1eb6919c667bc5eb0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/4-tlab-allocation",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/4-tlab-allocation/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/4-tlab-allocation/index.html",
+      "bytes": 43321,
+      "sha256": "c5ee74c7fa4c2e4b5772ea3fc83775b008e2c87b344459a96752c5f0c950cf62",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/5-tlabs-and-heap-parsability",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/5-tlabs-and-heap-parsability/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/5-tlabs-and-heap-parsability/index.html",
+      "bytes": 40767,
+      "sha256": "12434483f79f4e32db3bcc56f0c095afec3ff22f050389faa3bc1e7d6daaa86e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/6-new-object-stages",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/6-new-object-stages/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/6-new-object-stages/index.html",
+      "bytes": 40636,
+      "sha256": "e48907a43c3adb051b74b58679f037ec4faba7ea72c5aeb4177fd64c960283cd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/7-initialization-costs",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/7-initialization-costs/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/7-initialization-costs/index.html",
+      "bytes": 48032,
+      "sha256": "a8da62ac4f250e6d1e45521fff3ef41e6893aa9dc48ee4948f86d360376a46ad",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/8-local-var-reachability",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/8-local-var-reachability/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/8-local-var-reachability/index.html",
+      "bytes": 45785,
+      "sha256": "2ec7b668239a0566dfd054c0c5d9dc1e559fde41e53c6b9cff5b395a9825ced0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/9-jni-critical-gclocker",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/9-jni-critical-gclocker/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/9-jni-critical-gclocker/index.html",
+      "bytes": 48819,
+      "sha256": "0407701b4c5b3091b728af0a2b14c9dbee58e0404603a636239a0b051e62f4e4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/10-string-intern",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/10-string-intern/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/10-string-intern/index.html",
+      "bytes": 49665,
+      "sha256": "29e07fcf2310291f2acfa60892b455fc45705dd265ae6c6aae48bf4c9d24635e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/11-moving-gc-locality",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/11-moving-gc-locality/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/11-moving-gc-locality/index.html",
+      "bytes": 47994,
+      "sha256": "b0a70c295b91b630394a4d7fc28042597d838b8e701b12628f705ccc9fff6272",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/12-native-memory-tracking",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/12-native-memory-tracking/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/12-native-memory-tracking/index.html",
+      "bytes": 53001,
+      "sha256": "736a927a49e3427b91d6d153ceeb1f8816c0842a586052e681df3842e8e250b8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/13-intergenerational-barriers",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/13-intergenerational-barriers/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/13-intergenerational-barriers/index.html",
+      "bytes": 43817,
+      "sha256": "d042bffc3cac9dda537af5d0973dce7527657b8dcd2f0363935f58e97429b8e4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/14-constant-variables",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/14-constant-variables/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/14-constant-variables/index.html",
+      "bytes": 43946,
+      "sha256": "47034dd8ebfc2cd23aca992eb69dac4c49cee3853290a17c6c25244f8c87b795",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/15-just-in-time-constants",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/15-just-in-time-constants/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/15-just-in-time-constants/index.html",
+      "bytes": 42188,
+      "sha256": "240f53e396973f5b1e3214a3cecd7430ae9c7b5b2a87e2833d6bbfe01c4e7d6a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/16-megamorphic-virtual-calls",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/16-megamorphic-virtual-calls/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/16-megamorphic-virtual-calls/index.html",
+      "bytes": 44997,
+      "sha256": "5632d9ffe1dc52d718e7256f59364927acd1ad2e4658f269b6d525587f358298",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/17-trust-nonstatic-final-fields",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/17-trust-nonstatic-final-fields/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/17-trust-nonstatic-final-fields/index.html",
+      "bytes": 40586,
+      "sha256": "25e8df10d99372c2faa1959dcd23a6f0f103427fdfa70c88e9413198793388b9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/18-scalar-replacement",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/18-scalar-replacement/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/18-scalar-replacement/index.html",
+      "bytes": 42604,
+      "sha256": "bdc70f6e0564c8672dc36713276d4cdd7c20df3aa2bd746c826f7a4275049f5f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/19-lock-elision",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/19-lock-elision/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/19-lock-elision/index.html",
+      "bytes": 38631,
+      "sha256": "87f3687a1a179a8990568f532b71e50ca77a353aa2d4499e79e84e32aeec5a59",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/20-fpu-spills",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/20-fpu-spills/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/20-fpu-spills/index.html",
+      "bytes": 47510,
+      "sha256": "acee1f7fb1964951639761f42e86e4f934f72cb35e452a5a11b5de977f36a2f8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/21-heap-uncommit",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/21-heap-uncommit/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/21-heap-uncommit/index.html",
+      "bytes": 47319,
+      "sha256": "262ba45de1e9648d39217781dc1ea0a50051358f1202298d098775c12a69f69b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/22-safepoint-polls",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/22-safepoint-polls/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/22-safepoint-polls/index.html",
+      "bytes": 44334,
+      "sha256": "f6f7cf21309a5fee7a40ce03e964b9000e233c2f6e839b0ae0a8f1b0d6f72622",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/23-compressed-references",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/23-compressed-references/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/23-compressed-references/index.html",
+      "bytes": 54595,
+      "sha256": "b2c9233eecb5ffb40cd99d8c89b0420731324ff8612af83a8347d09da535c219",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/24-object-alignment",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/24-object-alignment/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/24-object-alignment/index.html",
+      "bytes": 46017,
+      "sha256": "5788afb15637857d657fcbe0a863e07e8e2c69af6498ca0906a9d8bb9b6be5f1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/25-implicit-null-checks",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/25-implicit-null-checks/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/25-implicit-null-checks/index.html",
+      "bytes": 52432,
+      "sha256": "a3a25fbfed4559bc5ded1f1e3bd850f43bf6897f64de418d1eea3d3a3d7735a9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/26-identity-hash-code",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/26-identity-hash-code/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/26-identity-hash-code/index.html",
+      "bytes": 49439,
+      "sha256": "4c084819a9ba550be9d9a66db2dc53b52b7acb329c20014f419134ac1c6e1d49",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/27-compiler-blackholes",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/27-compiler-blackholes/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/27-compiler-blackholes/index.html",
+      "bytes": 45359,
+      "sha256": "c8a671b783cfc2900deab29f13a49aa6d0cf45d9515a5dd6c4246597f17fca17",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/28-frequency-based-code-layout",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/28-frequency-based-code-layout/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/28-frequency-based-code-layout/index.html",
+      "bytes": 42496,
+      "sha256": "36556ca1dd232743ef2e626e554ca84a42832e89dcb438720d54f76725f82b98",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/29-uncommon-traps",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/29-uncommon-traps/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/29-uncommon-traps/index.html",
+      "bytes": 42177,
+      "sha256": "e08fccf0e5c8ab3bea8f29f6ad4407220c949821fe010fff6d6d057812f73fb1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://shipilev.net/jvm/anatomy-quarks/30-conditional-moves",
+      "final_url": "https://shipilev.net/jvm/anatomy-quarks/30-conditional-moves/",
+      "path": "web/jvm-anatomy-quarks/jvm/anatomy-quarks/30-conditional-moves/index.html",
+      "bytes": 42964,
+      "sha256": "e1502405a9853988cd84d58dac161d6e317e76381df808efdf76e2917f6ee364",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 30
+}

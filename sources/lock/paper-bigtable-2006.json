@@ -1,0 +1,23 @@
+{
+  "id": "paper-bigtable-2006",
+  "kind": "file",
+  "title": "Bigtable: A Distributed Storage System for Structured Data",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:54.741Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf",
+      "path": "files/paper-bigtable-2006/bigtable-osdi06.pdf",
+      "bytes": 221214,
+      "sha256": "9126cf3b930fd7be2de6248f82565c9b970482eb063bdc30be8c1b29c86b2167",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

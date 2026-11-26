@@ -1,0 +1,23 @@
+{
+  "id": "understanding-deep-learning",
+  "kind": "file",
+  "title": "Understanding Deep Learning (Simon Prince)",
+  "domain": "deep-learning",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T19:10:31.909Z",
+  "urls": [
+    "https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf",
+      "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/520128820/db8b6446-9cf5-47c4-8377-3bc77bb77971?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-25T19%3A55%3A20Z&rscd=attachment%3B+filename%3DUnderstandingDeepLearning_02_09_26_C.pdf&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-25T18%3A55%3A20Z&ske=2026-11-25T19%3A55%3A20Z&sks=b&skv=2018-11-09&sig=YDkDsm%2F3VsdI%2B6hrIxVu32d5fUFY9qrhNyIRycGfngk%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTYzNTYyOSwibmJmIjoxNzk1NjMzODI5LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.7TElMFXxATdlLHCSLXcRIo4oqiUo2TqVFZXe4O5IxFw&response-content-disposition=attachment%3B%20filename%3DUnderstandingDeepLearning_02_09_26_C.pdf&response-content-type=application%2Foctet-stream",
+      "path": "files/understanding-deep-learning/UnderstandingDeepLearning_02_09_26_C.pdf",
+      "bytes": 22344992,
+      "sha256": "f8237d393163900fa8e43210e680a3f987b45ccac7750b372e156fae3df0bf32",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}

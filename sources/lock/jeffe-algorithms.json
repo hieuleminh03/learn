@@ -1,0 +1,23 @@
+{
+  "id": "jeffe-algorithms",
+  "kind": "file",
+  "title": "Algorithms (Jeff Erickson)",
+  "domain": "algorithms",
+  "license": "CC-BY-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:31.111Z",
+  "urls": [
+    "http://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf"
+  ],
+  "items": [
+    {
+      "url": "http://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf",
+      "final_url": "http://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf",
+      "path": "files/jeffe-algorithms/Algorithms-JeffE.pdf",
+      "bytes": 25055430,
+      "sha256": "00295b82ff725c52a71351a0bb1ee1bdb1584e594a62395d3fb382aefd0f4d42",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

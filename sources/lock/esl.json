@@ -1,0 +1,23 @@
+{
+  "id": "esl",
+  "kind": "file",
+  "title": "The Elements of Statistical Learning, 2nd ed.",
+  "domain": "ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T16:34:46.862Z",
+  "urls": [
+    "https://web.archive.org/web/20240901110131id_/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.archive.org/web/20240901110131id_/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
+      "final_url": "https://web.archive.org/web/20240901110131id_/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
+      "path": "files/esl/ESLII_print12_toc.pdf",
+      "bytes": 13399454,
+      "sha256": "8d098d65cf53925ba0fc13a52a2790d48a32433223cbd876d0a527cd1afe2e0f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

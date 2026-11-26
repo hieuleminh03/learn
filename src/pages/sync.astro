@@ -1,0 +1,133 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import SyncHub from '../islands/SyncHub';
+import { isLoopbackRequest } from '../lib/auth';
+import { getSyncStatus } from '../lib/sync';
+
+let initialStatus = null;
+try {
+  initialStatus = await getSyncStatus({
+    isLoopback: isLoopbackRequest(Astro.request, Astro.clientAddress),
+    hostHeader: Astro.request.headers.get('host'),
+  });
+} catch {}
+---
+
+<AppShell title="Sync & offline" nav="sync">
+  <main class="page sync-page">
+    <header class="page-head">
+      <p class="kicker">Cross-device · offline-first</p>
+      <h1 class="page-title">Sync &amp; offline</h1>
+      <p class="page-sub">
+        Pair your Android phone over Wi-Fi LAN or Tailscale, pre-cache chapters for commuting, and manage JSON backups.
+      </p>
+    </header>
+
+    <SyncHub client:load initialStatus={initialStatus} />
+  </main>
+</AppShell>
+
+<style is:global>
+  .sync-page {
+    max-width: 860px;
+  }
+  .sync-hub {
+    display: grid;
+    gap: 16px;
+  }
+  .sync-card {
+    padding: 18px 20px 20px;
+  }
+  .sync-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sync-head-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sync-status-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .pair-box {
+    display: grid;
+    grid-template-columns: 188px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-panel);
+    background: var(--bg);
+  }
+  .pair-qr {
+    width: 188px;
+    height: 188px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+  }
+  .pair-qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .pair-info {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .pair-code-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pair-code {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .sync-url-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 8px;
+  }
+  .sync-dev-row {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    padding: 10px 8px;
+  }
+  .sync-off-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 8px;
+  }
+  @media (max-width: 640px) {
+    .sync-card {
+      padding: 16px;
+    }
+    .pair-box {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+    .pair-code-row {
+      justify-content: center;
+    }
+  }
+</style>

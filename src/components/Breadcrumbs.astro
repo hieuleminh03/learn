@@ -1,0 +1,22 @@
+---
+interface Props {
+  items: { label: string; href?: string }[];
+}
+// Never two identical labels in a row: the later (deeper) one wins.
+const items = Astro.props.items.reduce<Props['items']>((out, it) => {
+  if (out.length && out[out.length - 1]!.label === it.label) out[out.length - 1] = it;
+  else out.push(it);
+  return out;
+}, []);
+---
+
+<nav class="crumbs" aria-label="Breadcrumbs">
+  {
+    items.map((it, i) => (
+      <>
+        {i > 0 && <span class="sep" aria-hidden="true">/</span>}
+        {it.href && i < items.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </>
+    ))
+  }
+</nav>

@@ -1,0 +1,23 @@
+{
+  "id": "paper-resnet-2015",
+  "kind": "file",
+  "title": "Deep Residual Learning for Image Recognition",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:20:11.711Z",
+  "urls": [
+    "https://arxiv.org/pdf/1512.03385"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1512.03385",
+      "final_url": "https://arxiv.org/pdf/1512.03385",
+      "path": "files/paper-resnet-2015/1512.03385.pdf",
+      "bytes": 819383,
+      "sha256": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

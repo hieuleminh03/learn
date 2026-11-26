@@ -1,0 +1,23 @@
+{
+  "id": "paper-geometric-dl-2021",
+  "kind": "file",
+  "title": "Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:06:39.908Z",
+  "urls": [
+    "https://arxiv.org/pdf/2104.13478"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2104.13478",
+      "final_url": "https://arxiv.org/pdf/2104.13478",
+      "path": "files/paper-geometric-dl-2021/2104.13478.pdf",
+      "bytes": 45092403,
+      "sha256": "dcf8212ed37db9ac154ac975b8f9c7d36831cf56b75261679b04ab9814985fc2",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

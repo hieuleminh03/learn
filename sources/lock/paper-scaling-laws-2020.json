@@ -1,0 +1,23 @@
+{
+  "id": "paper-scaling-laws-2020",
+  "kind": "file",
+  "title": "Scaling Laws for Neural Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:22:31.609Z",
+  "urls": [
+    "https://arxiv.org/pdf/2001.08361"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2001.08361",
+      "final_url": "https://arxiv.org/pdf/2001.08361",
+      "path": "files/paper-scaling-laws-2020/2001.08361.pdf",
+      "bytes": 2493004,
+      "sha256": "a41bd7877fd1a6bcbba096b2619618bd2f90e02488f2365644903eb2f7c6a494",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

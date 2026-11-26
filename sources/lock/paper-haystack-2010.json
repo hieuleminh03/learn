@@ -1,0 +1,23 @@
+{
+  "id": "paper-haystack-2010",
+  "kind": "file",
+  "title": "Finding a needle in Haystack: Facebook's photo storage",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:13.451Z",
+  "urls": [
+    "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf",
+      "final_url": "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf",
+      "path": "files/paper-haystack-2010/Beaver.pdf",
+      "bytes": 319307,
+      "sha256": "fb643a578af635449cb544a48619f92ad9b6cd7613f9c74351840e3cdc3ed40e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

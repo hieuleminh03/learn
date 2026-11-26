@@ -1,0 +1,23 @@
+{
+  "id": "paper-vit-2020",
+  "kind": "file",
+  "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:23:34.945Z",
+  "urls": [
+    "https://arxiv.org/pdf/2010.11929"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2010.11929",
+      "final_url": "https://arxiv.org/pdf/2010.11929",
+      "path": "files/paper-vit-2020/2010.11929.pdf",
+      "bytes": 3743814,
+      "sha256": "8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

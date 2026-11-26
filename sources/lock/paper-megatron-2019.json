@@ -1,0 +1,23 @@
+{
+  "id": "paper-megatron-2019",
+  "kind": "file",
+  "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:21:45.084Z",
+  "urls": [
+    "https://arxiv.org/pdf/1909.08053"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1909.08053",
+      "final_url": "https://arxiv.org/pdf/1909.08053",
+      "path": "files/paper-megatron-2019/1909.08053.pdf",
+      "bytes": 3850425,
+      "sha256": "fa89e54e23c0cea5cbd9d24720db7647c61af299afdb9a170c7119160e6d207a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

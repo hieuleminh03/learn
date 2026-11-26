@@ -1,0 +1,23 @@
+{
+  "id": "paper-cassandra-2009",
+  "kind": "file",
+  "title": "Cassandra: A Decentralized Structured Storage System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:56.792Z",
+  "urls": [
+    "https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf",
+      "final_url": "https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf",
+      "path": "files/paper-cassandra-2009/lakshman-ladis2009.pdf",
+      "bytes": 133382,
+      "sha256": "70fee87e09f6549d5202a8a2b5aadbfd76f91377ef0f01adcebdf1cce6c74a6d",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

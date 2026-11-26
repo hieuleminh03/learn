@@ -1,0 +1,82 @@
+---
+import { docHref } from '../lib/docs';
+import type { Progress, TocNode } from '../lib/types';
+import Count from './Count.astro';
+import StatusTick from './StatusTick.astro';
+import { containsPath, type Tally } from './view';
+
+interface Props {
+  nodes: TocNode[];
+  sourceId: string;
+  /** Doc being read: highlighted, and its branch is open. */
+  current?: string;
+  /** Branch kept open on the overview (the last doc read). */
+  focus?: string;
+  progress?: Map<string, Progress>;
+  /** Done/total per node key, computed over the full tree (slices omit collapsed children). */
+  counts?: Map<string, Tally>;
+  variant?: 'nav' | 'lg';
+  openAll?: boolean;
+  nested?: boolean;
+}
+const { nodes, sourceId, current, focus, progress, counts, variant = 'nav', openAll = false, nested = false } = Astro.props;
+const cls = nested ? undefined : `tree${variant === 'lg' ? ' tree-lg' : ''}`;
+const statusOf = (p: string) => progress?.get(p)?.status ?? 'none';
+---
+
+<ul class={cls} role="list" data-source={nested ? undefined : sourceId}>
+  {
+    nodes.map((n) => {
+      const group = n.children.length > 0 || n.collapsed === true;
+      const t = n.key ? counts?.get(n.key) : undefined;
+      const open = !n.collapsed && (openAll || containsPath(n, current) || containsPath(n, focus));
+      const isCur = n.path !== undefined && n.path === current;
+      return (
+        <li>
+          {group ? (
+            <details open={open} data-lazy={n.collapsed ? n.key : undefined}>
+              <summary class="tree-item">
+                <span class="chev" aria-hidden="true"></span>
+                {n.number && <span class="num">{n.number}</span>}
+                {n.path ? (
+                  <a class="tree-title" href={docHref(sourceId, n.path)} data-path={n.path} aria-current={isCur ? 'page' : undefined}>
+                    {n.title}
+                  </a>
+                ) : (
+                  <span class="tree-title">{n.title}</span>
+                )}
+                {t ? <Count done={t.done} total={t.total} /> : n.count ? <span class="count">{n.count}</span> : null}
+              </summary>
+              {n.collapsed ? (
+                <ul role="list" />
+              ) : (
+                <Astro.self
+                  nodes={n.children}
+                  sourceId={sourceId}
+                  current={current}
+                  focus={focus}
+                  progress={progress}
+                  counts={counts}
+                  variant={variant}
+                  openAll={openAll}
+                  nested
+                />
+              )}
+            </details>
+          ) : n.path ? (
+            <a class="tree-item" href={docHref(sourceId, n.path)} data-path={n.path} aria-current={isCur ? 'page' : undefined}>
+              {!nested && <span class="chev-space" />}
+              {n.number && <span class="num">{n.number}</span>}
+              <span class="tree-title">{n.title}</span>
+              <StatusTick status={statusOf(n.path)} />
+            </a>
+          ) : (
+            <span class="tree-item">
+              <span class="tree-title">{n.title}</span>
+            </span>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

@@ -1,0 +1,33 @@
+{
+  "id": "system-design-primer",
+  "kind": "git",
+  "title": "The System Design Primer",
+  "domain": "system-design",
+  "license": "CC-BY-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:13.526Z",
+  "urls": [
+    "https://github.com/donnemartin/system-design-primer.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/donnemartin/system-design-primer.git",
+      "final_url": null,
+      "path": "git/system-design-primer",
+      "bytes": 24369011,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/donnemartin/system-design-primer.git",
+  "git": {
+    "commit": "ae9bbd7b02d90b9866215de185217d33f39ab733",
+    "commit_date": "2026-03-19T21:52:18-04:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.txt",
+    "text": "I am providing code and resources in this repository to you under an open source\nlicense.  Because this is my personal repository, the license you receive to my\ncode and resources is from me and not m"
+  }
+}

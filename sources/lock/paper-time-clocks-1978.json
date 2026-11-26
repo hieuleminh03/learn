@@ -1,0 +1,23 @@
+{
+  "id": "paper-time-clocks-1978",
+  "kind": "file",
+  "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:51.442Z",
+  "urls": [
+    "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+      "final_url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+      "path": "files/paper-time-clocks-1978/time-clocks.pdf",
+      "bytes": 854562,
+      "sha256": "c55e7cab4230aa3d7126748a149b2db6f0d7a67296d5eccfdd50a210299a96b2",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

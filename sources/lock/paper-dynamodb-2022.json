@@ -1,0 +1,23 @@
+{
+  "id": "paper-dynamodb-2022",
+  "kind": "file",
+  "title": "Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:20.621Z",
+  "urls": [
+    "https://www.usenix.org/system/files/atc22-elhemali.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/system/files/atc22-elhemali.pdf",
+      "final_url": "https://www.usenix.org/system/files/atc22-elhemali.pdf",
+      "path": "files/paper-dynamodb-2022/atc22-elhemali.pdf",
+      "bytes": 648463,
+      "sha256": "9cff0c2ebfc8953e7b555ffc7315bec67fedff47e8fad42874fe4f72b9904759",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

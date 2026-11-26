@@ -1,0 +1,298 @@
+{
+  "id": "software-engineering-at-google",
+  "kind": "index",
+  "title": "Software Engineering at Google (Winters, Manshreck, Wright)",
+  "domain": "software-engineering",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:44.365Z",
+  "urls": [
+    "https://abseil.io/resources/swe-book/html/toc.html"
+  ],
+  "items": [
+    {
+      "url": "https://abseil.io/resources/swe-book/html/toc.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/toc.html",
+      "path": "web/software-engineering-at-google/_index.html",
+      "bytes": 61646,
+      "sha256": "37dace54786d92b7cd8eaee0ba13fd4545b8bde1609439028fcfe332d6958441",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/foreword.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/foreword.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/foreword.html",
+      "bytes": 4023,
+      "sha256": "e19355a1d413045a70ad89c325480e621b59bbb57626faf18b53b349482aeb2b",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/pr01.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/pr01.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/pr01.html",
+      "bytes": 19962,
+      "sha256": "18147dfe633ae2cc9dae8f88f2a8ab9ab74ce76a42615960160df12096743814",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/part1.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/part1.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/part1.html",
+      "bytes": 685,
+      "sha256": "f065227acc73d0b43bcd1a53ebea00a26cd9293658d9845cb6a538e3b2091dda",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch01.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch01.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch01.html",
+      "bytes": 80462,
+      "sha256": "5e6f8f60b177be7618a782aced3fa435652faa381e4293bb901bbd31b7fa74ef",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/part2.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/part2.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/part2.html",
+      "bytes": 670,
+      "sha256": "0af2238a942a692b69c91992b4973c5ffbdf6f0fc44d40c31af7c29be114e11d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch02.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch02.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch02.html",
+      "bytes": 57107,
+      "sha256": "9ce26bdf009cb0718e8abb8bbffe82a9e3f832f936a367a88b25ccc689dcb56e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch03.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch03.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch03.html",
+      "bytes": 87160,
+      "sha256": "69e7a84845da4fa925909dd6fabe40bd8dabb2701decf98075db6da893f219ed",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch04.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch04.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch04.html",
+      "bytes": 37043,
+      "sha256": "c4f75c001de1ddab38dec37f2f413f2c1590f1ef7bef473a88503c5627ae0de3",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch05.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch05.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch05.html",
+      "bytes": 98705,
+      "sha256": "0e481942ac0104dd7afd5816b3b6f0f44f1c0734c224ade988df55b3c283679f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch06.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch06.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch06.html",
+      "bytes": 53348,
+      "sha256": "e2831e233e29355e14776a3fcfc86fcb3abbb4d9354c4af67f5d23f721deafaa",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch07.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch07.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch07.html",
+      "bytes": 53358,
+      "sha256": "3b790dfe271bc2eb388db8e175980a77a701e51702a496bb8d519d5d0e0731ff",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/part3.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/part3.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/part3.html",
+      "bytes": 677,
+      "sha256": "fcc696e8497173c4e19a310c841d7f08c414e62bdd4f41f3829d42613ebbe842",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch08.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch08.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch08.html",
+      "bytes": 82531,
+      "sha256": "8dd15224b399d138f2da765d274abebc7a99091a33314585427c2123c1bc1504",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch09.html",
+      "bytes": 66846,
+      "sha256": "25af69f5a335d33465aee47e724724bb41b6caa7bd6ec1c576e98152fc3468e8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch10.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch10.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch10.html",
+      "bytes": 71911,
+      "sha256": "c061c289a318b32479ccd8b143d4b80334d373a2ffc09ab910e649d26fc1f5ae",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch11.html",
+      "bytes": 76730,
+      "sha256": "d2cd97dde24435eec69ff864633bb4f1c6bde45e10d4d76b3661736242124fcf",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch12.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch12.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch12.html",
+      "bytes": 84935,
+      "sha256": "e0269a0f2ad2b107d1fefc2bac75de0459a54fa3af1663852844c396b4cb5107",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch13.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch13.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch13.html",
+      "bytes": 83223,
+      "sha256": "d04e778d21df7d2898dac7d8d416ab539fa0f107e1a1dcb65e251d1d1b0ddaf9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch14.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch14.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch14.html",
+      "bytes": 96623,
+      "sha256": "81f761306673a09eee9d74042ad941e089126655b0f573147ebfa55bb18138c2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch15.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch15.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch15.html",
+      "bytes": 42809,
+      "sha256": "f850f5e9f0d340d1f54de7ccfce7b4858606f1b9b405b67b6156c0e328b1900c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/part4.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/part4.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/part4.html",
+      "bytes": 670,
+      "sha256": "f8e116ebe5718d6eca774491d06e115cc6469aaae444b46fa1eddcc9dedc2dec",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch16.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch16.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch16.html",
+      "bytes": 88228,
+      "sha256": "e1c0a8f7f7cb15550e524bb171d6660b8af0832cc4d4e0e738b87c4589355467",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch17.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch17.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch17.html",
+      "bytes": 70321,
+      "sha256": "5b9460863fe88509876b4e07f6785fd34e821913719bd465fc5a62515447efc7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch18.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch18.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch18.html",
+      "bytes": 102864,
+      "sha256": "d4a1c280f6e202899c6de2a9cb117947abc199d13817b584b50776b202d1e879",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch19.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch19.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch19.html",
+      "bytes": 46780,
+      "sha256": "2fa25db24ee37bd4e60620e7971147051cc4e453c9892ba4fb5ed15ff02d86fe",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch20.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch20.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch20.html",
+      "bytes": 43258,
+      "sha256": "c08be53228fbe7a825a6a5b6e950b1f959813d9d209bbc18ed005afdb7bda223",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch21.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch21.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch21.html",
+      "bytes": 99472,
+      "sha256": "54d3089d7dbaa0c24d231404d70b248b244c85a89f5b1af34e71621d7bb1e389",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch22.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch22.html",
+      "bytes": 70383,
+      "sha256": "23ee6f98bcb9151da27ac2779d4232331dd09766da7348926fa1677be05860c0",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch23.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch23.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch23.html",
+      "bytes": 80267,
+      "sha256": "87cb768f97ea358592973d7f2de096d0490ce8ac9326d718c4c7c884bf782dc0",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch24.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch24.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch24.html",
+      "bytes": 34885,
+      "sha256": "61d63296f600c503aa0de5869c0792bfe2e7aee11c7d1d2fe92b25a148894741",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch25.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch25.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch25.html",
+      "bytes": 101459,
+      "sha256": "10c846117337ba3574de253841eba4069833278b13b8adf9cd8a4c69fa3cfd68",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/part5.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/part5.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/part5.html",
+      "bytes": 678,
+      "sha256": "e9c6f129173e91bd52b507985f710b503f0dc897aca27676075f505a4b9c4b08",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ch26.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ch26.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ch26.html",
+      "bytes": 4296,
+      "sha256": "207dfa98e1901ce0ced7fd3d91f50122bfad86539e0e405e62f6929fe16c4887",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book/html/ix.html",
+      "final_url": "https://abseil.io/resources/swe-book/html/ix.html",
+      "path": "web/software-engineering-at-google/resources/swe-book/html/ix.html",
+      "bytes": 330234,
+      "sha256": "1da77b7eb83acc586b8ca6ca2e0d3b6c90c25236bef0db92a4b9b21134013394",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 34
+}

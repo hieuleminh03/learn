@@ -1,0 +1,23 @@
+{
+  "id": "paper-adam-2014",
+  "kind": "file",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:25.348Z",
+  "urls": [
+    "https://arxiv.org/pdf/1412.6980"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1412.6980",
+      "final_url": "https://arxiv.org/pdf/1412.6980",
+      "path": "files/paper-adam-2014/1412.6980.pdf",
+      "bytes": 584641,
+      "sha256": "eab9c73ae2ceda884b94830bda99312254bac4806f6c9f045cbab90721ecda31",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

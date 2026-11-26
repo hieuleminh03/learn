@@ -1,0 +1,23 @@
+{
+  "id": "paper-gpt2-2019",
+  "kind": "file",
+  "title": "Language Models are Unsupervised Multitask Learners (GPT-2)",
+  "domain": "papers/ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:48.188Z",
+  "urls": [
+    "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+      "final_url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+      "path": "files/paper-gpt2-2019/language_models_are_unsupervised_multitask_learners.pdf",
+      "bytes": 582775,
+      "sha256": "d9d852e2894556e73f53cb22b7c605a9643d6f0b19bf604b429ed6192fa24f4e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,170 @@
+{
+  "id": "high-performance-networking",
+  "kind": "index",
+  "title": "High Performance Browser Networking",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:12.024Z",
+  "urls": [
+    "https://hpbn.co/"
+  ],
+  "items": [
+    {
+      "url": "https://hpbn.co/",
+      "final_url": "https://hpbn.co/",
+      "path": "web/high-performance-networking/_index.html",
+      "bytes": 50601,
+      "sha256": "9be98a0302490e5132aa1d6e1df4788a8674fe668edea31e5243f61d179a286f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/primer-on-latency-and-bandwidth/",
+      "final_url": "https://hpbn.co/primer-on-latency-and-bandwidth/",
+      "path": "web/high-performance-networking/primer-on-latency-and-bandwidth/index.html",
+      "bytes": 33940,
+      "sha256": "e72bf58b9fe76cf5bcff0b67e7dc51383e36add5a7d4a679f2ea5de1cdd744ac",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/building-blocks-of-tcp/",
+      "final_url": "https://hpbn.co/building-blocks-of-tcp/",
+      "path": "web/high-performance-networking/building-blocks-of-tcp/index.html",
+      "bytes": 61214,
+      "sha256": "54059be7b70cacdf2009bd144b7482ee24fdaa3c646f9dd809b5f225c0beecca",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/building-blocks-of-udp/",
+      "final_url": "https://hpbn.co/building-blocks-of-udp/",
+      "path": "web/high-performance-networking/building-blocks-of-udp/index.html",
+      "bytes": 32321,
+      "sha256": "b92698b86caf9101852f908feef8d930f52a981dce18d7229711af7b5b5bc8ac",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/transport-layer-security-tls/",
+      "final_url": "https://hpbn.co/transport-layer-security-tls/",
+      "path": "web/high-performance-networking/transport-layer-security-tls/index.html",
+      "bytes": 103690,
+      "sha256": "c442498d203ac350d4afbb07d8844d81d4a2a9892f1ce961251fa20f5213ce24",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/introduction-to-wireless-networks/",
+      "final_url": "https://hpbn.co/introduction-to-wireless-networks/",
+      "path": "web/high-performance-networking/introduction-to-wireless-networks/index.html",
+      "bytes": 30862,
+      "sha256": "74356f9123f7c3d5d16b48a49ca427ad196d96b930b4d89cacec9a8e49868673",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/wifi/",
+      "final_url": "https://hpbn.co/wifi/",
+      "path": "web/high-performance-networking/wifi/index.html",
+      "bytes": 31509,
+      "sha256": "d618a2890a185ac8bf6c578dcb989a81ac0c2d9e40e9b9a88a04cf04da81a752",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/mobile-networks/",
+      "final_url": "https://hpbn.co/mobile-networks/",
+      "path": "web/high-performance-networking/mobile-networks/index.html",
+      "bytes": 119218,
+      "sha256": "ca077439aeb2f83cd89419b819eb5716806c58ea9ea830dd9fa40c03c7a4b6e0",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/optimizing-for-mobile-networks/",
+      "final_url": "https://hpbn.co/optimizing-for-mobile-networks/",
+      "path": "web/high-performance-networking/optimizing-for-mobile-networks/index.html",
+      "bytes": 44675,
+      "sha256": "8ddd928bf3a68adfd3d6b28cb124d9e1ef37dcd4e2684d83857aa0cda370fbd5",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/brief-history-of-http/",
+      "final_url": "https://hpbn.co/brief-history-of-http/",
+      "path": "web/high-performance-networking/brief-history-of-http/index.html",
+      "bytes": 26955,
+      "sha256": "a9aab498431cc06eddc80fe3d4e7e747800d9838a10f6c5e0d3d5284e2ffcb1d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/primer-on-web-performance/",
+      "final_url": "https://hpbn.co/primer-on-web-performance/",
+      "path": "web/high-performance-networking/primer-on-web-performance/index.html",
+      "bytes": 60259,
+      "sha256": "4519ca2762646db9aa40d68c593b900ea2b4b4f7279d4f4544ffb37c3bb64fc1",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/http1x/",
+      "final_url": "https://hpbn.co/http1x/",
+      "path": "web/high-performance-networking/http1x/index.html",
+      "bytes": 55094,
+      "sha256": "243099e7b5d5465047f3346577289650bd904282f4878c05598519ea11ec01f1",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/http2/",
+      "final_url": "https://hpbn.co/http2/",
+      "path": "web/high-performance-networking/http2/index.html",
+      "bytes": 72972,
+      "sha256": "7772d9d1ed3367f4d9d6bc9bd0f16988a3145369bd7167151382fb78e0061c1a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/optimizing-application-delivery/",
+      "final_url": "https://hpbn.co/optimizing-application-delivery/",
+      "path": "web/high-performance-networking/optimizing-application-delivery/index.html",
+      "bytes": 48271,
+      "sha256": "9072087456fd8aada483fecf8dc8e2c65e0431c9f1d70cca61831a4a065949a8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/primer-on-browser-networking/",
+      "final_url": "https://hpbn.co/primer-on-browser-networking/",
+      "path": "web/high-performance-networking/primer-on-browser-networking/index.html",
+      "bytes": 21057,
+      "sha256": "b6bdca1518098c0e331bc26616b112a9ec32dca21de49e123f8e02f73cdadb5d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/xmlhttprequest/",
+      "final_url": "https://hpbn.co/xmlhttprequest/",
+      "path": "web/high-performance-networking/xmlhttprequest/index.html",
+      "bytes": 57569,
+      "sha256": "62ca0bb809e18899d068b66e0d3ed3a15990b3a7bfcf07098405b385ad24b718",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/server-sent-events-sse/",
+      "final_url": "https://hpbn.co/server-sent-events-sse/",
+      "path": "web/high-performance-networking/server-sent-events-sse/index.html",
+      "bytes": 25663,
+      "sha256": "57929b35488dabc5f00db12e6289e5313c4fe75bcc1fbbce851439f11c5d19f5",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/websocket/",
+      "final_url": "https://hpbn.co/websocket/",
+      "path": "web/high-performance-networking/websocket/index.html",
+      "bytes": 72666,
+      "sha256": "4898611bf68f41a4aecff3638bf85d517d3d29c17958e3f785b3902441e97ba7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://hpbn.co/webrtc/",
+      "final_url": "https://hpbn.co/webrtc/",
+      "path": "web/high-performance-networking/webrtc/index.html",
+      "bytes": 158903,
+      "sha256": "5649d3adb9961572ce09ad9f776e4c285b0b5dbf67c36ec9f6c800572d654458",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 18
+}

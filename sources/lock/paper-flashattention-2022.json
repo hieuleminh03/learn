@@ -1,0 +1,23 @@
+{
+  "id": "paper-flashattention-2022",
+  "kind": "file",
+  "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:25:39.958Z",
+  "urls": [
+    "https://arxiv.org/pdf/2205.14135"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2205.14135",
+      "final_url": "https://arxiv.org/pdf/2205.14135",
+      "path": "files/paper-flashattention-2022/2205.14135.pdf",
+      "bytes": 2630825,
+      "sha256": "ca7f9fda10b90fc05dd291a3accc85e9c1a4a860b99b31928dab03ed3fcb14e4",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

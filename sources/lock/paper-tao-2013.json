@@ -1,0 +1,23 @@
+{
+  "id": "paper-tao-2013",
+  "kind": "file",
+  "title": "TAO: Facebook's Distributed Data Store for the Social Graph",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:47.141Z",
+  "urls": [
+    "https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf",
+      "final_url": "https://files.usenix.org/s3fs-public/cdn/atc13-bronson.pdf",
+      "path": "files/paper-tao-2013/atc13-bronson.pdf",
+      "bytes": 747257,
+      "sha256": "8ae968240ce312935a900584fa169bcf03fdd348b8309df1f5ed791bbf9fca2d",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

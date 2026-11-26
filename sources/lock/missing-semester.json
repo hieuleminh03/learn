@@ -1,0 +1,33 @@
+{
+  "id": "missing-semester",
+  "kind": "git",
+  "title": "The Missing Semester of Your CS Education (MIT)",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:28.975Z",
+  "urls": [
+    "https://github.com/missing-semester/missing-semester.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/missing-semester/missing-semester.git",
+      "final_url": null,
+      "path": "git/missing-semester",
+      "bytes": 29145251,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/missing-semester/missing-semester.git",
+  "git": {
+    "commit": "1d695c94ccafdce3f06d6b9dfe3e6f106097693a",
+    "commit_date": "2026-10-08T09:45:32-07:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "license.md",
+    "text": "---\nlayout: default\ntitle: \"License\"\npermalink: /license/\n---\n\n# License\n\nAll the content in this course, including the website source code, lecture notes, exercises, and lecture videos is licensed un"
+  }
+}

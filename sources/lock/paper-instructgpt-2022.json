@@ -1,0 +1,23 @@
+{
+  "id": "paper-instructgpt-2022",
+  "kind": "file",
+  "title": "Training language models to follow instructions with human feedback",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:25:08.419Z",
+  "urls": [
+    "https://arxiv.org/pdf/2203.02155"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2203.02155",
+      "final_url": "https://arxiv.org/pdf/2203.02155",
+      "path": "files/paper-instructgpt-2022/2203.02155.pdf",
+      "bytes": 1797405,
+      "sha256": "c1984bb50a5b90fddb895fdc3a0f72e5bc977148c9f63ef6040cbe7a3e1f0d98",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

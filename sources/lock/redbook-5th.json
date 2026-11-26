@@ -1,0 +1,23 @@
+{
+  "id": "redbook-5th",
+  "kind": "file",
+  "title": "Readings in Database Systems, 5th ed. (Red Book)",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:29.499Z",
+  "urls": [
+    "http://www.redbook.io/pdf/redbook-5th-edition.pdf"
+  ],
+  "items": [
+    {
+      "url": "http://www.redbook.io/pdf/redbook-5th-edition.pdf",
+      "final_url": "http://www.redbook.io/pdf/redbook-5th-edition.pdf",
+      "path": "files/redbook-5th/redbook-5th-edition.pdf",
+      "bytes": 378664,
+      "sha256": "300b71b68649f79c4200acd740ba5c042efa5e69366e7a852f4b7eada4768497",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "calculus-made-easy",
+  "kind": "file",
+  "title": "Calculus Made Easy (Silvanus Thompson, 1914)",
+  "domain": "math/calculus",
+  "license": "public-domain",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:21.806Z",
+  "urls": [
+    "https://gutenberg.pglaf.org/3/3/2/8/33283/33283-pdf.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://gutenberg.pglaf.org/3/3/2/8/33283/33283-pdf.pdf",
+      "final_url": "https://gutenberg.pglaf.org/3/3/2/8/33283/33283-pdf.pdf",
+      "path": "files/calculus-made-easy/33283-pdf.pdf",
+      "bytes": 1298365,
+      "sha256": "0a6957ae86625bbabcb71e070ef32e5dc7197cebb8bf90f0275caab45e71baf6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

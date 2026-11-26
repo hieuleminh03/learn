@@ -1,0 +1,23 @@
+{
+  "id": "paper-chain-of-thought-2022",
+  "kind": "file",
+  "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:24:52.820Z",
+  "urls": [
+    "https://arxiv.org/pdf/2201.11903"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2201.11903",
+      "final_url": "https://arxiv.org/pdf/2201.11903",
+      "path": "files/paper-chain-of-thought-2022/2201.11903.pdf",
+      "bytes": 891773,
+      "sha256": "7d9f878c23b460e4566aa4ec9201b1abfb3b8faefb2b1356e411cb90fef72a12",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

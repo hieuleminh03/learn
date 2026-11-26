@@ -1,0 +1,23 @@
+{
+  "id": "paper-dean-ladis-2009",
+  "kind": "file",
+  "title": "Designs, Lessons and Advice from Building Large Distributed Systems (Jeff Dean, slides)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:50.105Z",
+  "urls": [
+    "https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf",
+      "final_url": "https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf",
+      "path": "files/paper-dean-ladis-2009/dean-keynote-ladis2009.pdf",
+      "bytes": 2530972,
+      "sha256": "4b1d04c7e89bc3ae618f3638d67777e44c8803e3f05c9e34a87c4e510b961814",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

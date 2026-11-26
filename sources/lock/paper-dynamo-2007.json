@@ -1,0 +1,23 @@
+{
+  "id": "paper-dynamo-2007",
+  "kind": "file",
+  "title": "Dynamo: Amazon's Highly Available Key-value Store",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:48.274Z",
+  "urls": [
+    "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "final_url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "path": "files/paper-dynamo-2007/amazon-dynamo-sosp2007.pdf",
+      "bytes": 900468,
+      "sha256": "5cacd624cd7bfd37e3d22e04d8c2e347a49579d2927dbb06f40a89c0bcd40bd4",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

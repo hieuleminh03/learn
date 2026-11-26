@@ -1,0 +1,282 @@
+{
+  "id": "distill",
+  "kind": "index",
+  "title": "Visual Machine Learning & Neural Networks",
+  "domain": "deep-learning",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:39.432Z",
+  "urls": [
+    "https://distill.pub/"
+  ],
+  "items": [
+    {
+      "url": "https://distill.pub/",
+      "final_url": "https://distill.pub/",
+      "path": "web/distill/_index.html",
+      "bytes": 62026,
+      "sha256": "2a687c9e615696378f70517c9ade53465018f6c7141ebb39d45ae78d18d8e064",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2021/understanding-gnns",
+      "final_url": "https://distill.pub/2021/understanding-gnns/",
+      "path": "web/distill/2021/understanding-gnns/index.html",
+      "bytes": 527400,
+      "sha256": "333f129bbe86e7a1823c7b02369ae8a04688f7720f81a8b9c1bceb3884f1d109",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2021/gnn-intro",
+      "final_url": "https://distill.pub/2021/gnn-intro/",
+      "path": "web/distill/2021/gnn-intro/index.html",
+      "bytes": 214124,
+      "sha256": "4e76bf21c3e0a273cb90e0829d1073c8eb0653bc2108a003f0b097049b529f41",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2021/distill-hiatus",
+      "final_url": "https://distill.pub/2021/distill-hiatus/",
+      "path": "web/distill/2021/distill-hiatus/index.html",
+      "bytes": 43669,
+      "sha256": "4c0b2a830d48fabf13b4b6a48cff8c6581505a5bf23d245b85feeb9926c64663",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2021/multimodal-neurons",
+      "final_url": "https://distill.pub/2021/multimodal-neurons/",
+      "path": "web/distill/2021/multimodal-neurons/index.html",
+      "bytes": 117004,
+      "sha256": "af50de6107b03309c700a2c8ea54b490c508e61eeb7d1507a7978d1723285090",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/understanding-rl-vision",
+      "final_url": "https://distill.pub/2020/understanding-rl-vision/",
+      "path": "web/distill/2020/understanding-rl-vision/index.html",
+      "bytes": 249367,
+      "sha256": "f7b4602a8f3e62dfd9a2ce762b9a63fe2d28d1c8a2df7216f5c27b3bf54cdbc7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/communicating-with-interactive-articles",
+      "final_url": "https://distill.pub/2020/communicating-with-interactive-articles/",
+      "path": "web/distill/2020/communicating-with-interactive-articles/index.html",
+      "bytes": 231034,
+      "sha256": "f5daa44b53bb1bc969c7f4123c1c9060009dd3b8fee4869c22844dd6fc5ba706",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/selforg",
+      "final_url": "https://distill.pub/2020/selforg/",
+      "path": "web/distill/2020/selforg/index.html",
+      "bytes": 58205,
+      "sha256": "c1306b2dd7161f3d47461757d37290a907da7998a5fa0519c7ed595002e82704",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/bayesian-optimization",
+      "final_url": "https://distill.pub/2020/bayesian-optimization/",
+      "path": "web/distill/2020/bayesian-optimization/index.html",
+      "bytes": 281441,
+      "sha256": "2102e16c44d14cf777bc0f063d7a85ff2e9b24b8df470b4bfc289466492af7ea",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/grand-tour",
+      "final_url": "https://distill.pub/2020/grand-tour/",
+      "path": "web/distill/2020/grand-tour/index.html",
+      "bytes": 359984,
+      "sha256": "93cbf37ed94ee47132436c232c275cfcb20214b75061252943e4467c89fa6436",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/circuits",
+      "final_url": "https://distill.pub/2020/circuits/",
+      "path": "web/distill/2020/circuits/index.html",
+      "bytes": 66661,
+      "sha256": "8d5517c657517b9071559c0c69c11d09c90e0f6b968fcf32688dc4ea7e3d216c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2020/attribution-baselines",
+      "final_url": "https://distill.pub/2020/attribution-baselines/",
+      "path": "web/distill/2020/attribution-baselines/index.html",
+      "bytes": 137854,
+      "sha256": "7521d492c043debd0729f7897304b057efa8ab8495a159d01a4463ae78966b10",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/computing-receptive-fields",
+      "final_url": "https://distill.pub/2019/computing-receptive-fields/",
+      "path": "web/distill/2019/computing-receptive-fields/index.html",
+      "bytes": 106347,
+      "sha256": "9d4e3122fad321b57b21ccbe3722196b2f7c63169a157e7992f5f23dde1c1abe",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/paths-perspective-on-value-learning",
+      "final_url": "https://distill.pub/2019/paths-perspective-on-value-learning/",
+      "path": "web/distill/2019/paths-perspective-on-value-learning/index.html",
+      "bytes": 203581,
+      "sha256": "fd25dd43d80b3742a7a3aeb125e86825337bb12dc934e256b798da034bf68a06",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/advex-bugs-discussion",
+      "final_url": "https://distill.pub/2019/advex-bugs-discussion/",
+      "path": "web/distill/2019/advex-bugs-discussion/index.html",
+      "bytes": 89462,
+      "sha256": "ff746219d04d1ecc321f599114f3b3dd44785d42d82d1b91c4cc2b376f77f814",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/gan-open-problems",
+      "final_url": "https://distill.pub/2019/gan-open-problems/",
+      "path": "web/distill/2019/gan-open-problems/index.html",
+      "bytes": 154004,
+      "sha256": "a7d3e03d92979da958c386240886f4912509a48a57fffc910c2bce78788a9905",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/visual-exploration-gaussian-processes",
+      "final_url": "https://distill.pub/2019/visual-exploration-gaussian-processes/",
+      "path": "web/distill/2019/visual-exploration-gaussian-processes/index.html",
+      "bytes": 223918,
+      "sha256": "efed226d3056a7dfc92a0eced20a05246657c253fee53ccd08ec9ff6a30b8f66",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/memorization-in-rnns",
+      "final_url": "https://distill.pub/2019/memorization-in-rnns/",
+      "path": "web/distill/2019/memorization-in-rnns/index.html",
+      "bytes": 67029,
+      "sha256": "23c69e7876807899386c051cd6b8ddde54860dfb5f6b98e5c2dbe50fcffa6305",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/activation-atlas",
+      "final_url": "https://distill.pub/2019/activation-atlas/",
+      "path": "web/distill/2019/activation-atlas/index.html",
+      "bytes": 142027,
+      "sha256": "6fa37784a23a025ffa438f378a355d1791e86fcacdca598e739332424c420ca6",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2019/safety-needs-social-scientists",
+      "final_url": "https://distill.pub/2019/safety-needs-social-scientists/",
+      "path": "web/distill/2019/safety-needs-social-scientists/index.html",
+      "bytes": 309417,
+      "sha256": "9e477292ea534f0d199ca0fc796de64bddb20c8e85b989bb2902a8269d5fcb3a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2018/editorial-update",
+      "final_url": "https://distill.pub/2018/editorial-update/",
+      "path": "web/distill/2018/editorial-update/index.html",
+      "bytes": 53416,
+      "sha256": "bb155e32a889a7a0ad559ac57770df9fc2c748d0682e3fbd732bc9b8e9129922",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2018/differentiable-parameterizations",
+      "final_url": "https://distill.pub/2018/differentiable-parameterizations/",
+      "path": "web/distill/2018/differentiable-parameterizations/index.html",
+      "bytes": 536816,
+      "sha256": "b62b4d8602c56f3d6a7afcc314c593c8e1d8f6feba74a632fad03b6cab74a327",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2018/feature-wise-transformations",
+      "final_url": "https://distill.pub/2018/feature-wise-transformations/",
+      "path": "web/distill/2018/feature-wise-transformations/index.html",
+      "bytes": 447551,
+      "sha256": "3a95b75983dd33ecca18df1f67e725bdfb957e1d283ea59b979c2e3256a711c8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2018/building-blocks",
+      "final_url": "https://distill.pub/2018/building-blocks/",
+      "path": "web/distill/2018/building-blocks/index.html",
+      "bytes": 124555,
+      "sha256": "e196ef281012b0d7b3fb7472383a82d7594a3d67e89f6f6edd885bce40ebd3c8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2017/aia",
+      "final_url": "https://distill.pub/2017/aia/",
+      "path": "web/distill/2017/aia/index.html",
+      "bytes": 108828,
+      "sha256": "5bc814f4171bc1093060b3cc76a5e2245bf45f2b311f39130c300812a8e2f56f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2017/ctc",
+      "final_url": "https://distill.pub/2017/ctc/",
+      "path": "web/distill/2017/ctc/index.html",
+      "bytes": 290669,
+      "sha256": "d92bd2db36b76cf062ba54bc0d32c786aa1d38a6e4fa2b7fb226ae0fa2859784",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2017/feature-visualization",
+      "final_url": "https://distill.pub/2017/feature-visualization/",
+      "path": "web/distill/2017/feature-visualization/index.html",
+      "bytes": 134254,
+      "sha256": "2c1558e5a312e8f5a7652c01c5ea3b3ca77102b5f883a0c36c74a1997e8fe357",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2017/momentum",
+      "final_url": "https://distill.pub/2017/momentum/",
+      "path": "web/distill/2017/momentum/index.html",
+      "bytes": 1091673,
+      "sha256": "288b5fb8b4daec4a1ed3e17111a8e86dd5ae7c13488fe6148f3cf84c24a0daea",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2017/research-debt",
+      "final_url": "https://distill.pub/2017/research-debt/",
+      "path": "web/distill/2017/research-debt/index.html",
+      "bytes": 65547,
+      "sha256": "9ec09203999ae259b7cacfd65dbccaf4be8815bdc73dd90c837d226492e0bcc1",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2016/handwriting",
+      "final_url": "https://distill.pub/2016/handwriting/",
+      "path": "web/distill/2016/handwriting/index.html",
+      "bytes": 59441,
+      "sha256": "4dc9850eb55875a7c937e0730aafe05d23c67c3d8b439721c607e4fcf421f580",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2016/deconv-checkerboard",
+      "final_url": "https://distill.pub/2016/deconv-checkerboard/",
+      "path": "web/distill/2016/deconv-checkerboard/index.html",
+      "bytes": 87247,
+      "sha256": "960509f6729d5a92a26d5869060ca9f15084b8a527578ce99167103dd3817238",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2016/misread-tsne",
+      "final_url": "https://distill.pub/2016/misread-tsne/",
+      "path": "web/distill/2016/misread-tsne/index.html",
+      "bytes": 70929,
+      "sha256": "fc0fc797b11ef2bd4cf74aeeb296a07f74bb91b557b4b8ec0af5df75ce441c7d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://distill.pub/2016/augmented-rnns",
+      "final_url": "https://distill.pub/2016/augmented-rnns/",
+      "path": "web/distill/2016/augmented-rnns/index.html",
+      "bytes": 483368,
+      "sha256": "5be6a11e653c43ea356939c47dff80c3f0172c4e71fa538bbdf721f34e5e0f43",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 32
+}

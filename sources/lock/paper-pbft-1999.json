@@ -1,0 +1,23 @@
+{
+  "id": "paper-pbft-1999",
+  "kind": "file",
+  "title": "Practical Byzantine Fault Tolerance",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:47.697Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/castro-practicalbft.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/castro-practicalbft.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/castro-practicalbft.pdf",
+      "path": "files/paper-pbft-1999/castro-practicalbft.pdf",
+      "bytes": 761567,
+      "sha256": "4072e5923a9d113bde62aebfb16f040893c8512ee0c6f7df7ef6ba038882fb51",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "boyd-convex-optimization",
+  "kind": "file",
+  "title": "Convex Optimization (Boyd & Vandenberghe)",
+  "domain": "math/optimization",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:22:52.355Z",
+  "urls": [
+    "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+      "final_url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+      "path": "files/boyd-convex-optimization/bv_cvxbook.pdf",
+      "bytes": 6881335,
+      "sha256": "40d976c83c18cce1900eff8c41bd5ad408c102b813af39d05ff85678ccf8d76e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

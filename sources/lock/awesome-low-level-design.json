@@ -1,0 +1,33 @@
+{
+  "id": "awesome-low-level-design",
+  "kind": "git",
+  "title": "Awesome Low Level Design",
+  "domain": "system-design",
+  "license": "GPL-3.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:19.422Z",
+  "urls": [
+    "https://github.com/ashishps1/awesome-low-level-design.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/ashishps1/awesome-low-level-design.git",
+      "final_url": null,
+      "path": "git/awesome-low-level-design",
+      "bytes": 26970107,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/ashishps1/awesome-low-level-design.git",
+  "git": {
+    "commit": "31595db8c21a8f7785b2ef45d90f16fd8053abad",
+    "commit_date": "2026-08-19T14:17:41+05:30",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n Everyone is permitted to copy and "
+  }
+}

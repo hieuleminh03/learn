@@ -1,0 +1,33 @@
+{
+  "id": "developer-roadmap",
+  "kind": "git",
+  "title": "Developer Roadmaps (roadmap.sh)",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:50.554Z",
+  "urls": [
+    "https://github.com/kamranahmedse/developer-roadmap.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/kamranahmedse/developer-roadmap.git",
+      "final_url": null,
+      "path": "git/developer-roadmap",
+      "bytes": 15228312,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/kamranahmedse/developer-roadmap.git",
+  "git": {
+    "commit": "d2cd2115af53c88c7e25ad1e0e988ea118eb9318",
+    "commit_date": "2026-11-25T15:12:24+01:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "license",
+    "text": "Everything including text and images in this project are protected by the copyright laws.\nYou are allowed to use this material for personal use but are not allowed to use it for\nany other purpose incl"
+  }
+}

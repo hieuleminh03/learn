@@ -1,0 +1,23 @@
+{
+  "id": "paper-linearizability-1990",
+  "kind": "file",
+  "title": "Linearizability: A Correctness Condition for Concurrent Objects",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:05.774Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/p463-herlihy.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/p463-herlihy.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/p463-herlihy.pdf",
+      "path": "files/paper-linearizability-1990/p463-herlihy.pdf",
+      "bytes": 2207864,
+      "sha256": "79e2ff81a15c55de870492231e81e36c50366389c118a7317b5877f603cfa2a0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

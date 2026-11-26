@@ -1,0 +1,23 @@
+{
+  "id": "paper-bitcoin-2008",
+  "kind": "file",
+  "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:54.928Z",
+  "urls": [
+    "https://bitcoin.org/bitcoin.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://bitcoin.org/bitcoin.pdf",
+      "final_url": "https://bitcoin.org/bitcoin.pdf",
+      "path": "files/paper-bitcoin-2008/bitcoin.pdf",
+      "bytes": 184292,
+      "sha256": "b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

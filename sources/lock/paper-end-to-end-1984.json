@@ -1,0 +1,23 @@
+{
+  "id": "paper-end-to-end-1984",
+  "kind": "file",
+  "title": "End-to-End Arguments in System Design",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:56:02.866Z",
+  "urls": [
+    "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf",
+      "final_url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf",
+      "path": "files/paper-end-to-end-1984/endtoend.pdf",
+      "bytes": 37816,
+      "sha256": "3204a1a562d9d3b72ba112f20caddfd34991d6e1e39939ace6a3e7c016519768",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

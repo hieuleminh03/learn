@@ -1,0 +1,23 @@
+{
+  "id": "paper-gan-2014",
+  "kind": "file",
+  "title": "Generative Adversarial Networks",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:38.399Z",
+  "urls": [
+    "https://arxiv.org/pdf/1406.2661"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1406.2661",
+      "final_url": "https://arxiv.org/pdf/1406.2661",
+      "path": "files/paper-gan-2014/1406.2661.pdf",
+      "bytes": 530482,
+      "sha256": "ff5819e3a7b713c3bd3107b7de3d51fe0a347aa5d8444f0efdcf2345ef0a8b63",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

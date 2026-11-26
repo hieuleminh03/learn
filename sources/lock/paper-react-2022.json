@@ -1,0 +1,23 @@
+{
+  "id": "paper-react-2022",
+  "kind": "file",
+  "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:25:55.442Z",
+  "urls": [
+    "https://arxiv.org/pdf/2210.03629"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2210.03629",
+      "final_url": "https://arxiv.org/pdf/2210.03629",
+      "path": "files/paper-react-2022/2210.03629.pdf",
+      "bytes": 633805,
+      "sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

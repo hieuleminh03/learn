@@ -1,0 +1,23 @@
+{
+  "id": "openstax-intro-computer-science",
+  "kind": "file",
+  "title": "Introduction to Computer Science (OpenStax)",
+  "domain": "cs-fundamentals",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:12.761Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_To_Computer_Science_-_WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_To_Computer_Science_-_WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_To_Computer_Science_-_WEB.pdf",
+      "path": "files/openstax-intro-computer-science/Introduction_To_Computer_Science_-_WEB.pdf",
+      "bytes": 56261511,
+      "sha256": "fd56aaf80c851e9f3b417745785ea5c832fc2911acfd2094a86f4c517fdf435a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

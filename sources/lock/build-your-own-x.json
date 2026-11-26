@@ -1,0 +1,30 @@
+{
+  "id": "build-your-own-x",
+  "kind": "git",
+  "title": "Build your own X",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:38.807Z",
+  "urls": [
+    "https://github.com/codecrafters-io/build-your-own-x.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/codecrafters-io/build-your-own-x.git",
+      "final_url": null,
+      "path": "git/build-your-own-x",
+      "bytes": 126119,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/codecrafters-io/build-your-own-x.git",
+  "git": {
+    "commit": "94e4be4102452119008fe47199f3cb915abe0c50",
+    "commit_date": "2026-11-19T11:02:02+05:30",
+    "branch": "master"
+  },
+  "license_detected": null
+}

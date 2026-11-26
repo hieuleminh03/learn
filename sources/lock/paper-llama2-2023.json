@@ -1,0 +1,23 @@
+{
+  "id": "paper-llama2-2023",
+  "kind": "file",
+  "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:28:00.323Z",
+  "urls": [
+    "https://arxiv.org/pdf/2307.09288"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2307.09288",
+      "final_url": "https://arxiv.org/pdf/2307.09288",
+      "path": "files/paper-llama2-2023/2307.09288.pdf",
+      "bytes": 13661300,
+      "sha256": "1df284ce95f783002074bfe8f21d47c646b396ceb1736ea3ec0ea212fc070d91",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

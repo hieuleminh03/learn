@@ -1,0 +1,23 @@
+{
+  "id": "paper-farm-2015",
+  "kind": "file",
+  "title": "No Compromises: Distributed Transactions with Consistency, Availability, and Performance",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:03:22.987Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/farm-2015.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/farm-2015.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/farm-2015.pdf",
+      "path": "files/paper-farm-2015/farm-2015.pdf",
+      "bytes": 5062307,
+      "sha256": "ac4ecb210538d99d6a66d10070352c8e1ce3030fc0c9fe47a9e71e7bbdfc7750",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

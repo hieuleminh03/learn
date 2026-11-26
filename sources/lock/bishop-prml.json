@@ -1,0 +1,23 @@
+{
+  "id": "bishop-prml",
+  "kind": "file",
+  "title": "Pattern Recognition and Machine Learning (Bishop)",
+  "domain": "ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:13:52.850Z",
+  "urls": [],
+  "items": [
+    {
+      "url": "https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+      "final_url": null,
+      "path": "files/bishop-prml/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
+      "bytes": 18090775,
+      "sha256": "4ee767e0a6b04fa05ba7e599e9dbb4637a94a4407ccedf0b4d316b1fd7c8ec64",
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "manual": true,
+  "target": "files/bishop-prml/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf"
+}

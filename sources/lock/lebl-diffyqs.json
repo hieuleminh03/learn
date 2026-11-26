@@ -1,0 +1,23 @@
+{
+  "id": "lebl-diffyqs",
+  "kind": "file",
+  "title": "Notes on Diffy Qs: Differential Equations for Engineers (Jiri Lebl)",
+  "domain": "math/calculus",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:44.658Z",
+  "urls": [
+    "https://www.jirka.org/diffyqs/diffyqs.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.jirka.org/diffyqs/diffyqs.pdf",
+      "final_url": "https://www.jirka.org/diffyqs/diffyqs.pdf",
+      "path": "files/lebl-diffyqs/diffyqs.pdf",
+      "bytes": 4104777,
+      "sha256": "0676c6d9f060b06fb62e15d3b3da1af584d84e73e4b8a42d89ade8a7ad91f07b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ml-engineering",
+  "kind": "git",
+  "title": "Machine Learning Engineering Open Book (Stas Bekman)",
+  "domain": "ml-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:59.767Z",
+  "urls": [
+    "https://github.com/stas00/ml-engineering.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/stas00/ml-engineering.git",
+      "final_url": null,
+      "path": "git/ml-engineering",
+      "bytes": 52561634,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/stas00/ml-engineering.git",
+  "git": {
+    "commit": "0bd658a7b035a1b5634fe83ae4e08ac73c7463ee",
+    "commit_date": "2026-11-25T09:39:05-07:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE-CC-BY-SA",
+    "text": "Attribution-ShareAlike 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and\ndoes not prov"
+  }
+}

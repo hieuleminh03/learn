@@ -1,0 +1,23 @@
+{
+  "id": "little-book-of-semaphores",
+  "kind": "file",
+  "title": "The Little Book of Semaphores",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:58:39.732Z",
+  "urls": [
+    "https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf",
+      "final_url": "https://greenteapress.com/semaphores/LittleBookOfSemaphores.pdf",
+      "path": "files/little-book-of-semaphores/LittleBookOfSemaphores.pdf",
+      "bytes": 1307311,
+      "sha256": "25f1a7e82418be28bf200fa480bd060de1b7abbd2f46f7c215f0b682a9950a17",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

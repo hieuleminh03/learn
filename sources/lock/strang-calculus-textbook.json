@@ -1,0 +1,23 @@
+{
+  "id": "strang-calculus-textbook",
+  "kind": "file",
+  "title": "Calculus (Gilbert Strang)",
+  "domain": "math/calculus",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:12.094Z",
+  "urls": [],
+  "items": [
+    {
+      "url": "https://ocw.mit.edu/courses/res-18-001-calculus-fall-2023/pages/textbook/",
+      "final_url": null,
+      "path": "files/strang-calculus-textbook/strang-calculus.pdf",
+      "bytes": 12619147,
+      "sha256": "e9bc46d0663bf59134e45eee296ad244985b397b3957e4d66d90b62e0f089803",
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "manual": true,
+  "target": "files/strang-calculus-textbook/strang-calculus.pdf"
+}

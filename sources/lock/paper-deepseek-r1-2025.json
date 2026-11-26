@@ -1,0 +1,23 @@
+{
+  "id": "paper-deepseek-r1-2025",
+  "kind": "file",
+  "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:29:34.768Z",
+  "urls": [
+    "https://arxiv.org/pdf/2501.12948"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2501.12948",
+      "final_url": "https://arxiv.org/pdf/2501.12948",
+      "path": "files/paper-deepseek-r1-2025/2501.12948.pdf",
+      "bytes": 5034998,
+      "sha256": "b191b0a365a64b4ab2791d117069ed17a2933d03554a662ced58b37df52018f4",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

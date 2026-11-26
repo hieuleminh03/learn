@@ -1,0 +1,23 @@
+{
+  "id": "paper-borg-omega-kubernetes-2016",
+  "kind": "file",
+  "title": "Borg, Omega, and Kubernetes",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:06.412Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44843.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44843.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44843.pdf",
+      "path": "files/paper-borg-omega-kubernetes-2016/44843.pdf",
+      "bytes": 379306,
+      "sha256": "0679da43280d8c3903eb23b1516b92087c3168430ff2a65e70e0e426a86a5a4b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

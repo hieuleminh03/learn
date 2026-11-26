@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learn</title>
+    <style>
+      :root {
+        --bg: #0d0e10;
+        --fg: #f2f4f7;
+        --fg-2: #9ca3af;
+        --border: #23252a;
+        --accent: #6ea1ff;
+        --danger: #f87171;
+        --btn-bg: #17181a;
+        --btn-hover: #212328;
+      }
+      html[data-theme='light'] {
+        --bg: #fbfbfc;
+        --fg: #18181b;
+        --fg-2: #52525b;
+        --border: #e4e4e7;
+        --accent: #1062fe;
+        --danger: #dc2626;
+        --btn-bg: #ffffff;
+        --btn-hover: #f1f1f3;
+      }
+      html[data-theme='sepia'] {
+        --bg: #f6f1e7;
+        --fg: #2a241c;
+        --fg-2: #6b5e4d;
+        --border: #e0d6c3;
+        --accent: #1062fe;
+        --danger: #b91c1c;
+        --btn-bg: #fbf8f1;
+        --btn-hover: #efe7d8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        overflow: hidden;
+      }
+      .drag-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48px;
+        -webkit-app-region: drag;
+      }
+      main {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+      }
+      .mark {
+        display: inline-grid;
+        grid-template-columns: repeat(2, 7px);
+        gap: 3px;
+      }
+      .mark i {
+        display: block;
+        width: 7px;
+        height: 7px;
+        background: var(--fg);
+        border-radius: 1px;
+      }
+      .mark i:nth-child(4) {
+        background: var(--accent);
+      }
+      .bar-track {
+        width: 160px;
+        height: 2px;
+        background: var(--border);
+        border-radius: 1px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        width: 48px;
+        height: 100%;
+        background: var(--accent);
+        animation: slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes slide {
+        0% {
+          transform: translateX(-48px);
+        }
+        100% {
+          transform: translateX(160px);
+        }
+      }
+      .status {
+        margin: 0;
+        font-size: 13px;
+        color: var(--fg-2);
+        text-align: center;
+        max-width: 440px;
+        line-height: 1.5;
+      }
+      .error-box {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        max-width: 480px;
+        padding: 16px 20px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--btn-bg);
+      }
+      .error-box.visible {
+        display: flex;
+      }
+      .error-msg {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--danger);
+        font-family: ui-monospace, 'Cascadia Mono', monospace;
+        word-break: break-word;
+        text-align: center;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        height: 32px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--btn-bg);
+        color: var(--fg);
+        font-size: 13px;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+      button:hover {
+        background: var(--btn-hover);
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="drag-bar"></div>
+    <main>
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>learn</span>
+      </div>
+      <div class="bar-track" id="loader"><div class="bar-fill"></div></div>
+      <p class="status" id="statusText">Starting local server on 127.0.0.1:4321…</p>
+      <div class="error-box" id="errorBox">
+        <p class="error-msg" id="errorMsg"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="retryBtn">Retry</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const theme = params.get('theme');
+        if (theme === 'light' || theme === 'dark' || theme === 'sepia') {
+          document.documentElement.dataset.theme = theme;
+        }
+        const statusEl = document.getElementById('statusText');
+        const loaderEl = document.getElementById('loader');
+        const errorBox = document.getElementById('errorBox');
+        const errorMsg = document.getElementById('errorMsg');
+        const retryBtn = document.getElementById('retryBtn');
+
+        async function poll() {
+          if (!window.learnDesktop) return;
+          try {
+            const info = await window.learnDesktop.getServerInfo();
+            if (info?.healthy) {
+              statusEl.textContent = 'Connected — opening Learn…';
+              return;
+            }
+            if (info?.mode === 'error' && info?.lastError) {
+              loaderEl.style.display = 'none';
+              statusEl.textContent = 'Could not start the local Learn server.';
+              errorMsg.textContent = info.lastError;
+              errorBox.classList.add('visible');
+              return;
+            }
+          } catch {}
+          setTimeout(poll, 400);
+        }
+
+        retryBtn.addEventListener('click', () => {
+          errorBox.classList.remove('visible');
+          loaderEl.style.display = '';
+          statusEl.textContent = 'Retrying local server…';
+          if (window.learnDesktop) {
+            window.learnDesktop.navigate('/');
+          }
+          setTimeout(poll, 500);
+        });
+
+        setTimeout(poll, 350);
+      })();
+    </script>
+  </body>
+</html>

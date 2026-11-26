@@ -1,0 +1,23 @@
+{
+  "id": "paper-lora-2021",
+  "kind": "file",
+  "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:24:37.429Z",
+  "urls": [
+    "https://arxiv.org/pdf/2106.09685"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2106.09685",
+      "final_url": "https://arxiv.org/pdf/2106.09685",
+      "path": "files/paper-lora-2021/2106.09685.pdf",
+      "bytes": 1609513,
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

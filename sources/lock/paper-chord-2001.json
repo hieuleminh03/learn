@@ -1,0 +1,23 @@
+{
+  "id": "paper-chord-2001",
+  "kind": "file",
+  "title": "Chord: A Scalable Peer-to-peer Lookup Service for Internet Applications",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:53.767Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf",
+      "final_url": "https://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf",
+      "path": "files/paper-chord-2001/chord_sigcomm.pdf",
+      "bytes": 194676,
+      "sha256": "cca4ae7873ac128b7b9034b2c3fbf32f7d84541a88b5e70d0c7c1ce1d6381fe8",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

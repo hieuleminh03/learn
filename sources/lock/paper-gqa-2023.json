@@ -1,0 +1,23 @@
+{
+  "id": "paper-gqa-2023",
+  "kind": "file",
+  "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:26:57.494Z",
+  "urls": [
+    "https://arxiv.org/pdf/2305.13245"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2305.13245",
+      "final_url": "https://arxiv.org/pdf/2305.13245",
+      "path": "files/paper-gqa-2023/2305.13245.pdf",
+      "bytes": 269116,
+      "sha256": "ba9094fe73db9bf515d47ae8b2d502fee9d8a6c7b1327e197ddb160f4c63b94a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

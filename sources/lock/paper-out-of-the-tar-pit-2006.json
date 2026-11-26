@@ -1,0 +1,23 @@
+{
+  "id": "paper-out-of-the-tar-pit-2006",
+  "kind": "file",
+  "title": "Out of the Tar Pit",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:56:40.330Z",
+  "urls": [
+    "https://curtclifton.net/papers/MoseleyMarks06a.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://curtclifton.net/papers/MoseleyMarks06a.pdf",
+      "final_url": "https://curtclifton.net/papers/MoseleyMarks06a.pdf",
+      "path": "files/paper-out-of-the-tar-pit-2006/MoseleyMarks06a.pdf",
+      "bytes": 532006,
+      "sha256": "359c97a86cad95f480cef7c87f3abc0981abfde7bf66d82b99c67859f44c6b7b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

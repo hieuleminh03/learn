@@ -1,0 +1,113 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Count from '../../components/Count.astro';
+import Icon from '../../components/Icon.astro';
+import ProgressBar from '../../components/ProgressBar.astro';
+import StatusTick from '../../components/StatusTick.astro';
+import Tag from '../../components/Tag.astro';
+import { AVAILABILITY, pad2 } from '../../components/view';
+import { getPathProgress } from '../../lib/aggregate';
+import { getSource } from '../../lib/registry';
+
+const found = getPathProgress(Astro.params.id ?? '');
+if (!found) return new Response('Not found', { status: 404 });
+const steps = found.steps.map((st) => {
+  const src = getSource(st.source);
+  return { st, src, t: { done: st.done, total: st.total } };
+});
+const next = steps.find((s) => s.st.status !== 'done');
+const p = { title: found.title, done: found.done, total: found.total, continueHref: next?.st.href ?? null, started: found.steps.some((s) => s.status !== 'none') };
+---
+
+<AppShell title={p.title} nav="paths">
+  <main class="page">
+    <Breadcrumbs items={[{ label: 'Paths', href: '/paths' }, { label: p.title }]} />
+    <header class="page-head pd-head">
+      <p class="kicker">Path · {p.total} sources</p>
+      <h1 class="page-title">{p.title}</h1>
+      <div class="pd-prog">
+        <Count done={p.done} total={p.total} />
+        <ProgressBar value={p.done} max={p.total} label="Steps done" />
+      </div>
+      {
+        p.continueHref && (
+          <div class="page-actions">
+            <a class="btn btn-primary" href={p.continueHref}>
+              {p.started ? 'Continue' : 'Start'} <Icon name="arrow-right" />
+            </a>
+          </div>
+        )
+      }
+    </header>
+
+    <ol class="rows" role="list">
+      {
+        steps.map((s, i) => {
+          const unavailable = s.src && (s.src.status === 'manual' || s.src.status === 'failed' || s.src.status === 'pending');
+          const href = s.st.href;
+          return (
+            <li>
+              <a class="row step-row" href={href}>
+                <span class="num">{pad2(i + 1)}</span>
+                <span class="step-main">
+                  <span class="row-title">{s.st.title}</span>
+                  <span class="row-sub">
+                    {s.src ? <Tag domain={s.src.domain} /> : <span>Unknown source: {s.st.source}</span>}
+                    {s.src && <span class="mono faint">{s.src.format}</span>}
+                    {unavailable && <span class="warn">{AVAILABILITY[s.src!.status]}</span>}
+                  </span>
+                </span>
+                <span class="step-count">{s.t.total > 1 && <Count done={s.t.done} total={s.t.total} />}</span>
+                <span class="step-tick">
+                  {unavailable ? <StatusTick status={s.src!.status === 'failed' ? 'failed' : 'missing'} /> : <StatusTick status={s.st.status} />}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </main>
+</AppShell>
+
+<style>
+  .pd-head {
+    margin-top: 24px;
+  }
+  .pd-prog {
+    display: grid;
+    grid-template-columns: auto min(320px, 60vw);
+    justify-content: start;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .step-row {
+    grid-template-columns: 32px minmax(0, 1fr) auto 16px;
+    min-height: 60px;
+  }
+  .step-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .step-main .row-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    white-space: normal;
+  }
+  .ext-ico {
+    margin-left: 4px;
+    width: 12px;
+    height: 12px;
+    color: var(--fg-3);
+    vertical-align: 0;
+  }
+  .warn {
+    color: var(--warn);
+  }
+</style>

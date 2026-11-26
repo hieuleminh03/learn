@@ -1,0 +1,33 @@
+{
+  "id": "rust-patterns",
+  "kind": "git",
+  "title": "Rust Design Patterns & Idioms",
+  "domain": "programming",
+  "license": "MPL-2.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:55:46.130Z",
+  "urls": [
+    "https://github.com/rust-unofficial/patterns.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rust-unofficial/patterns.git",
+      "final_url": null,
+      "path": "git/rust-patterns",
+      "bytes": 1891485,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rust-unofficial/patterns.git",
+  "git": {
+    "commit": "36fdd17cdebfffd7af94479a4caa9375e40bde80",
+    "commit_date": "2026-09-21T03:13:14+02:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": " Mozilla Public License Version 2.0\n==================================\n\n1. Definitions\n--------------\n\n1.1. \"Contributor\"\nmeans each individual or legal entity that creates, contributes to\nthe creatio"
+  }
+}

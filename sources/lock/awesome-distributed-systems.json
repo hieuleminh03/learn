@@ -1,0 +1,30 @@
+{
+  "id": "awesome-distributed-systems",
+  "kind": "git",
+  "title": "Awesome Distributed Systems",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:20.110Z",
+  "urls": [
+    "https://github.com/theanalyst/awesome-distributed-systems.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/theanalyst/awesome-distributed-systems.git",
+      "final_url": null,
+      "path": "git/awesome-distributed-systems",
+      "bytes": 54035,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/theanalyst/awesome-distributed-systems.git",
+  "git": {
+    "commit": "c60f86401a9e77ca0e18c9bddba3c75eb3e2fad1",
+    "commit_date": "2025-01-10T16:39:37+01:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

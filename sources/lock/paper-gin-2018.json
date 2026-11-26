@@ -1,0 +1,23 @@
+{
+  "id": "paper-gin-2018",
+  "kind": "file",
+  "title": "How Powerful are Graph Neural Networks?",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:11.871Z",
+  "urls": [
+    "https://arxiv.org/pdf/1810.00826"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1810.00826",
+      "final_url": "https://arxiv.org/pdf/1810.00826",
+      "path": "files/paper-gin-2018/1810.00826.pdf",
+      "bytes": 819821,
+      "sha256": "a6ebf80c2790b8bac1fa378902993eae26020cc6d0d95e3964eea42b0c66a974",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

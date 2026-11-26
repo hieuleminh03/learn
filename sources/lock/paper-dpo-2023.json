@@ -1,0 +1,23 @@
+{
+  "id": "paper-dpo-2023",
+  "kind": "file",
+  "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:27:28.622Z",
+  "urls": [
+    "https://arxiv.org/pdf/2305.18290"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2305.18290",
+      "final_url": "https://arxiv.org/pdf/2305.18290",
+      "path": "files/paper-dpo-2023/2305.18290.pdf",
+      "bytes": 1299212,
+      "sha256": "92cb3a2b71362acda98a789b03d88688fd33cf5fcf13f81d2b1de30ee7d3b67a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

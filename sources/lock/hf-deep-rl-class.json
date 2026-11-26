@@ -1,0 +1,33 @@
+{
+  "id": "hf-deep-rl-class",
+  "kind": "git",
+  "title": "Hugging Face Deep RL Course",
+  "domain": "rl",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:04.051Z",
+  "urls": [
+    "https://github.com/huggingface/deep-rl-class.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/huggingface/deep-rl-class.git",
+      "final_url": null,
+      "path": "git/hf-deep-rl-class",
+      "bytes": 1340899,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/huggingface/deep-rl-class.git",
+  "git": {
+    "commit": "dbc53d83582884d06fb2a4b9e388405afdd34b18",
+    "commit_date": "2026-10-06T11:31:49+02:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCT"
+  }
+}

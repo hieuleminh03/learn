@@ -1,0 +1,23 @@
+{
+  "id": "paper-attention-2017",
+  "kind": "file",
+  "title": "Attention Is All You Need",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:20:42.764Z",
+  "urls": [
+    "https://arxiv.org/pdf/1706.03762"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1706.03762",
+      "final_url": "https://arxiv.org/pdf/1706.03762",
+      "path": "files/paper-attention-2017/1706.03762.pdf",
+      "bytes": 2215244,
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

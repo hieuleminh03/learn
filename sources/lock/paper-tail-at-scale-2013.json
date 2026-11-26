@@ -1,0 +1,23 @@
+{
+  "id": "paper-tail-at-scale-2013",
+  "kind": "file",
+  "title": "The Tail at Scale",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:19.330Z",
+  "urls": [
+    "https://www.barroso.org/publications/TheTailAtScale.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.barroso.org/publications/TheTailAtScale.pdf",
+      "final_url": "https://www.barroso.org/publications/TheTailAtScale.pdf",
+      "path": "files/paper-tail-at-scale-2013/TheTailAtScale.pdf",
+      "bytes": 4363787,
+      "sha256": "fffb9132a10c001692f3017ad2ef6fd872a96851638554497ebd23dfbefcc0da",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

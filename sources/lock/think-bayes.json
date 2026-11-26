@@ -1,0 +1,33 @@
+{
+  "id": "think-bayes",
+  "kind": "git",
+  "title": "Think Bayes, 2nd ed. (Allen Downey)",
+  "domain": "math/probability-statistics",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:41.883Z",
+  "urls": [
+    "https://github.com/AllenDowney/ThinkBayes2.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/AllenDowney/ThinkBayes2.git",
+      "final_url": null,
+      "path": "git/think-bayes",
+      "bytes": 175646674,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/AllenDowney/ThinkBayes2.git",
+  "git": {
+    "commit": "3f56df49a3c1aacd5f85f0715ff097cda0af6edf",
+    "commit_date": "2026-10-23T11:45:49-04:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.txt",
+    "text": "MIT License\n\nCopyright (c) 2017 Allen Downey\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
+  }
+}

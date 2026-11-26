@@ -1,0 +1,23 @@
+{
+  "id": "paper-gfs-2003",
+  "kind": "file",
+  "title": "The Google File System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:48.051Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf",
+      "path": "files/paper-gfs-2003/gfs-sosp2003.pdf",
+      "bytes": 275941,
+      "sha256": "108ced8f084131ae6241b2c43c0b8f8bee01a8427c2527cbc204c87f1fdfce33",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

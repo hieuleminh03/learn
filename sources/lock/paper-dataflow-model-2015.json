@@ -1,0 +1,23 @@
+{
+  "id": "paper-dataflow-model-2015",
+  "kind": "file",
+  "title": "The Dataflow Model",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:05.310Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43864.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43864.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43864.pdf",
+      "path": "files/paper-dataflow-model-2015/43864.pdf",
+      "bytes": 365591,
+      "sha256": "7eeb8be6b52f2a9d2eb509a8616f748831fb48fab59ef2f5e83fca7b374bea18",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,213 @@
+---
+import 'katex/dist/katex.min.css';
+import AppShell from '../layouts/AppShell.astro';
+import CardComposer from '../islands/CardComposer';
+import ReviewDeck, { type DueProblemRow } from '../islands/ReviewDeck';
+import { CATEGORY_LABEL, dueLabel } from '../components/view';
+import { getCardsList } from '../lib/aggregate';
+import { duePractice } from '../lib/practice';
+
+const dueCards = getCardsList({ due: true, limit: 200 });
+const allCards = getCardsList({ limit: 500 });
+const dueProblems: DueProblemRow[] = duePractice().map((d) => ({
+  id: d.id,
+  title: d.title,
+  category: CATEGORY_LABEL[d.category] ?? d.category,
+  dueLabel: dueLabel(d.nextReviewAt),
+  nextReviewAt: d.nextReviewAt,
+}));
+const totalDue = dueCards.length + dueProblems.length;
+---
+
+<AppShell title="Review" nav="review">
+  <main class="page rv-page">
+    <header class="page-head">
+      <p class="kicker">Spaced repetition · SM-2</p>
+      <h1 class="page-title">Review</h1>
+      <p class="meta page-sub rv-sub">
+        <span class="nowrap">{totalDue} due today</span>
+        <span aria-hidden="true">·</span>
+        <span class="nowrap">{dueCards.length} {dueCards.length === 1 ? 'card' : 'cards'}</span>
+        <span aria-hidden="true">·</span>
+        <span class="nowrap">{dueProblems.length} {dueProblems.length === 1 ? 'problem' : 'problems'}</span>
+        <span aria-hidden="true">·</span>
+        <span class="nowrap">{allCards.length} total cards</span>
+      </p>
+    </header>
+
+    <ReviewDeck client:load initialDueCards={dueCards} initialAllCards={allCards} dueProblems={dueProblems} />
+    <CardComposer client:idle />
+  </main>
+</AppShell>
+
+<style is:global>
+  .rv-page {
+    max-width: 820px;
+  }
+  .rv-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .rv-root {
+    display: grid;
+    gap: 20px;
+  }
+  .rv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rv-session {
+    display: grid;
+    gap: 28px;
+  }
+  .rv-stage {
+    display: grid;
+    gap: 14px;
+  }
+  .rv-prog {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rv-card {
+    padding: 28px 32px 32px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .rv-src {
+    margin: 0;
+    color: var(--fg-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rv-src a:hover {
+    color: var(--accent);
+  }
+  .rv-front .prose {
+    font-size: 19px;
+    line-height: 1.55;
+    max-width: none;
+  }
+  .rv-back {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .rv-back .prose {
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: none;
+  }
+  .rv-controls {
+    display: grid;
+  }
+  .rv-reveal-btn {
+    height: 44px;
+    width: 100%;
+    font-size: 14.5px;
+  }
+  .rv-grades {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .rv-grade {
+    height: auto;
+    min-height: 54px;
+    padding: 10px 12px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rv-grade-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .rv-grade-again:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .rv-grade-hard:hover {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .rv-grade-good:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .rv-grade-easy:hover {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .rv-prob-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px;
+  }
+  .rv-prob-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .rv-prob-row:hover .row-title {
+    color: var(--accent);
+  }
+  .rv-all {
+    display: grid;
+    gap: 14px;
+  }
+  .rv-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rv-list-item {
+    padding: 12px;
+  }
+  .rv-list-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .rv-list-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .rv-list-acts {
+    display: flex;
+    gap: 2px;
+    flex: none;
+  }
+  @media (max-width: 640px) {
+    .rv-card {
+      padding: 20px 18px 24px;
+      min-height: 180px;
+    }
+    .rv-front .prose {
+      font-size: 17px;
+    }
+    .rv-grades {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .rv-grade {
+      min-height: 56px;
+    }
+    .rv-reveal-btn {
+      height: 48px;
+    }
+  }
+</style>

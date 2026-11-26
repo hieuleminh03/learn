@@ -1,0 +1,33 @@
+{
+  "id": "annotated-transformer",
+  "kind": "git",
+  "title": "The Annotated Transformer (Harvard NLP)",
+  "domain": "deep-learning",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:02.175Z",
+  "urls": [
+    "https://github.com/harvardnlp/annotated-transformer.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/harvardnlp/annotated-transformer.git",
+      "final_url": null,
+      "path": "git/annotated-transformer",
+      "bytes": 21166437,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/harvardnlp/annotated-transformer.git",
+  "git": {
+    "commit": "debc9fd747bb2123160a98046ad1c2d4da44a567",
+    "commit_date": "2022-05-02T10:31:01-04:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2018 Alexander Rush\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to de"
+  }
+}

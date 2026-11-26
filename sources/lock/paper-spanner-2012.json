@@ -1,0 +1,23 @@
+{
+  "id": "paper-spanner-2012",
+  "kind": "file",
+  "title": "Spanner: Google's Globally-Distributed Database",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:02.318Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf",
+      "path": "files/paper-spanner-2012/spanner-osdi2012.pdf",
+      "bytes": 446673,
+      "sha256": "8cf30f4b379da5873dc9f7d82595d5cdc402083091cfff0e7beb00fd84473ea5",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

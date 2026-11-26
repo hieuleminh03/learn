@@ -1,0 +1,23 @@
+{
+  "id": "paper-ray-2018",
+  "kind": "file",
+  "title": "Ray: A Distributed Framework for Emerging AI Applications",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:04:44.626Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/ray.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/ray.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/ray.pdf",
+      "path": "files/paper-ray-2018/ray.pdf",
+      "bytes": 1667665,
+      "sha256": "6d6557e7ad7b98d58e0e07bd67b45a4301c1d009ed114d2c53239361240d7bd9",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

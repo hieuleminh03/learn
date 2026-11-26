@@ -1,0 +1,23 @@
+{
+  "id": "paper-gpt3-2020",
+  "kind": "file",
+  "title": "Language Models are Few-Shot Learners",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:22:47.632Z",
+  "urls": [
+    "https://arxiv.org/pdf/2005.14165"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2005.14165",
+      "final_url": "https://arxiv.org/pdf/2005.14165",
+      "path": "files/paper-gpt3-2020/2005.14165.pdf",
+      "bytes": 6768044,
+      "sha256": "97fd272f1fdfc18677462d0292f5fbf26ca86b4d1b485c2dba03269b643a0e83",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

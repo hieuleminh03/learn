@@ -1,0 +1,23 @@
+{
+  "id": "paper-switch-transformer-2021",
+  "kind": "file",
+  "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:23:50.513Z",
+  "urls": [
+    "https://arxiv.org/pdf/2101.03961"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2101.03961",
+      "final_url": "https://arxiv.org/pdf/2101.03961",
+      "path": "files/paper-switch-transformer-2021/2101.03961.pdf",
+      "bytes": 1304157,
+      "sha256": "f340f6ace31abf7d0730ef461404279f40d3c890e9cc2daeb7068b3304afdbd6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

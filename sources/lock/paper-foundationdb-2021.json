@@ -1,0 +1,23 @@
+{
+  "id": "paper-foundationdb-2021",
+  "kind": "file",
+  "title": "FoundationDB: A Distributed Unbundled Transactional Key Value Store",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:13.679Z",
+  "urls": [
+    "https://www.foundationdb.org/files/fdb-paper.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.foundationdb.org/files/fdb-paper.pdf",
+      "final_url": "https://www.foundationdb.org/files/fdb-paper.pdf",
+      "path": "files/paper-foundationdb-2021/fdb-paper.pdf",
+      "bytes": 1053117,
+      "sha256": "ce786e9965dbc04f3e5ae1d57d6a895ee2dafb1b89f8f9c82355502895562b26",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

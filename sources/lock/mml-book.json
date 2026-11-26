@@ -1,0 +1,23 @@
+{
+  "id": "mml-book",
+  "kind": "file",
+  "title": "Mathematics for Machine Learning (Deisenroth, Faisal, Ong)",
+  "domain": "math/ml-math",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:42.179Z",
+  "urls": [
+    "https://mml-book.github.io/book/mml-book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "final_url": "https://mml-book.github.io/book/mml-book.pdf",
+      "path": "files/mml-book/mml-book.pdf",
+      "bytes": 17565898,
+      "sha256": "3f87b70c64a35d30ec4e565b4d5cfd18fe913002d3b3bed44691c7d0838911bc",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-zero-2019",
+  "kind": "file",
+  "title": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:22:00.578Z",
+  "urls": [
+    "https://arxiv.org/pdf/1910.02054"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1910.02054",
+      "final_url": "https://arxiv.org/pdf/1910.02054",
+      "path": "files/paper-zero-2019/1910.02054.pdf",
+      "bytes": 779206,
+      "sha256": "c531734c7d9ee647fda9b4f0e1a6abd6d58ad34e862bc945451b09032be3167e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

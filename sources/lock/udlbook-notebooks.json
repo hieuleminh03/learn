@@ -1,0 +1,33 @@
+{
+  "id": "udlbook-notebooks",
+  "kind": "git",
+  "title": "Understanding Deep Learning: notebooks (Simon Prince)",
+  "domain": "deep-learning",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:15.256Z",
+  "urls": [
+    "https://github.com/udlbook/udlbook.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/udlbook/udlbook.git",
+      "final_url": null,
+      "path": "git/udlbook-notebooks",
+      "bytes": 785247610,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/udlbook/udlbook.git",
+  "git": {
+    "commit": "50d3fd4b0ec7fbe87bb9ff57ab45ec37c1ee82ff",
+    "commit_date": "2026-11-25T17:26:51Z",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0\nInternational Public License\n\nBy exercising the Licensed Rights (defined below), You accept and agree\nto be bound by the terms and conditio"
+  }
+}

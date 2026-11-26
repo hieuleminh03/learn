@@ -1,0 +1,33 @@
+{
+  "id": "aosa-500lines",
+  "kind": "git",
+  "title": "500 Lines or Less",
+  "domain": "system-design",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:19.702Z",
+  "urls": [
+    "https://github.com/aosabook/500lines.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/aosabook/500lines.git",
+      "final_url": null,
+      "path": "git/aosa-500lines",
+      "bytes": 116042454,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/aosabook/500lines.git",
+  "git": {
+    "commit": "fba689d101eb5600f5c8f4d7fd79912498e950e2",
+    "commit_date": "2017-02-11T08:21:44-05:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "Licenses\n========\n\nWritten Material\n----------------\n\nAll written material in this project is made available under the\nCreative Commons Attribution license. You are free:\n\n* to **Share**---to copy, di"
+  }
+}

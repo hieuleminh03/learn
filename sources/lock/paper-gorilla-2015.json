@@ -1,0 +1,23 @@
+{
+  "id": "paper-gorilla-2015",
+  "kind": "file",
+  "title": "Gorilla: A Fast, Scalable, In-Memory Time Series Database",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:22.093Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
+      "path": "files/paper-gorilla-2015/p1816-teller.pdf",
+      "bytes": 913431,
+      "sha256": "fb906c0295115ba0013fa4db8fb2eadd0e7a57d2d212ee546ed3b56f14db3259",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "made-with-ml",
+  "kind": "git",
+  "title": "Made With ML (Goku Mohandas)",
+  "domain": "ml-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:07.807Z",
+  "urls": [
+    "https://github.com/GokuMohandas/Made-With-ML.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/GokuMohandas/Made-With-ML.git",
+      "final_url": null,
+      "path": "git/made-with-ml",
+      "bytes": 3991556,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/GokuMohandas/Made-With-ML.git",
+  "git": {
+    "commit": "3361aeb8ddfc2affdba9f545c978c38c85cee764",
+    "commit_date": "2026-03-04T15:44:17-08:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2023 Made With ML\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
+  }
+}

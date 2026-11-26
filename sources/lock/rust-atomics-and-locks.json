@@ -1,0 +1,130 @@
+{
+  "id": "rust-atomics-and-locks",
+  "kind": "index",
+  "title": "Atomics, Memory Ordering, and Locks",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:21:33.050Z",
+  "urls": [
+    "https://mara.nl/atomics/"
+  ],
+  "items": [
+    {
+      "url": "https://mara.nl/atomics/",
+      "final_url": "https://mara.nl/atomics/",
+      "path": "web/rust-atomics-and-locks/_index.html",
+      "bytes": 20475,
+      "sha256": "61dc26af317421bcca90281431ae3808a0040831f7d786bdcf100c595dd6695b",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/foreword.html",
+      "final_url": "https://mara.nl/atomics/foreword.html",
+      "path": "web/rust-atomics-and-locks/atomics/foreword.html",
+      "bytes": 6338,
+      "sha256": "a064c5085f83f299571f0484310c4d37313a93be05f297256f1ed876d90fccab",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/preface.html",
+      "final_url": "https://mara.nl/atomics/preface.html",
+      "path": "web/rust-atomics-and-locks/atomics/preface.html",
+      "bytes": 12978,
+      "sha256": "f9340bb5da95138a8cd1ba2f70ab8f8105a399424b34ff87fbb0722fad92bd42",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/basics.html",
+      "final_url": "https://mara.nl/atomics/basics.html",
+      "path": "web/rust-atomics-and-locks/atomics/basics.html",
+      "bytes": 79581,
+      "sha256": "dd7c33969adf6f9e96698e86db1c8a949492d40476a2cc1c218f0bb439b6227d",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/atomics.html",
+      "final_url": "https://mara.nl/atomics/atomics.html",
+      "path": "web/rust-atomics-and-locks/atomics/atomics.html",
+      "bytes": 46255,
+      "sha256": "f765917a0baebac19ee3f9bb58f960a86a062299702cd88d430a9374054f5aa1",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/memory-ordering.html",
+      "final_url": "https://mara.nl/atomics/memory-ordering.html",
+      "path": "web/rust-atomics-and-locks/atomics/memory-ordering.html",
+      "bytes": 66493,
+      "sha256": "e8431bfa59ba763e920f4f461b0b49fa0a12ebefb955167c20dfb6ab0a0e5419",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/building-spinlock.html",
+      "final_url": "https://mara.nl/atomics/building-spinlock.html",
+      "path": "web/rust-atomics-and-locks/atomics/building-spinlock.html",
+      "bytes": 23828,
+      "sha256": "9c91055dd6a623b658ddfb89bb7998639aa1051f86f5433b5fbd43c94db63441",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/building-channels.html",
+      "final_url": "https://mara.nl/atomics/building-channels.html",
+      "path": "web/rust-atomics-and-locks/atomics/building-channels.html",
+      "bytes": 50143,
+      "sha256": "017ff53635be9e088c49ab0c7e4d3e10acebc72f070827c13a58fd5abb91aff7",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/building-arc.html",
+      "final_url": "https://mara.nl/atomics/building-arc.html",
+      "path": "web/rust-atomics-and-locks/atomics/building-arc.html",
+      "bytes": 49590,
+      "sha256": "f048273bcf58e3ff9246b19b200e276e8ad0488f498289970af6c369be653a8f",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/hardware.html",
+      "final_url": "https://mara.nl/atomics/hardware.html",
+      "path": "web/rust-atomics-and-locks/atomics/hardware.html",
+      "bytes": 100319,
+      "sha256": "8e2931ef48e2419db53b7b07eb69a922e91e2eb7f0283606ae39fdb1599e2b6f",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/os-primitives.html",
+      "final_url": "https://mara.nl/atomics/os-primitives.html",
+      "path": "web/rust-atomics-and-locks/atomics/os-primitives.html",
+      "bytes": 57178,
+      "sha256": "6c5cce6798990b40f3f24b102796bcdf8f779a590046484ccf84ae0e28dd9c76",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/building-locks.html",
+      "final_url": "https://mara.nl/atomics/building-locks.html",
+      "path": "web/rust-atomics-and-locks/atomics/building-locks.html",
+      "bytes": 74357,
+      "sha256": "2c78707c534433017cfb2d90f498e2d4b7442511dd30c537eb26e99defbad65d",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/inspiration.html",
+      "final_url": "https://mara.nl/atomics/inspiration.html",
+      "path": "web/rust-atomics-and-locks/atomics/inspiration.html",
+      "bytes": 19053,
+      "sha256": "533457d96c25897d071f0a6cf9cdfc331d70b40a9e5075dd4f7b6b8694dfc230",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://mara.nl/atomics/book-index.html",
+      "final_url": "https://mara.nl/atomics/book-index.html",
+      "path": "web/rust-atomics-and-locks/atomics/book-index.html",
+      "bytes": 84084,
+      "sha256": "6eca2035067a9538f3d6db30acf7a8cb5b54bf68850528874351daf8d77b084f",
+      "content_type": "text/html; charset=UTF-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 13
+}

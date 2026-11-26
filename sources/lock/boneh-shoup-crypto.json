@@ -1,0 +1,23 @@
+{
+  "id": "boneh-shoup-crypto",
+  "kind": "file",
+  "title": "Applied Cryptography",
+  "domain": "security",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:57:58.151Z",
+  "urls": [
+    "https://toc.cryptobook.us/book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://toc.cryptobook.us/book.pdf",
+      "final_url": "https://toc.cryptobook.us/book.pdf",
+      "path": "files/boneh-shoup-crypto/book.pdf",
+      "bytes": 9110736,
+      "sha256": "67bc4507f7558c99f0ecc331651da224f0a73b2453fdd8ff5e67c8d4e56cc7dd",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

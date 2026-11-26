@@ -1,0 +1,23 @@
+{
+  "id": "paper-clip-2021",
+  "kind": "file",
+  "title": "Learning Transferable Visual Models From Natural Language Supervision",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:24:06.326Z",
+  "urls": [
+    "https://arxiv.org/pdf/2103.00020"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2103.00020",
+      "final_url": "https://arxiv.org/pdf/2103.00020",
+      "path": "files/paper-clip-2021/2103.00020.pdf",
+      "bytes": 6813639,
+      "sha256": "6478b6e571a7d6fcd846d8ef77bfd60c285f1986abb8f475eedc43de403074f5",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

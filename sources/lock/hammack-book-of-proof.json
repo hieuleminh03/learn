@@ -1,0 +1,23 @@
+{
+  "id": "hammack-book-of-proof",
+  "kind": "file",
+  "title": "Book of Proof (Richard Hammack)",
+  "domain": "math/discrete",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:40.993Z",
+  "urls": [
+    "https://richardhammack.github.io/BookOfProof/Main.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://richardhammack.github.io/BookOfProof/Main.pdf",
+      "final_url": "https://richardhammack.github.io/BookOfProof/Main.pdf",
+      "path": "files/hammack-book-of-proof/Main.pdf",
+      "bytes": 1841432,
+      "sha256": "e0e471ca794ddda7bc46704b22885e1582350b7fc5881f8ba9a61b3747ec79fd",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

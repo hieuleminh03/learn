@@ -1,0 +1,320 @@
+# Learning paths: ordered steps only. Edit freely; reload the app to apply.
+# A step is one of:
+#   { source: <manifest id> }
+#   { source: <manifest id>, doc: <doc path inside the source> }
+#   { source: <manifest id>, prefix: <doc path prefix>, title: <label> }   # a slice of a big source
+
+- id: system-design
+  title: System design
+  steps:
+    - source: system-design-primer
+    - source: karan-system-design
+    - source: bytebytego-system-design-101
+    - source: awesome-system-design-resources
+    - { source: fanout-public, prefix: system, title: "System Design Deep Dives" }
+    - source: google-sre-book
+    - source: google-sre-workbook
+    - source: aosa
+    - source: aosa-500lines
+
+- id: distributed-systems
+  title: Distributed systems
+  steps:
+    - source: kleppmann-distributed-systems-notes
+    - source: distsys-class
+    - source: distsysbook
+    - source: fowler-distributed-patterns
+    - source: mit-6-5840
+    - source: distributed-systems-essays
+    - source: paper-time-clocks-1978
+    - source: paper-end-to-end-1984
+    - source: paper-flp-1985
+    - source: paper-linearizability-1990
+    - source: paper-lsm-tree-1996
+    - source: paper-pbft-1999
+    - source: paper-paxos-made-simple-2001
+    - source: paper-chord-2001
+    - source: paper-seda-2001
+    - source: paper-gfs-2003
+    - source: paper-mapreduce-2004
+    - source: paper-count-min-2004
+    - source: paper-chain-replication-2004
+    - source: paper-bigtable-2006
+    - source: paper-chubby-2006
+    - source: paper-out-of-the-tar-pit-2006
+    - source: paper-dynamo-2007
+    - source: paper-hyperloglog-2007
+    - source: paper-internet-scale-services-2007
+    - source: paper-bitcoin-2008
+    - source: paper-cassandra-2009
+    - source: paper-dean-ladis-2009
+    - source: paper-zookeeper-2010
+    - source: paper-dapper-2010
+    - source: paper-percolator-2010
+    - source: paper-haystack-2010
+    - source: paper-kafka-2011
+    - source: paper-spanner-2012
+    - source: paper-calvin-2012
+    - source: paper-spark-rdd-2012
+    - source: paper-vr-revisited-2012
+    - source: paper-tao-2013
+    - source: paper-memcache-facebook-2013
+    - source: paper-tail-at-scale-2013
+    - source: paper-raft-2014
+    - source: paper-borg-2015
+    - source: paper-dataflow-model-2015
+    - source: paper-farm-2015
+    - source: paper-flink-snapshots-2015
+    - source: paper-gorilla-2015
+    - source: paper-borg-omega-kubernetes-2016
+    - source: paper-ray-2018
+    - source: paper-zanzibar-2019
+    - source: paper-firecracker-2020
+    - source: paper-monarch-2020
+    - source: paper-foundationdb-2021
+    - source: paper-dynamodb-2022
+    - source: paper-container-loading-2023
+
+- id: performance-and-concurrency
+  title: Performance, concurrency & internals
+  steps:
+    - source: algorithmica
+    - source: rust-atomics-and-locks
+    - source: little-book-of-semaphores
+    - source: jvm-anatomy-quarks
+    - source: go-perfbook
+    - source: postgres-internals
+    - source: db-tutorial
+    - source: linux-insides
+    - source: high-performance-networking
+
+- id: algorithms
+  title: Algorithms and coding interviews
+  steps:
+    - source: tech-interview-handbook
+    - source: coding-interview-university
+    - source: jeffe-algorithms
+    - source: open-data-structures
+    - source: competitive-programmers-handbook
+    - source: cp-algorithms
+    - source: algorithmica
+    - source: awesome-low-level-design
+
+- id: cs-fundamentals
+  title: CS fundamentals
+  steps:
+    - source: missing-semester
+    - source: openstax-intro-computer-science
+    - source: ostep
+    - source: linux-insides
+    - source: computer-networks-systems-approach
+    - source: high-performance-networking
+    - source: beej-network-programming
+    - source: beej-ipc
+    - source: architecture-of-a-database-system
+    - source: redbook-5th
+    - source: cmu-15-445
+    - source: postgres-internals
+    - source: db-tutorial
+    - source: crafting-interpreters
+    - source: pro-git
+    - source: software-engineering-at-google
+
+- id: programming
+  title: Programming languages
+  steps:
+    - source: openstax-intro-python-programming
+    - source: beej-c-programming
+    - source: sicp
+    - source: rust-book
+    - source: rust-nomicon
+    - source: rust-async-book
+    - source: rust-patterns
+    - source: rust-atomics-and-locks
+    - source: learn-go-with-tests
+    - source: go-perfbook
+    - source: jvm-anatomy-quarks
+    - source: eloquent-javascript
+    - source: you-dont-know-js
+
+- id: security-and-cryptography
+  title: Security & cryptography
+  steps:
+    - source: owasp-cheatsheets
+    - source: crypto-101
+    - source: boneh-shoup-crypto
+
+- id: math-foundations
+  title: Math foundations
+  steps:
+    - source: openstax-precalculus-2e
+    - source: calculus-made-easy
+    - source: openstax-calculus-1
+    - source: openstax-calculus-2
+    - source: openstax-calculus-3
+    - source: strang-calculus-textbook
+    - source: corral-vector-calculus
+    - source: lebl-diffyqs
+    - source: hammack-book-of-proof
+    - source: mit-mathematics-for-cs
+    - source: levin-discrete-math
+    - source: stein-elementary-number-theory
+    - source: judson-abstract-algebra
+    - source: lebl-basic-analysis
+
+- id: math-for-ml
+  title: Math for machine learning
+  steps:
+    - source: mml-book
+    - { source: fanout-public, prefix: ml-math, title: "Mathematical Foundations for ML" }
+    - source: boyd-vmls
+    - source: hefferon-linear-algebra
+    - source: hefferon-linear-algebra-answers
+    - source: ucdavis-linear-algebra
+    - source: axler-ladr4
+    - source: treil-ladw
+    - source: numerical-linear-algebra
+    - source: matrix-cookbook
+    - source: grinstead-snell-probability
+    - source: evans-rosenthal-probability
+    - source: openstax-introductory-statistics-2e
+    - source: think-stats
+    - source: think-bayes
+    - source: boyd-convex-optimization
+    - source: algorithms-for-optimization
+    - source: mackay-itila
+    - source: gallier-math-for-cs-ml
+
+- id: machine-learning
+  title: Machine learning
+  steps:
+    - source: openstax-principles-of-data-science
+    - source: cs229-notes
+    - source: islp
+    - source: islp-labs
+    - source: esl
+    - source: bishop-prml
+    - source: murphy-pml1
+    - source: murphy-pml2
+    - source: algorithms-for-decision-making
+    - source: made-with-ml
+    - source: ml-interviews-book
+
+- id: deep-learning
+  title: Deep learning
+  steps:
+    - source: nn-zero-to-hero
+    - source: little-book-of-deep-learning
+    - source: nielsen-nndl
+    - source: visual-deep-learning
+    - source: distill
+    - source: d2l-en
+    - source: understanding-deep-learning
+    - source: udlbook-notebooks
+    - source: cs231n-notes
+    - { source: fanout-public, prefix: ai, title: "AI Research Notes" }
+    - source: annotated-transformer
+    - source: annotated-paper-implementations
+    - source: paper-vae-2013
+    - source: paper-alexnet-2012
+    - source: paper-gan-2014
+    - source: paper-dropout-2014
+    - source: paper-adam-2014
+    - source: paper-batchnorm-2015
+    - source: paper-unet-2015
+    - source: paper-resnet-2015
+    - source: paper-layernorm-2016
+    - source: paper-ddpm-2020
+    - source: paper-vit-2020
+    - source: paper-clip-2021
+
+- id: graphs-and-gnns
+  title: Graphs & graph neural networks
+  steps:
+    - source: grinberg-graph-theory
+    - source: think-complexity
+    - source: spielman-sagt
+    - source: hamilton-grl
+    - { source: distill, doc: "2021/gnn-intro/index.html", title: "Gentle Introduction to Graph Neural Networks" }
+    - { source: distill, doc: "2021/understanding-gnns/index.html", title: "Understanding Convolutions on Graphs" }
+    - source: paper-gcn-2016
+    - source: paper-mpnn-2017
+    - source: paper-graphsage-2017
+    - source: paper-gat-2017
+    - source: paper-gin-2018
+    - source: paper-tgn-2020
+    - source: paper-geometric-dl-2021
+
+- id: llms
+  title: Large language models
+  steps:
+    - source: hf-llm-course
+    - source: nanogpt
+    - source: llms-from-scratch
+    - source: foundations-of-llms
+    - source: jurafsky-martin-slp3
+    - source: llm-course-mlabonne
+    - source: hf-smol-course
+    - source: hf-agents-course
+    - { source: fanout-public, prefix: ai-engineering, title: "AI Engineering Notes" }
+    - source: lilian-weng-blog
+    - source: paper-word2vec-2013
+    - source: paper-seq2seq-2014
+    - source: paper-bahdanau-attention-2014
+    - source: paper-attention-2017
+    - source: paper-gpt1-2018
+    - source: paper-bert-2018
+    - source: paper-gpt2-2019
+    - source: paper-gpt3-2020
+    - source: paper-scaling-laws-2020
+    - source: paper-rag-2020
+    - source: paper-rope-2021
+    - source: paper-lora-2021
+    - source: paper-chain-of-thought-2022
+    - source: paper-instructgpt-2022
+    - source: paper-chinchilla-2022
+    - source: paper-react-2022
+    - source: paper-constitutional-ai-2022
+    - source: paper-llama-2023
+    - source: paper-qlora-2023
+    - source: paper-dpo-2023
+    - source: paper-llama2-2023
+    - source: paper-mamba-2023
+    - source: paper-mixtral-2024
+    - source: paper-llama3-2024
+    - source: paper-deepseek-v3-2024
+    - source: paper-deepseek-r1-2025
+
+- id: ml-systems
+  title: ML systems and inference
+  steps:
+    - source: ml-engineering
+    - source: scaling-book
+    - source: mlsysbook
+    - { source: fanout-public, prefix: inference-eng, title: "Inference & Serving Notes" }
+    - source: paper-gpipe-2018
+    - source: paper-megatron-2019
+    - source: paper-zero-2019
+    - source: paper-mqa-2019
+    - source: paper-switch-transformer-2021
+    - source: paper-flashattention-2022
+    - source: paper-speculative-decoding-2022
+    - source: paper-flashattention2-2023
+    - source: paper-gqa-2023
+    - source: paper-pagedattention-2023
+
+- id: reinforcement-learning
+  title: Reinforcement learning
+  steps:
+    - source: sutton-barto-rl
+    - source: spinningup
+    - source: hf-deep-rl-class
+    - source: paper-dqn-2013
+    - source: paper-ppo-2017
+
+- id: robotics
+  title: Robotics
+  steps:
+    - source: modern-robotics
+    - source: underactuated
+    - source: manipulation

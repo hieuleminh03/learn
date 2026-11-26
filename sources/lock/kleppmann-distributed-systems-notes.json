@@ -1,0 +1,23 @@
+{
+  "id": "kleppmann-distributed-systems-notes",
+  "kind": "file",
+  "title": "Distributed Systems lecture notes, Cambridge (Martin Kleppmann)",
+  "domain": "distributed-systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:34.780Z",
+  "urls": [
+    "https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf",
+      "final_url": "https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf",
+      "path": "files/kleppmann-distributed-systems-notes/dist-sys-notes.pdf",
+      "bytes": 4687332,
+      "sha256": "4a754e36358948d4f98cb26fb8ecd44d868024d3bb0f26db30851158ddea3064",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

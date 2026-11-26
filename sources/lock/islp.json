@@ -1,0 +1,23 @@
+{
+  "id": "islp",
+  "kind": "file",
+  "title": "An Introduction to Statistical Learning (Python)",
+  "domain": "ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T16:35:31.000Z",
+  "urls": [
+    "https://web.archive.org/web/20230920164341id_/https://hastie.su.domains/ISLP/ISLP_website.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.archive.org/web/20230920164341id_/https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "final_url": "https://web.archive.org/web/20230920164341id_/https://hastie.su.domains/ISLP/ISLP_website.pdf",
+      "path": "files/islp/ISLP_website.pdf",
+      "bytes": 20053984,
+      "sha256": "278d3bdd49a8a480c2ff8e03245822caad8a3a48e81afd6d039c52c8fc13ad60",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

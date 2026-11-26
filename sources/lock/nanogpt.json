@@ -1,0 +1,33 @@
+{
+  "id": "nanogpt",
+  "kind": "git",
+  "title": "nanoGPT (Karpathy)",
+  "domain": "llm",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:55.706Z",
+  "urls": [
+    "https://github.com/karpathy/nanoGPT.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/karpathy/nanoGPT.git",
+      "final_url": null,
+      "path": "git/nanogpt",
+      "bytes": 1049635,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/karpathy/nanoGPT.git",
+  "git": {
+    "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+    "commit_date": "2025-11-12T11:52:34-08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2022 Andrej Karpathy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to d"
+  }
+}

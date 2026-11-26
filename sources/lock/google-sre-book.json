@@ -1,0 +1,418 @@
+{
+  "id": "google-sre-book",
+  "kind": "index",
+  "title": "Site Reliability Engineering (Google)",
+  "domain": "system-design",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:37.152Z",
+  "urls": [
+    "https://sre.google/sre-book/table-of-contents/"
+  ],
+  "items": [
+    {
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "final_url": "https://sre.google/sre-book/table-of-contents/",
+      "path": "web/google-sre-book/_index.html",
+      "bytes": 57261,
+      "sha256": "1a027c222f611228a63449598ba63d90c169838abe1ae5b553d8de1333a9fdc9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "final_url": "https://sre.google/sre-book/table-of-contents/",
+      "path": "web/google-sre-book/sre-book/table-of-contents/index.html",
+      "bytes": 57261,
+      "sha256": "1a027c222f611228a63449598ba63d90c169838abe1ae5b553d8de1333a9fdc9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/foreword/",
+      "final_url": "https://sre.google/sre-book/foreword/",
+      "path": "web/google-sre-book/sre-book/foreword/index.html",
+      "bytes": 42727,
+      "sha256": "322610a8f1d8a8dfc37be1b536d07c8f18129ada280f58369167d1a0107b00c6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/preface/",
+      "final_url": "https://sre.google/sre-book/preface/",
+      "path": "web/google-sre-book/sre-book/preface/index.html",
+      "bytes": 69398,
+      "sha256": "51ec15a4b30a9bf98220ac78f111ba644683e4f4b3d0300a877394d691fd50b5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/part-I-introduction/",
+      "final_url": "https://sre.google/sre-book/part-I-introduction/",
+      "path": "web/google-sre-book/sre-book/part-I-introduction/index.html",
+      "bytes": 38381,
+      "sha256": "57baced687d0ba503c54e0a930533b80a3c8a921b0b4b1f4d150cf7768618888",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/introduction/",
+      "final_url": "https://sre.google/sre-book/introduction/",
+      "path": "web/google-sre-book/sre-book/introduction/index.html",
+      "bytes": 67283,
+      "sha256": "276ea6ea9a759eeb585db5a0568b6159fbe834fc8065d90c4de2597ba97e75ca",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/production-environment/",
+      "final_url": "https://sre.google/sre-book/production-environment/",
+      "path": "web/google-sre-book/sre-book/production-environment/index.html",
+      "bytes": 64915,
+      "sha256": "c05f344298a1d8163950e6115742c719b3525d292f05cfc8b0207a12a1ad6c66",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/part-II-principles/",
+      "final_url": "https://sre.google/sre-book/part-II-principles/",
+      "path": "web/google-sre-book/sre-book/part-II-principles/index.html",
+      "bytes": 41468,
+      "sha256": "7ec8a06f4607a01d4740b9e41bf599223885fb6ad0d8b122bc35f35bb90ccfd0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/embracing-risk/",
+      "final_url": "https://sre.google/sre-book/embracing-risk/",
+      "path": "web/google-sre-book/sre-book/embracing-risk/index.html",
+      "bytes": 71516,
+      "sha256": "5849644147f54b7c96825fd2518fdbd1e4da359dd5f0ebdddd20224517d864a2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "final_url": "https://sre.google/sre-book/service-level-objectives/",
+      "path": "web/google-sre-book/sre-book/service-level-objectives/index.html",
+      "bytes": 67930,
+      "sha256": "60851ff3487eef695bb59143b5123a79af081091ce8bf2909ad83ad924438365",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/eliminating-toil/",
+      "final_url": "https://sre.google/sre-book/eliminating-toil/",
+      "path": "web/google-sre-book/sre-book/eliminating-toil/index.html",
+      "bytes": 52189,
+      "sha256": "26d7862ed18a3e303b568ce47799dd9e1b26b40e3568bbc97e138a85b5e4a57d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "final_url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "path": "web/google-sre-book/sre-book/monitoring-distributed-systems/index.html",
+      "bytes": 73467,
+      "sha256": "3117d94aca6d7422db18b210a4142718388523a4ea2082df539ffe9a8c4c2a75",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/automation-at-google/",
+      "final_url": "https://sre.google/sre-book/automation-at-google/",
+      "path": "web/google-sre-book/sre-book/automation-at-google/index.html",
+      "bytes": 91643,
+      "sha256": "65d280af3317a82af7f20a2101b66785064c57c56e2af1b9492a9da08ae5228e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "final_url": "https://sre.google/sre-book/release-engineering/",
+      "path": "web/google-sre-book/sre-book/release-engineering/index.html",
+      "bytes": 64388,
+      "sha256": "0b537c19afa5255df8abf615ab2783a3cf818b1d79d7f8d1028cd6e1b288233d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/simplicity/",
+      "final_url": "https://sre.google/sre-book/simplicity/",
+      "path": "web/google-sre-book/sre-book/simplicity/index.html",
+      "bytes": 49429,
+      "sha256": "a7cba2a6ee39961fdd370312f632d3cd61778b50d2a64a739032af49102c23e6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/part-III-practices/",
+      "final_url": "https://sre.google/sre-book/part-III-practices/",
+      "path": "web/google-sre-book/sre-book/part-III-practices/index.html",
+      "bytes": 47629,
+      "sha256": "5cfae3e4d9aa1de33f901e8b3d879271e1d81053322c650d757e7167ab9c8006",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/practical-alerting/",
+      "final_url": "https://sre.google/sre-book/practical-alerting/",
+      "path": "web/google-sre-book/sre-book/practical-alerting/index.html",
+      "bytes": 81063,
+      "sha256": "d0cc8657cae3db2682960687c12f57c9a8f26434ff29a7e6f3a5b98496c090a1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "final_url": "https://sre.google/sre-book/being-on-call/",
+      "path": "web/google-sre-book/sre-book/being-on-call/index.html",
+      "bytes": 59538,
+      "sha256": "20368b0170349fed5f9f62d4a80108966a03335cc7552ef473d369c429403db8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "final_url": "https://sre.google/sre-book/effective-troubleshooting/",
+      "path": "web/google-sre-book/sre-book/effective-troubleshooting/index.html",
+      "bytes": 90418,
+      "sha256": "ef7413400d0b49c66bbc10f2ca42a7ddd070bcb69791fef7322e15730d088d92",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/emergency-response/",
+      "final_url": "https://sre.google/sre-book/emergency-response/",
+      "path": "web/google-sre-book/sre-book/emergency-response/index.html",
+      "bytes": 61200,
+      "sha256": "482484e038066f22fdb76d1cb34f1d6c6b8c988b0b1ac90f655389cc214a6496",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "final_url": "https://sre.google/sre-book/managing-incidents/",
+      "path": "web/google-sre-book/sre-book/managing-incidents/index.html",
+      "bytes": 54296,
+      "sha256": "7f50d2472877739e24f2bb31de56d68ca46521463232ce58125fc2d4ea8583cb",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "final_url": "https://sre.google/sre-book/postmortem-culture/",
+      "path": "web/google-sre-book/sre-book/postmortem-culture/index.html",
+      "bytes": 55113,
+      "sha256": "ef876f0a0f09a88f3acc3294ec24eb922751b0059cba8be271aa6fe8474656c5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/tracking-outages/",
+      "final_url": "https://sre.google/sre-book/tracking-outages/",
+      "path": "web/google-sre-book/sre-book/tracking-outages/index.html",
+      "bytes": 51476,
+      "sha256": "6c44f455b3fb6d4398c3fb075e7a9b3681f5a12ba8a646bb5947cd227ed6ca1e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/testing-reliability/",
+      "final_url": "https://sre.google/sre-book/testing-reliability/",
+      "path": "web/google-sre-book/sre-book/testing-reliability/index.html",
+      "bytes": 100430,
+      "sha256": "090d12e171de30b49c4228c54314af1f95e021c00270adcff0e5d5609c8e4c2e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+      "final_url": "https://sre.google/sre-book/software-engineering-in-sre/",
+      "path": "web/google-sre-book/sre-book/software-engineering-in-sre/index.html",
+      "bytes": 88081,
+      "sha256": "a137c15c214b0d7fc63e562169342774203d0c8008365c68a4e6ef953d34a7e3",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/load-balancing-frontend/",
+      "final_url": "https://sre.google/sre-book/load-balancing-frontend/",
+      "path": "web/google-sre-book/sre-book/load-balancing-frontend/index.html",
+      "bytes": 57069,
+      "sha256": "18a223169690f9df2ccd534337c28de4ea54c2e45e4a72f14bf3042072d2918f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/load-balancing-datacenter/",
+      "final_url": "https://sre.google/sre-book/load-balancing-datacenter/",
+      "path": "web/google-sre-book/sre-book/load-balancing-datacenter/index.html",
+      "bytes": 84234,
+      "sha256": "4f35f553a8f72ddd1345e71f2bc9139117d21891113f6d518c7e85c14605748f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "final_url": "https://sre.google/sre-book/handling-overload/",
+      "path": "web/google-sre-book/sre-book/handling-overload/index.html",
+      "bytes": 71785,
+      "sha256": "945d15db67ad15a7f5e75833f8c0d014c8dc61d57909f7a3abd48459ad12cc9e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "final_url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "path": "web/google-sre-book/sre-book/addressing-cascading-failures/index.html",
+      "bytes": 104870,
+      "sha256": "d67024d52d72a1254c830d3c29e6d1b2afade88e133ffcff64b94711c2aaa11a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/managing-critical-state/",
+      "final_url": "https://sre.google/sre-book/managing-critical-state/",
+      "path": "web/google-sre-book/sre-book/managing-critical-state/index.html",
+      "bytes": 115008,
+      "sha256": "17189c0d9f3928de9ba1ee46e25daa6582fd4e9a9d8d0b5e82d911efaa0e009c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/distributed-periodic-scheduling/",
+      "final_url": "https://sre.google/sre-book/distributed-periodic-scheduling/",
+      "path": "web/google-sre-book/sre-book/distributed-periodic-scheduling/index.html",
+      "bytes": 69024,
+      "sha256": "e99b3b4dd101a1914277cc8ae2c59fbaf2f4972ead30083cd9d773107a6aad8c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/data-processing-pipelines/",
+      "final_url": "https://sre.google/sre-book/data-processing-pipelines/",
+      "path": "web/google-sre-book/sre-book/data-processing-pipelines/index.html",
+      "bytes": 69321,
+      "sha256": "246bde884ed39f65177a885dbd79048e8c66b30572b8ac84018adb6bc68c1556",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/data-integrity/",
+      "final_url": "https://sre.google/sre-book/data-integrity/",
+      "path": "web/google-sre-book/sre-book/data-integrity/index.html",
+      "bytes": 129915,
+      "sha256": "b92a15e5121f9e4a8788e46edccae31ea0eb7d6d377d9493335cd878824172b2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/reliable-product-launches/",
+      "final_url": "https://sre.google/sre-book/reliable-product-launches/",
+      "path": "web/google-sre-book/sre-book/reliable-product-launches/index.html",
+      "bytes": 92971,
+      "sha256": "35cd346c8d8e1e71c67f5e093cb872b6eb30b3c83d2f8b0d7f7a384409af350b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/part-IV-management/",
+      "final_url": "https://sre.google/sre-book/part-IV-management/",
+      "path": "web/google-sre-book/sre-book/part-IV-management/index.html",
+      "bytes": 41419,
+      "sha256": "0752c1e92fa5a7cb35c00ef082ce63bfeb3264f2363614500660dbe1aa970535",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/accelerating-sre-on-call/",
+      "final_url": "https://sre.google/sre-book/accelerating-sre-on-call/",
+      "path": "web/google-sre-book/sre-book/accelerating-sre-on-call/index.html",
+      "bytes": 87467,
+      "sha256": "1a2ed87cd73ee84687c5db73ae3c8a28a5fc66ce5c58062143851c4412522839",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/dealing-with-interrupts/",
+      "final_url": "https://sre.google/sre-book/dealing-with-interrupts/",
+      "path": "web/google-sre-book/sre-book/dealing-with-interrupts/index.html",
+      "bytes": 62467,
+      "sha256": "403cfcbf550212350296fe8f5b6551053f1f9c54cf0b1841382e267a180689a0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/operational-overload/",
+      "final_url": "https://sre.google/sre-book/operational-overload/",
+      "path": "web/google-sre-book/sre-book/operational-overload/index.html",
+      "bytes": 58503,
+      "sha256": "635ddf25e96841808efbf44d88698e52824daa262d188c3234fdc039d7b61657",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/communication-and-collaboration/",
+      "final_url": "https://sre.google/sre-book/communication-and-collaboration/",
+      "path": "web/google-sre-book/sre-book/communication-and-collaboration/index.html",
+      "bytes": 83363,
+      "sha256": "6e4d8860b2012102aa566cb6ba45216d8d55407186b554bb3c258954534d68c9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+      "final_url": "https://sre.google/sre-book/evolving-sre-engagement-model/",
+      "path": "web/google-sre-book/sre-book/evolving-sre-engagement-model/index.html",
+      "bytes": 80188,
+      "sha256": "c130a6110ba19bd20793ca6931c0cc4f3ff2af368017681640ecd8dc4b4ef777",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/part-V-conclusions/",
+      "final_url": "https://sre.google/sre-book/part-V-conclusions/",
+      "path": "web/google-sre-book/sre-book/part-V-conclusions/index.html",
+      "bytes": 38410,
+      "sha256": "d3a4379c5c0ee96702d342bd67be7a088e5835fe624e9c699d0ae0fffa4210e7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/lessons-learned/",
+      "final_url": "https://sre.google/sre-book/lessons-learned/",
+      "path": "web/google-sre-book/sre-book/lessons-learned/index.html",
+      "bytes": 74123,
+      "sha256": "45b098aecb3d921f4e2b488ea62bba1fb6f3d503fd7b4c0f3871986bb00d64af",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/conclusion/",
+      "final_url": "https://sre.google/sre-book/conclusion/",
+      "path": "web/google-sre-book/sre-book/conclusion/index.html",
+      "bytes": 44434,
+      "sha256": "e078e634737fb28211d1d0f47f7bdd58edc2c60d319a6ed6cb6262b83606defe",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/availability-table/",
+      "final_url": "https://sre.google/sre-book/availability-table/",
+      "path": "web/google-sre-book/sre-book/availability-table/index.html",
+      "bytes": 41799,
+      "sha256": "42c4b6b6d248486462ea014269e4a99873e2d5021019b13f0740b4c035e3f09d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/service-best-practices/",
+      "final_url": "https://sre.google/sre-book/service-best-practices/",
+      "path": "web/google-sre-book/sre-book/service-best-practices/index.html",
+      "bytes": 50907,
+      "sha256": "03ad19970146a1a0ed8406a60f9702af0fd5fa8470ce2c6b33846280e4f9a4be",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/incident-document/",
+      "final_url": "https://sre.google/sre-book/incident-document/",
+      "path": "web/google-sre-book/sre-book/incident-document/index.html",
+      "bytes": 40616,
+      "sha256": "98d13cc82cec2c5f9558222855f8acb5ddfba745366ab0e0de9ea5e31c1552e1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/example-postmortem/",
+      "final_url": "https://sre.google/sre-book/example-postmortem/",
+      "path": "web/google-sre-book/sre-book/example-postmortem/index.html",
+      "bytes": 49719,
+      "sha256": "a9f227b97b93b4bd71f5ad15ffe6f747dddca37f8a24cb27eb04cfc2b647a64b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/launch-checklist/",
+      "final_url": "https://sre.google/sre-book/launch-checklist/",
+      "path": "web/google-sre-book/sre-book/launch-checklist/index.html",
+      "bytes": 40937,
+      "sha256": "ae4b0e5fa8b99701a6d1deccbb84e9c0d4c54773a9ef3138c90f959222b23335",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/production-meeting/",
+      "final_url": "https://sre.google/sre-book/production-meeting/",
+      "path": "web/google-sre-book/sre-book/production-meeting/index.html",
+      "bytes": 40931,
+      "sha256": "f69191c2ecd531b03ed20fe05132ece7a042cc6efbfc523a113f0bfdd1ab42c0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/sre-book/bibliography/",
+      "final_url": "https://sre.google/sre-book/bibliography/",
+      "path": "web/google-sre-book/sre-book/bibliography/index.html",
+      "bytes": 81786,
+      "sha256": "2205986665460a8b60aa54ed2c3b81946a7b5023e6ee6a7106d34a8d67c1fc99",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 49
+}

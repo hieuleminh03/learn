@@ -1,0 +1,23 @@
+{
+  "id": "paper-vae-2013",
+  "kind": "file",
+  "title": "Auto-Encoding Variational Bayes",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:07.540Z",
+  "urls": [
+    "https://arxiv.org/pdf/1312.6114"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1312.6114",
+      "final_url": "https://arxiv.org/pdf/1312.6114",
+      "path": "files/paper-vae-2013/1312.6114.pdf",
+      "bytes": 3926758,
+      "sha256": "bdcb63b79ed88f64f8ee2d43a721930d01dde5441a4dba20ecaa2342b34e017c",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,12 @@
+---
+import type { ProgressStatus } from '../lib/types';
+
+interface Props {
+  status: ProgressStatus | 'missing' | 'failed';
+  label?: string;
+}
+const LABEL = { none: 'Not started', reading: 'In progress', done: 'Done', missing: 'Not downloaded', failed: 'Download failed' };
+const { status, label = LABEL[status] } = Astro.props;
+---
+
+<span class={`tick tick-${status}`} role="img" aria-label={label} title={label}></span>

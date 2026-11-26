@@ -1,0 +1,33 @@
+{
+  "id": "tech-interview-handbook",
+  "kind": "git",
+  "title": "Tech Interview Handbook",
+  "domain": "interview",
+  "license": "MIT",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:22.506Z",
+  "urls": [
+    "https://github.com/yangshun/tech-interview-handbook.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/yangshun/tech-interview-handbook.git",
+      "final_url": null,
+      "path": "git/tech-interview-handbook",
+      "bytes": 36757373,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/yangshun/tech-interview-handbook.git",
+  "git": {
+    "commit": "e1d28e8886c0b6ff3e50da991ce0e895134ddc59",
+    "commit_date": "2026-08-07T20:06:27+08:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2017-Present Yangshun Tay\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"),"
+  }
+}

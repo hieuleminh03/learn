@@ -1,0 +1,23 @@
+{
+  "id": "paper-hyperloglog-2007",
+  "kind": "file",
+  "title": "HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:59.139Z",
+  "urls": [
+    "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+      "final_url": "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+      "path": "files/paper-hyperloglog-2007/FlFuGaMe07.pdf",
+      "bytes": 527392,
+      "sha256": "60a708db2b8b771587c816be9bdb7e1f800bfc759f82a273afc76bc8417826e9",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

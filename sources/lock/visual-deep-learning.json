@@ -1,0 +1,138 @@
+{
+  "id": "visual-deep-learning",
+  "kind": "index",
+  "title": "Visual Intuitions in Neural Networks",
+  "domain": "deep-learning",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:04.475Z",
+  "urls": [
+    "https://colah.github.io/"
+  ],
+  "items": [
+    {
+      "url": "https://colah.github.io/",
+      "final_url": "https://colah.github.io/",
+      "path": "web/visual-deep-learning/_index.html",
+      "bytes": 33938,
+      "sha256": "67612c93fb75ffbcdcee5d2feb9311392e6ee018c1c0010c941dc5a17c7c986e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/",
+      "final_url": "https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/",
+      "path": "web/visual-deep-learning/posts/2014-03-NN-Manifolds-Topology/index.html",
+      "bytes": 34695,
+      "sha256": "d220af45396ed3a8812049c090972a21e38ee0453a0fc5012a86d481f553bdd3",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-07-NLP-RNNs-Representations/",
+      "final_url": "https://colah.github.io/posts/2014-07-NLP-RNNs-Representations/",
+      "path": "web/visual-deep-learning/posts/2014-07-NLP-RNNs-Representations/index.html",
+      "bytes": 34092,
+      "sha256": "c4ebf3e1d3a71082ed98415dd2693368d4608ba81e3f3ce9a0d46203868365a9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-08-Backprop/",
+      "final_url": "https://colah.github.io/posts/2015-08-Backprop/",
+      "path": "web/visual-deep-learning/posts/2015-08-Backprop/index.html",
+      "bytes": 25822,
+      "sha256": "6e448941b36c156a9f096497f8f5c668c615498b71d7d429d2ee082c6f4f57e7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-09-NN-Types-FP/",
+      "final_url": "https://colah.github.io/posts/2015-09-NN-Types-FP/",
+      "path": "web/visual-deep-learning/posts/2015-09-NN-Types-FP/index.html",
+      "bytes": 29011,
+      "sha256": "df4257aa2c4bce1bc0db4c3d91e64fbafdfbb2a14dbd3690b351c84ecb747125",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/",
+      "final_url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/",
+      "path": "web/visual-deep-learning/posts/2015-08-Understanding-LSTMs/index.html",
+      "bytes": 26786,
+      "sha256": "6d22806b8c6d05c0317c76591ef48e632982dc3bdb3ff6d6068760397763bebe",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-07-Conv-Nets-Modular/",
+      "final_url": "https://colah.github.io/posts/2014-07-Conv-Nets-Modular/",
+      "path": "web/visual-deep-learning/posts/2014-07-Conv-Nets-Modular/index.html",
+      "bytes": 23692,
+      "sha256": "d8c00de409e886ccb45a9bb42ca4b40a2cf9f573d967bd923c6705e3128f8c1e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-07-Understanding-Convolutions/",
+      "final_url": "https://colah.github.io/posts/2014-07-Understanding-Convolutions/",
+      "path": "web/visual-deep-learning/posts/2014-07-Understanding-Convolutions/index.html",
+      "bytes": 25595,
+      "sha256": "fb021e93b7023b7a9348fbb4f1594f7147d1484107c1ebeb9447395b37fc7f89",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-12-Groups-Convolution/",
+      "final_url": "https://colah.github.io/posts/2014-12-Groups-Convolution/",
+      "path": "web/visual-deep-learning/posts/2014-12-Groups-Convolution/index.html",
+      "bytes": 31531,
+      "sha256": "c229bf294a749db21241b4d37236c501edd69eecc1c51f1791f2e8612c986d81",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2014-10-Visualizing-MNIST/",
+      "final_url": "https://colah.github.io/posts/2014-10-Visualizing-MNIST/",
+      "path": "web/visual-deep-learning/posts/2014-10-Visualizing-MNIST/index.html",
+      "bytes": 51745,
+      "sha256": "5e51121dacd97997cce5f53d6730653ed2536a75c54f153697fdefba93d3fc97",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-01-Visualizing-Representations/",
+      "final_url": "https://colah.github.io/posts/2015-01-Visualizing-Representations/",
+      "path": "web/visual-deep-learning/posts/2015-01-Visualizing-Representations/index.html",
+      "bytes": 71637,
+      "sha256": "495c616e4324baadfce638b68558098a5e677ce3c83bd3fd066b72301e56600d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-02-DataList-Illustrated/",
+      "final_url": "https://colah.github.io/posts/2015-02-DataList-Illustrated/",
+      "path": "web/visual-deep-learning/posts/2015-02-DataList-Illustrated/index.html",
+      "bytes": 16433,
+      "sha256": "afd5bf83600937e986ad1098273a909375b646bb107c7fb13773c43fc077a4ea",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-09-Visual-Information/",
+      "final_url": "https://colah.github.io/posts/2015-09-Visual-Information/",
+      "path": "web/visual-deep-learning/posts/2015-09-Visual-Information/index.html",
+      "bytes": 66339,
+      "sha256": "2deb8c12433ec9b82dcfeceaaf81c63fbf76e080595bb813dbca1e7eb83164b3",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2019-05-Collaboration/",
+      "final_url": "https://colah.github.io/posts/2019-05-Collaboration/",
+      "path": "web/visual-deep-learning/posts/2019-05-Collaboration/index.html",
+      "bytes": 20531,
+      "sha256": "0562fa4b7dd472031a8db2539676646e781132954cab541cf0e8d1ba16dfd729",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://colah.github.io/posts/2020-05-University/",
+      "final_url": "https://colah.github.io/posts/2020-05-University/",
+      "path": "web/visual-deep-learning/posts/2020-05-University/index.html",
+      "bytes": 37613,
+      "sha256": "2bbc5f913974ece180527a96a4896ff89917ec3d64aacf13eb63b16b643cbe39",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 14
+}

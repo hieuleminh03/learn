@@ -1,0 +1,23 @@
+{
+  "id": "paper-lsm-tree-1996",
+  "kind": "file",
+  "title": "The Log-Structured Merge-Tree (LSM-Tree)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:56:35.426Z",
+  "urls": [
+    "https://www.cs.umb.edu/~poneil/lsmtree.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf",
+      "final_url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf",
+      "path": "files/paper-lsm-tree-1996/lsmtree.pdf",
+      "bytes": 122526,
+      "sha256": "9d508a97b15dfa0bc0fd6c218ae733d1ea6ef35dd43b3e20856c982a2b19879f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

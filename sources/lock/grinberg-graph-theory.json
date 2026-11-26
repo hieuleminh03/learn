@@ -1,0 +1,23 @@
+{
+  "id": "grinberg-graph-theory",
+  "kind": "file",
+  "title": "An Introduction to Graph Theory",
+  "domain": "math/graph-theory",
+  "license": "CC-BY-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:33:34.960Z",
+  "urls": [
+    "https://arxiv.org/pdf/2308.04512"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2308.04512",
+      "final_url": "https://arxiv.org/pdf/2308.04512",
+      "path": "files/grinberg-graph-theory/2308.04512.pdf",
+      "bytes": 2860534,
+      "sha256": "d4c8265e2307279bc470493da0b87ba5c6b48de31663989df1cf89b75764583c",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

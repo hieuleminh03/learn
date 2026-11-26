@@ -1,0 +1,23 @@
+{
+  "id": "paper-mqa-2019",
+  "kind": "file",
+  "title": "Fast Transformer Decoding: One Write-Head is All You Need",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:22:15.919Z",
+  "urls": [
+    "https://arxiv.org/pdf/1911.02150"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1911.02150",
+      "final_url": "https://arxiv.org/pdf/1911.02150",
+      "path": "files/paper-mqa-2019/1911.02150.pdf",
+      "bytes": 142627,
+      "sha256": "3250947d7be32f1a15531ab3062134edd431b9cf79e669d324ab5cbddd9a2094",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

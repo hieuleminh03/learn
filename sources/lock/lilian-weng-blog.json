@@ -1,0 +1,442 @@
+{
+  "id": "lilian-weng-blog",
+  "kind": "index",
+  "title": "Deep Learning, Agents & LLM Essays",
+  "domain": "llm",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:03:38.734Z",
+  "urls": [
+    "https://lilianweng.github.io/archives/"
+  ],
+  "items": [
+    {
+      "url": "https://lilianweng.github.io/archives/",
+      "final_url": "https://lilianweng.github.io/archives/",
+      "path": "web/lilian-weng-blog/_index.html",
+      "bytes": 42522,
+      "sha256": "cd511eea69994e1d1297b79577da84e19246c3377892102f3d6853f885959ee8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
+      "final_url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
+      "path": "web/lilian-weng-blog/posts/2026-07-04-harness/index.html",
+      "bytes": 133975,
+      "sha256": "45bc3793c36e42f79749f84af510761798b85960ad18d3123d86f3a403e247ac",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2026-06-24-scaling-laws/",
+      "final_url": "https://lilianweng.github.io/posts/2026-06-24-scaling-laws/",
+      "path": "web/lilian-weng-blog/posts/2026-06-24-scaling-laws/index.html",
+      "bytes": 126624,
+      "sha256": "fadc35d8ada3dbaf0ca5fe5d42c33b438d301f52c1aa6dbfea8c2f35a4e551ef",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2025-05-01-thinking/",
+      "final_url": "https://lilianweng.github.io/posts/2025-05-01-thinking/",
+      "path": "web/lilian-weng-blog/posts/2025-05-01-thinking/index.html",
+      "bytes": 154992,
+      "sha256": "dbbf1cc505ba2abcf40e57b2802402f25f044af94ae2cba126e24abf403428e5",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/",
+      "final_url": "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/",
+      "path": "web/lilian-weng-blog/posts/2024-11-28-reward-hacking/index.html",
+      "bytes": 149284,
+      "sha256": "99da73635a1800451d546644414161325c9fcd1455e971df5bf3dce987bbdd4e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2024-07-07-hallucination/",
+      "final_url": "https://lilianweng.github.io/posts/2024-07-07-hallucination/",
+      "path": "web/lilian-weng-blog/posts/2024-07-07-hallucination/index.html",
+      "bytes": 111694,
+      "sha256": "c849cfb352e5cd13312e1a480476375a699351d139eafc1b8af14445755eb357",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2024-04-12-diffusion-video/",
+      "final_url": "https://lilianweng.github.io/posts/2024-04-12-diffusion-video/",
+      "path": "web/lilian-weng-blog/posts/2024-04-12-diffusion-video/index.html",
+      "bytes": 99545,
+      "sha256": "c5ccac241854ec42bef641ed99d372334f0504150c3cfcf1c11c51d77ff6bd73",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2024-02-05-human-data-quality/",
+      "final_url": "https://lilianweng.github.io/posts/2024-02-05-human-data-quality/",
+      "path": "web/lilian-weng-blog/posts/2024-02-05-human-data-quality/index.html",
+      "bytes": 95053,
+      "sha256": "55f4592c892c24a1f1735b0125e328a8c2e4ed45ef0ed4a5e8ea3b8ddb67319c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/",
+      "final_url": "https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/",
+      "path": "web/lilian-weng-blog/posts/2023-10-25-adv-attack-llm/index.html",
+      "bytes": 140666,
+      "sha256": "86612bf758100148105aea452ac1e0ea068f8d2dba7bd3caf9632d42fd2cd55c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+      "final_url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+      "path": "web/lilian-weng-blog/posts/2023-06-23-agent/index.html",
+      "bytes": 129902,
+      "sha256": "03b6ed75b1dc0dedd200a077367d1f7737f0a18e08c104e7f653115e1f52b0ef",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/",
+      "final_url": "https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/",
+      "path": "web/lilian-weng-blog/posts/2023-03-15-prompt-engineering/index.html",
+      "bytes": 98066,
+      "sha256": "8f9fa3bda887450231845d9fd5367ee66d5d1b6dd9ad9420ef94c953ecf4edd4",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2023-01-27-the-transformer-family-v2/",
+      "final_url": "https://lilianweng.github.io/posts/2023-01-27-the-transformer-family-v2/",
+      "path": "web/lilian-weng-blog/posts/2023-01-27-the-transformer-family-v2/index.html",
+      "bytes": 197857,
+      "sha256": "5117f6f18db5ecb5fa1216cfa178dec4ff1980ff0dbfd7ab74eef4f4ea2e143b",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2023-01-10-inference-optimization/",
+      "final_url": "https://lilianweng.github.io/posts/2023-01-10-inference-optimization/",
+      "path": "web/lilian-weng-blog/posts/2023-01-10-inference-optimization/index.html",
+      "bytes": 102985,
+      "sha256": "22ea5f39e41e5bfe2776ff404428905b688b806bcc802ec33e890bc8d3b558a9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2022-09-08-ntk/",
+      "final_url": "https://lilianweng.github.io/posts/2022-09-08-ntk/",
+      "path": "web/lilian-weng-blog/posts/2022-09-08-ntk/index.html",
+      "bytes": 96486,
+      "sha256": "71995a84d6fb04f1e44a64ed8519141290b485f6b4010d6a19b306805fa74714",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2022-06-09-vlm/",
+      "final_url": "https://lilianweng.github.io/posts/2022-06-09-vlm/",
+      "path": "web/lilian-weng-blog/posts/2022-06-09-vlm/index.html",
+      "bytes": 81702,
+      "sha256": "3b597cd6481a09bbf4e875a90c194201ef28335388a1005e3c3142f97e30d39a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2022-04-15-data-gen/",
+      "final_url": "https://lilianweng.github.io/posts/2022-04-15-data-gen/",
+      "path": "web/lilian-weng-blog/posts/2022-04-15-data-gen/index.html",
+      "bytes": 127566,
+      "sha256": "11f2fb0c68c5558fdd803b07bf6970df73c1bc90c5b19074450e4aa82937bf90",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2022-02-20-active-learning/",
+      "final_url": "https://lilianweng.github.io/posts/2022-02-20-active-learning/",
+      "path": "web/lilian-weng-blog/posts/2022-02-20-active-learning/index.html",
+      "bytes": 105617,
+      "sha256": "7410bf2301e27cf01f2de7204f2f2f5a37aa5e5fa9ddc08e34ecf5fb5fe39e6a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-12-05-semi-supervised/",
+      "final_url": "https://lilianweng.github.io/posts/2021-12-05-semi-supervised/",
+      "path": "web/lilian-weng-blog/posts/2021-12-05-semi-supervised/index.html",
+      "bytes": 119186,
+      "sha256": "4d8bf8c415010528b26970321aaa5e6d0565bcb27e6a2090d0daa0a30b8af439",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-09-25-train-large/",
+      "final_url": "https://lilianweng.github.io/posts/2021-09-25-train-large/",
+      "path": "web/lilian-weng-blog/posts/2021-09-25-train-large/index.html",
+      "bytes": 94473,
+      "sha256": "b85b4ce702fc22b7d583615552c81eb93348496cd0b8809dc74520ce3982def3",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+      "final_url": "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+      "path": "web/lilian-weng-blog/posts/2021-07-11-diffusion-models/index.html",
+      "bytes": 154082,
+      "sha256": "c5fd07c66775f2772dcebd21cf833d82d6e80359376278dfa421a3449686bc28",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
+      "final_url": "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
+      "path": "web/lilian-weng-blog/posts/2021-05-31-contrastive/index.html",
+      "bytes": 178857,
+      "sha256": "7632688d8bee7d382523be552d463c16214064ebbedc5528b0f187331bcc7588",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-03-21-lm-toxicity/",
+      "final_url": "https://lilianweng.github.io/posts/2021-03-21-lm-toxicity/",
+      "path": "web/lilian-weng-blog/posts/2021-03-21-lm-toxicity/index.html",
+      "bytes": 105328,
+      "sha256": "66fc96829582c6c2a2b3a156dde10f660654477d47630c516f1e123bcf5dd742",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2021-01-02-controllable-text-generation/",
+      "final_url": "https://lilianweng.github.io/posts/2021-01-02-controllable-text-generation/",
+      "path": "web/lilian-weng-blog/posts/2021-01-02-controllable-text-generation/index.html",
+      "bytes": 108232,
+      "sha256": "234060a10518500536e14c6d58b6cf9fb4d664ff4bd7bf15823bafa91195463f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2020-10-29-odqa/",
+      "final_url": "https://lilianweng.github.io/posts/2020-10-29-odqa/",
+      "path": "web/lilian-weng-blog/posts/2020-10-29-odqa/index.html",
+      "bytes": 139976,
+      "sha256": "da5bd408ef0b40190ecebae2e87fa814d9e54331261d2f30e6b2d3e386c81c46",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2020-08-06-nas/",
+      "final_url": "https://lilianweng.github.io/posts/2020-08-06-nas/",
+      "path": "web/lilian-weng-blog/posts/2020-08-06-nas/index.html",
+      "bytes": 135985,
+      "sha256": "f1a14b575bb88471dff1cee725fd3eac641218c068002cf48ffeb126c7e4e1fa",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2020-06-07-exploration-drl/",
+      "final_url": "https://lilianweng.github.io/posts/2020-06-07-exploration-drl/",
+      "path": "web/lilian-weng-blog/posts/2020-06-07-exploration-drl/index.html",
+      "bytes": 145665,
+      "sha256": "c6c35e5f52cc6ff34ecbefea4d96a5d1dafea4284888674330e6e82b815141e9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2020-04-07-the-transformer-family/",
+      "final_url": "https://lilianweng.github.io/posts/2020-04-07-the-transformer-family/",
+      "path": "web/lilian-weng-blog/posts/2020-04-07-the-transformer-family/index.html",
+      "bytes": 111878,
+      "sha256": "900f697d9d771b25e559194a6788275bae45839177c2a61434717890fbe6c3be",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2020-01-29-curriculum-rl/",
+      "final_url": "https://lilianweng.github.io/posts/2020-01-29-curriculum-rl/",
+      "path": "web/lilian-weng-blog/posts/2020-01-29-curriculum-rl/index.html",
+      "bytes": 100425,
+      "sha256": "bc91d8b267f1b0826dcd56158005b0610d3c228b1487bbda55a3954e69a83ab6",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-11-10-self-supervised/",
+      "final_url": "https://lilianweng.github.io/posts/2019-11-10-self-supervised/",
+      "path": "web/lilian-weng-blog/posts/2019-11-10-self-supervised/index.html",
+      "bytes": 152657,
+      "sha256": "28bb8dff9bdfd7bed199830974a4d6b421840bbb24107f15f44b06eabc73e7aa",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-09-05-evolution-strategies/",
+      "final_url": "https://lilianweng.github.io/posts/2019-09-05-evolution-strategies/",
+      "path": "web/lilian-weng-blog/posts/2019-09-05-evolution-strategies/index.html",
+      "bytes": 108990,
+      "sha256": "1f5305fd9b61ff91e8ad5160c40ef2d5da116eeffbb01256a4ca0a7d3866f22f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-06-23-meta-rl/",
+      "final_url": "https://lilianweng.github.io/posts/2019-06-23-meta-rl/",
+      "path": "web/lilian-weng-blog/posts/2019-06-23-meta-rl/index.html",
+      "bytes": 102782,
+      "sha256": "a55392675efe747a0f0650e831da7b2647df67940612b47269febfbf9c016b91",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-05-05-domain-randomization/",
+      "final_url": "https://lilianweng.github.io/posts/2019-05-05-domain-randomization/",
+      "path": "web/lilian-weng-blog/posts/2019-05-05-domain-randomization/index.html",
+      "bytes": 74505,
+      "sha256": "dd1e39bf845e84f1fea02e5fc9d328bb52c3472fb32d011965fbc68ca22e33ca",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-03-14-overfit/",
+      "final_url": "https://lilianweng.github.io/posts/2019-03-14-overfit/",
+      "path": "web/lilian-weng-blog/posts/2019-03-14-overfit/index.html",
+      "bytes": 96911,
+      "sha256": "6a3efc04882a56b71d6409f7119ecfc1c3da1cb2093fbabbb16e4f4cb85c04bc",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2019-01-31-lm/",
+      "final_url": "https://lilianweng.github.io/posts/2019-01-31-lm/",
+      "path": "web/lilian-weng-blog/posts/2019-01-31-lm/index.html",
+      "bytes": 143799,
+      "sha256": "147972bdca76e6f88959c04070beeadfff9c801010511d2c2aa26b721f5d46f8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-12-27-object-recognition-part-4/",
+      "final_url": "https://lilianweng.github.io/posts/2018-12-27-object-recognition-part-4/",
+      "path": "web/lilian-weng-blog/posts/2018-12-27-object-recognition-part-4/index.html",
+      "bytes": 88322,
+      "sha256": "743156ccb214f96b42c42e0906aa4d4792ffb1cfafbf78b2e5413921288d1ea7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-11-30-meta-learning/",
+      "final_url": "https://lilianweng.github.io/posts/2018-11-30-meta-learning/",
+      "path": "web/lilian-weng-blog/posts/2018-11-30-meta-learning/index.html",
+      "bytes": 136063,
+      "sha256": "fd6c13c495d5da95f47e939640bedfcb6fec97f4c26f6f3844c5eb4c6a0e43f9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-10-13-flow-models/",
+      "final_url": "https://lilianweng.github.io/posts/2018-10-13-flow-models/",
+      "path": "web/lilian-weng-blog/posts/2018-10-13-flow-models/index.html",
+      "bytes": 100698,
+      "sha256": "7b2a776224a8516645d7eba7dee75f6941845592585335b2d3dee9392d14f83f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-08-12-vae/",
+      "final_url": "https://lilianweng.github.io/posts/2018-08-12-vae/",
+      "path": "web/lilian-weng-blog/posts/2018-08-12-vae/index.html",
+      "bytes": 101075,
+      "sha256": "62c76c839bed96c52d4cb489a6558a79ffe892a56ac4cdef56c0a835611ad0d5",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-06-24-attention/",
+      "final_url": "https://lilianweng.github.io/posts/2018-06-24-attention/",
+      "path": "web/lilian-weng-blog/posts/2018-06-24-attention/index.html",
+      "bytes": 100832,
+      "sha256": "d8743ce1d840dbe19bd8aa735087a643c8ed64d6efd4a7deb18a9a07ebec62ad",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-05-05-drl-implementation/",
+      "final_url": "https://lilianweng.github.io/posts/2018-05-05-drl-implementation/",
+      "path": "web/lilian-weng-blog/posts/2018-05-05-drl-implementation/index.html",
+      "bytes": 109961,
+      "sha256": "e96b3e6c4c6253bfb77e68f123a139d773728bb0c7c986353788480502a7fa95",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-04-08-policy-gradient/",
+      "final_url": "https://lilianweng.github.io/posts/2018-04-08-policy-gradient/",
+      "path": "web/lilian-weng-blog/posts/2018-04-08-policy-gradient/index.html",
+      "bytes": 206116,
+      "sha256": "b15b545cae723fb07760ca66559addcaaf99d58cbf50b8d35e86669707214ed2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-02-19-rl-overview/",
+      "final_url": "https://lilianweng.github.io/posts/2018-02-19-rl-overview/",
+      "path": "web/lilian-weng-blog/posts/2018-02-19-rl-overview/index.html",
+      "bytes": 125374,
+      "sha256": "103c1caa52ebfb80ca4cc453322a85cadab0d2dfbba342520a6e52233417773e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2018-01-23-multi-armed-bandit/",
+      "final_url": "https://lilianweng.github.io/posts/2018-01-23-multi-armed-bandit/",
+      "path": "web/lilian-weng-blog/posts/2018-01-23-multi-armed-bandit/index.html",
+      "bytes": 59437,
+      "sha256": "d9f986c2bf8e15da2cd1ace783d92a59709d8ce7818a6c632d454c4b61530e09",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-12-31-object-recognition-part-3/",
+      "final_url": "https://lilianweng.github.io/posts/2017-12-31-object-recognition-part-3/",
+      "path": "web/lilian-weng-blog/posts/2017-12-31-object-recognition-part-3/index.html",
+      "bytes": 72700,
+      "sha256": "bc7be2a60ce44273af8446d2cbf6b51d8f742c6051c2fad7062543ec2d42c2ba",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-12-15-object-recognition-part-2/",
+      "final_url": "https://lilianweng.github.io/posts/2017-12-15-object-recognition-part-2/",
+      "path": "web/lilian-weng-blog/posts/2017-12-15-object-recognition-part-2/index.html",
+      "bytes": 50476,
+      "sha256": "39a14eb0fa38bb4acc9a6ce0e0f030c7abe4743d0ece0bc776ddbede897c5a7e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-10-29-object-recognition-part-1/",
+      "final_url": "https://lilianweng.github.io/posts/2017-10-29-object-recognition-part-1/",
+      "path": "web/lilian-weng-blog/posts/2017-10-29-object-recognition-part-1/index.html",
+      "bytes": 93235,
+      "sha256": "833995de4d93495d133f9252b7b37a2b5453f45c695b04f130f3b886d59d3cc2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-10-15-word-embedding/",
+      "final_url": "https://lilianweng.github.io/posts/2017-10-15-word-embedding/",
+      "path": "web/lilian-weng-blog/posts/2017-10-15-word-embedding/index.html",
+      "bytes": 91654,
+      "sha256": "f812e5aaec273f2c28aa4252602117cb463010d121001af07509d8dafc21c2d6",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-09-28-information-bottleneck/",
+      "final_url": "https://lilianweng.github.io/posts/2017-09-28-information-bottleneck/",
+      "path": "web/lilian-weng-blog/posts/2017-09-28-information-bottleneck/index.html",
+      "bytes": 56945,
+      "sha256": "9dd1a65b287301bd8b28533979989152805d6e0aa1f7178559313b93d7011961",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-08-20-gan/",
+      "final_url": "https://lilianweng.github.io/posts/2017-08-20-gan/",
+      "path": "web/lilian-weng-blog/posts/2017-08-20-gan/index.html",
+      "bytes": 93002,
+      "sha256": "6afd468a26e8458d6f12b387ebfbe936eb8cedf4e722248c15740a11d047d685",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-08-01-interpretation/",
+      "final_url": "https://lilianweng.github.io/posts/2017-08-01-interpretation/",
+      "path": "web/lilian-weng-blog/posts/2017-08-01-interpretation/index.html",
+      "bytes": 83876,
+      "sha256": "07df4841390944b785592b2c323ece5aee7847b2ae646a7e8b087c00f7bcf07b",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-07-22-stock-rnn-part-2/",
+      "final_url": "https://lilianweng.github.io/posts/2017-07-22-stock-rnn-part-2/",
+      "path": "web/lilian-weng-blog/posts/2017-07-22-stock-rnn-part-2/index.html",
+      "bytes": 65757,
+      "sha256": "2c6531c659e93d6d814fbf13accca194bdb11d1b32b0c10e50518a2a5e0fb0e9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-07-08-stock-rnn-part-1/",
+      "final_url": "https://lilianweng.github.io/posts/2017-07-08-stock-rnn-part-1/",
+      "path": "web/lilian-weng-blog/posts/2017-07-08-stock-rnn-part-1/index.html",
+      "bytes": 83203,
+      "sha256": "f6580bcdaca6d6819bd799f01752d786404cab49e1367314c04015ea85d9ba31",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://lilianweng.github.io/posts/2017-06-21-overview/",
+      "final_url": "https://lilianweng.github.io/posts/2017-06-21-overview/",
+      "path": "web/lilian-weng-blog/posts/2017-06-21-overview/index.html",
+      "bytes": 69628,
+      "sha256": "78b58946f1608ca27e9b6db4466a1c8ff512f204b10f23cbe0413fe6d0f17e05",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 52
+}

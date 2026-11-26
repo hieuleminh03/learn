@@ -1,0 +1,23 @@
+{
+  "id": "openstax-principles-of-data-science",
+  "kind": "file",
+  "title": "Principles of Data Science (OpenStax)",
+  "domain": "ml",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:09.035Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/Principles-of-Data-Science-WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Principles-of-Data-Science-WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Principles-of-Data-Science-WEB.pdf",
+      "path": "files/openstax-principles-of-data-science/Principles-of-Data-Science-WEB.pdf",
+      "bytes": 37337845,
+      "sha256": "6b47205459a2f4e25a2b2a86369e674a26a5ae566a4cc428dd31047670692398",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

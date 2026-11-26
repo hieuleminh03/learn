@@ -1,0 +1,23 @@
+{
+  "id": "paper-dqn-2013",
+  "kind": "file",
+  "title": "Playing Atari with Deep Reinforcement Learning",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:22.960Z",
+  "urls": [
+    "https://arxiv.org/pdf/1312.5602"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1312.5602",
+      "final_url": "https://arxiv.org/pdf/1312.5602",
+      "path": "files/paper-dqn-2013/1312.5602.pdf",
+      "bytes": 483443,
+      "sha256": "8db04120cace173151c77e0faa6f3eaa4207009da66b9417597dc70bfee56d9c",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

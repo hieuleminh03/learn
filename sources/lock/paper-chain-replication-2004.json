@@ -1,0 +1,23 @@
+{
+  "id": "paper-chain-replication-2004",
+  "kind": "file",
+  "title": "Chain Replication for Supporting High Throughput and Availability",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:04.019Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/papers/cr-osdi04.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/papers/cr-osdi04.pdf",
+      "final_url": "https://pdos.csail.mit.edu/6.824/papers/cr-osdi04.pdf",
+      "path": "files/paper-chain-replication-2004/cr-osdi04.pdf",
+      "bytes": 218332,
+      "sha256": "1a16a4c0f4ea53979d77ccfa54d18f98874d7a4ea602e061fd2d6e32e56b60ac",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

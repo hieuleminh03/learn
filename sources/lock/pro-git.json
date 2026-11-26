@@ -1,0 +1,33 @@
+{
+  "id": "pro-git",
+  "kind": "git",
+  "title": "Pro Git, 2nd ed.",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:36.910Z",
+  "urls": [
+    "https://github.com/progit/progit2.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/progit/progit2.git",
+      "final_url": null,
+      "path": "git/pro-git",
+      "bytes": 35731326,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/progit/progit2.git",
+  "git": {
+    "commit": "a013e3230a1207cfa5ae94d28ba7d2021063c337",
+    "commit_date": "2026-05-25T10:07:29+02:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.asc",
+    "text": "This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License.\nTo view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/3.0 or s"
+  }
+}

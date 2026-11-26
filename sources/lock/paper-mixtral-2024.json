@@ -1,0 +1,23 @@
+{
+  "id": "paper-mixtral-2024",
+  "kind": "file",
+  "title": "Mixtral of Experts",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:28:47.306Z",
+  "urls": [
+    "https://arxiv.org/pdf/2401.04088"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2401.04088",
+      "final_url": "https://arxiv.org/pdf/2401.04088",
+      "path": "files/paper-mixtral-2024/2401.04088.pdf",
+      "bytes": 2475990,
+      "sha256": "f8bbf0e9d979b7a8ce7be65119266545a229a85b57e077d8bd048e458bb642da",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

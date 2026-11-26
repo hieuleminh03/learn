@@ -1,0 +1,23 @@
+{
+  "id": "paper-dapper-2010",
+  "kind": "file",
+  "title": "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:59.837Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//archive/papers/dapper-2010-1.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/papers/dapper-2010-1.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//archive/papers/dapper-2010-1.pdf",
+      "path": "files/paper-dapper-2010/dapper-2010-1.pdf",
+      "bytes": 1551487,
+      "sha256": "41baea09d066e0167ca0943968d44f7f07790be700440427f78c034910e5765d",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "mlsysbook",
+  "kind": "git",
+  "title": "Machine Learning Systems (Harvard CS249r)",
+  "domain": "ml-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:10.690Z",
+  "urls": [
+    "https://github.com/harvard-edge/cs249r_book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/harvard-edge/cs249r_book.git",
+      "final_url": null,
+      "path": "git/mlsysbook",
+      "bytes": 2723799347,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/harvard-edge/cs249r_book.git",
+  "git": {
+    "commit": "a2703705caa57e84ef912227548da6daaca9a153",
+    "commit_date": "2026-11-25T14:38:53+01:00",
+    "branch": "dev"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International\n\nNote: the textbook text in `books/` is published by MIT Press under the\nCreative Commons Attribution-NonCommercial-NoDerivative"
+  }
+}

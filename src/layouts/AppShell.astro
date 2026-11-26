@@ -1,0 +1,216 @@
+---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/geist/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/layout.css';
+import '../styles/prose.css';
+import '../styles/pdf.css';
+import Icon from '../components/Icon.astro';
+import Kbd from '../components/Kbd.astro';
+import CommandPalette from '../islands/CommandPalette';
+import { countDueCards } from '../lib/cards';
+import { duePractice } from '../lib/practice';
+import type { IconName } from '../components/icons';
+
+export type NavId = 'desk' | 'library' | 'review' | 'paths' | 'problems' | 'papers' | 'notes' | 'sync';
+interface Props {
+  title: string;
+  nav?: NavId;
+  /** `reader`: top bar shows breadcrumbs instead of main nav; mobile bottom nav hides for full vertical reading. */
+  variant?: 'index' | 'reader';
+}
+const { title, nav, variant = 'index' } = Astro.props;
+
+let dueProblems = 0;
+let dueTotal = 0;
+try {
+  dueProblems = duePractice().length;
+  dueTotal = dueProblems + countDueCards();
+} catch {}
+
+const NAV: { id: NavId; href: string; label: string }[] = [
+  { id: 'desk', href: '/', label: 'Desk' },
+  { id: 'library', href: '/library', label: 'Library' },
+  { id: 'review', href: '/review', label: 'Review' },
+  { id: 'paths', href: '/paths', label: 'Paths' },
+  { id: 'problems', href: '/problems', label: 'Problems' },
+  { id: 'papers', href: '/papers', label: 'Papers' },
+  { id: 'notes', href: '/notes', label: 'Notes' },
+];
+
+const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] = [
+  { id: 'desk', href: '/', label: 'Desk', icon: 'house' },
+  { id: 'library', href: '/library', label: 'Library', icon: 'books' },
+  { id: 'review', href: '/review', label: 'Review', icon: 'cards' },
+  { id: 'notes', href: '/notes', label: 'Notes', icon: 'note-pencil' },
+  { id: 'sync', href: '/sync', label: 'Sync', icon: 'arrows-clockwise' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>{title} · learn</title>
+    <!-- Theme & reading prefs before first paint: external so CSP needs no inline hash (public/theme-init.js). -->
+    <script is:inline src="/theme-init.js"></script>
+    <slot name="head" />
+  </head>
+  <body class={variant === 'reader' ? 'is-reader' : undefined}>
+    <div class="route-bar" id="appRouteBar" aria-hidden="true"></div>
+    <a class="sr-only" href="#appMain">Skip to content</a>
+
+    <header class={`topbar shell-${variant}`}>
+      <div class="topbar-inner">
+        <div class="topbar-start">
+          <slot name="bar-start" />
+          <a class="wordmark" href="/" aria-label="learn: Desk">
+            <span class="wordmark-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            learn
+          </a>
+          <span class="vsep" aria-hidden="true"></span>
+          {
+            variant === 'index' ? (
+              <nav class="mainnav" aria-label="Main">
+                {NAV.map((n) => (
+                  <a href={n.href} aria-current={n.id === nav ? 'page' : undefined}>
+                    {n.label}
+                    {n.id === 'review' && (
+                      <span class="due-pill is-warn" data-due-badge data-base-problems={dueProblems} hidden={dueTotal === 0}>
+                        {dueTotal > 0 ? dueTotal : ''}
+                      </span>
+                    )}
+                  </a>
+                ))}
+              </nav>
+            ) : (
+              <slot name="bar" />
+            )
+          }
+        </div>
+        <div class="topbar-end">
+          <slot name="actions" />
+          <button type="button" class="search-field" data-palette-open aria-label="Search (Ctrl K)">
+            <Icon name="search" />
+            <span>Search</span>
+            <Kbd k="Ctrl K" />
+          </button>
+          <a
+            href="/sync"
+            class={`sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}`}
+            aria-current={nav === 'sync' ? 'page' : undefined}
+            aria-label="Sync and offline"
+            title="Sync & offline (g s)"
+            data-sync-link
+          >
+            <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>
+            <span class="sync-nav-label" data-sync-label>Sync</span>
+          </a>
+          <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Theme">
+            <Icon name="desktop" class="t-system" />
+            <Icon name="sun" class="t-light" />
+            <Icon name="moon" class="t-dark" />
+          </button>
+          {
+            variant === 'index' && (
+              <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="More navigation">
+                <Icon name="list" size={18} />
+              </button>
+            )
+          }
+        </div>
+      </div>
+      <slot name="bar-bottom" />
+    </header>
+
+    <div id="appMain">
+      <slot />
+    </div>
+
+    {
+      variant === 'index' && (
+        <nav class="mobile-nav" aria-label="Primary">
+          {MOBILE_NAV.map((m) => (
+            <a href={m.href} aria-current={m.id === nav ? 'page' : undefined}>
+              <span class="mobile-nav-ico">
+                <Icon name={m.icon} size={18} />
+                {m.id === 'review' && (
+                  <span class="mobile-nav-badge" data-due-badge data-base-problems={dueProblems} hidden={dueTotal === 0}>
+                    {dueTotal > 0 ? (dueTotal > 99 ? '99+' : dueTotal) : ''}
+                  </span>
+                )}
+                {m.id === 'sync' && <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true" />}
+              </span>
+              <span>{m.label}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
+
+    <div class="scrim" id="appShortcutsScrim"></div>
+    <section class="sheet overlay" id="appShortcuts" role="dialog" aria-modal="true" aria-labelledby="appShortcutsTitle" hidden>
+      <h2 id="appShortcutsTitle">
+        Keyboard shortcuts
+        <button type="button" class="icon-btn" data-sheet-close aria-label="Close"><Icon name="x" /></button>
+      </h2>
+      <p class="label">Anywhere</p>
+      <dl>
+        <dt>Search &amp; commands</dt><dd><Kbd k="Ctrl K" /> or <Kbd k="/" /></dd>
+        <dt>Desk</dt><dd><Kbd k="g" /><Kbd k="d" /></dd>
+        <dt>Library</dt><dd><Kbd k="g" /><Kbd k="l" /></dd>
+        <dt>Review drill</dt><dd><Kbd k="g" /><Kbd k="v" /></dd>
+        <dt>Paths</dt><dd><Kbd k="g" /><Kbd k="r" /></dd>
+        <dt>Problems</dt><dd><Kbd k="g" /><Kbd k="x" /></dd>
+        <dt>Papers</dt><dd><Kbd k="g" /><Kbd k="p" /></dd>
+        <dt>Notes &amp; highlights</dt><dd><Kbd k="g" /><Kbd k="n" /></dd>
+        <dt>Sync &amp; offline</dt><dd><Kbd k="g" /><Kbd k="s" /></dd>
+        <dt>This sheet</dt><dd><Kbd k="?" /></dd>
+      </dl>
+      <p class="label">Reader</p>
+      <dl>
+        <dt>Previous / next doc</dt><dd><Kbd k="[" /><Kbd k="]" /> or <Kbd k="k" /><Kbd k="j" /></dd>
+        <dt>Mark done</dt><dd><Kbd k="m" /></dd>
+        <dt>Bookmark</dt><dd><Kbd k="b" /></dd>
+        <dt>Pin to queue</dt><dd><Kbd k="q" /></dd>
+        <dt>Notes</dt><dd><Kbd k="n" /></dd>
+        <dt>New flashcard</dt><dd><Kbd k="c" /></dd>
+        <dt>Focus mode</dt><dd><Kbd k="f" /></dd>
+        <dt>Toggle contents</dt><dd><Kbd k="t" /></dd>
+      </dl>
+    </section>
+
+    <div class="toasts" id="appToasts" aria-live="polite"></div>
+    <CommandPalette client:load />
+
+    <script>
+      import '../islands/client/shell';
+    </script>
+    <style is:global>
+      .theme-btn .icon {
+        display: none;
+      }
+      :root[data-theme-pref='system'] .theme-btn .t-system,
+      :root[data-theme-pref='light'] .theme-btn .t-light,
+      :root[data-theme-pref='dark'] .theme-btn .t-dark {
+        display: inline-block;
+      }
+    </style>
+  </body>
+</html>

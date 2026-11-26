@@ -1,0 +1,23 @@
+{
+  "id": "paper-word2vec-2013",
+  "kind": "file",
+  "title": "Efficient Estimation of Word Representations in Vector Space",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:51.661Z",
+  "urls": [
+    "https://arxiv.org/pdf/1301.3781"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1301.3781",
+      "final_url": "https://arxiv.org/pdf/1301.3781",
+      "path": "files/paper-word2vec-2013/1301.3781.pdf",
+      "bytes": 228716,
+      "sha256": "a44d7e22d2005752271c9cc1929c6462d4c8270916b063977992a883e3a54362",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

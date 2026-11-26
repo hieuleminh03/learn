@@ -1,0 +1,23 @@
+{
+  "id": "paper-batchnorm-2015",
+  "kind": "file",
+  "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:40.676Z",
+  "urls": [
+    "https://arxiv.org/pdf/1502.03167"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1502.03167",
+      "final_url": "https://arxiv.org/pdf/1502.03167",
+      "path": "files/paper-batchnorm-2015/1502.03167.pdf",
+      "bytes": 173548,
+      "sha256": "bdc69e0b568f41d8d3181cc9077a461f58fcdd1c70c9f49efe60a05ee6109655",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,19 @@
+{
+  "name": "learn-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native Windows Desktop App for Learn",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "icons": "node ./scripts/generate-icons.mjs",
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "smoke": "electron . --smoke-test",
+    "build": "node ./scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.5",
+    "electron": "^35.2.1"
+  }
+}

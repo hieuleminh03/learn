@@ -1,0 +1,23 @@
+{
+  "id": "paper-constitutional-ai-2022",
+  "kind": "file",
+  "title": "Constitutional AI: Harmlessness from AI Feedback",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:26:26.568Z",
+  "urls": [
+    "https://arxiv.org/pdf/2212.08073"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2212.08073",
+      "final_url": "https://arxiv.org/pdf/2212.08073",
+      "path": "files/paper-constitutional-ai-2022/2212.08073.pdf",
+      "bytes": 2088111,
+      "sha256": "9a456a07ad346e3372f9867d346f69f5b0f68b4c65f060aca0b8a13fa9d98e83",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

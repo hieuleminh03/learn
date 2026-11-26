@@ -1,0 +1,23 @@
+{
+  "id": "stein-elementary-number-theory",
+  "kind": "file",
+  "title": "Elementary Number Theory: Primes, Congruences, and Secrets (William Stein)",
+  "domain": "math/discrete",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:49.926Z",
+  "urls": [
+    "https://wstein.org/ent/ent.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://wstein.org/ent/ent.pdf",
+      "final_url": "https://wstein.org/ent/ent.pdf",
+      "path": "files/stein-elementary-number-theory/ent.pdf",
+      "bytes": 2771146,
+      "sha256": "7edaf4fbab6e738f7ef7298a620a05afbac35fe9b24c2cbd1ace51013d9f436f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

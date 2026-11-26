@@ -1,0 +1,23 @@
+{
+  "id": "algorithms-for-decision-making",
+  "kind": "file",
+  "title": "Algorithms for Decision Making (Kochenderfer, Wheeler, Wray)",
+  "domain": "ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:37.941Z",
+  "urls": [
+    "https://drive.usercontent.google.com/download?id=1drcYW3iJz4wnnCqjuVwQyc5a6eC7i6cu&export=download&confirm=t"
+  ],
+  "items": [
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1drcYW3iJz4wnnCqjuVwQyc5a6eC7i6cu&export=download&confirm=t",
+      "final_url": "https://drive.usercontent.google.com/download?id=1drcYW3iJz4wnnCqjuVwQyc5a6eC7i6cu&export=download&confirm=t",
+      "path": "files/algorithms-for-decision-making/dm.pdf",
+      "bytes": 12110527,
+      "sha256": "d63d4132230e7b4c6a2420c7bfd4f9ff6dc5713a3db0d94ff707d09f9f4519ad",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}

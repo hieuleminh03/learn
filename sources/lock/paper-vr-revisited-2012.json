@@ -1,0 +1,23 @@
+{
+  "id": "paper-vr-revisited-2012",
+  "kind": "file",
+  "title": "Viewstamped Replication Revisited",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T16:35:33.284Z",
+  "urls": [
+    "https://web.archive.org/web/20260302170220id_/https://dspace.mit.edu/bitstream/handle/1721.1/71763/MIT-CSAIL-TR-2012-021.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.archive.org/web/20260302170220id_/https://dspace.mit.edu/bitstream/handle/1721.1/71763/MIT-CSAIL-TR-2012-021.pdf",
+      "final_url": "https://web.archive.org/web/20260302170220id_/https://dspace.mit.edu/bitstream/handle/1721.1/71763/MIT-CSAIL-TR-2012-021.pdf",
+      "path": "files/paper-vr-revisited-2012/vr-revisited.pdf",
+      "bytes": 241230,
+      "sha256": "a4be688ed2d5ebb02511cde31ef43001cc7668681af9393bab69b5e3397895b6",
+      "content_type": "application/pdf;charset=ISO-8859-1"
+    }
+  ],
+  "error": null
+}

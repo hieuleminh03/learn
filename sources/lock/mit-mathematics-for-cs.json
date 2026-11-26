@@ -1,0 +1,23 @@
+{
+  "id": "mit-mathematics-for-cs",
+  "kind": "file",
+  "title": "Mathematics for Computer Science (Lehman, Leighton, Meyer)",
+  "domain": "math/discrete",
+  "license": "CC-BY-SA-3.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:47.344Z",
+  "urls": [
+    "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf",
+      "final_url": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf",
+      "path": "files/mit-mathematics-for-cs/mcs.pdf",
+      "bytes": 13269308,
+      "sha256": "ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

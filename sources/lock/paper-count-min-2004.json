@@ -1,0 +1,23 @@
+{
+  "id": "paper-count-min-2004",
+  "kind": "file",
+  "title": "An Improved Data Stream Summary: The Count-Min Sketch and its Applications",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:49:09.413Z",
+  "urls": [
+    "https://dsf.berkeley.edu/cs286/papers/countmin-latin2004.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://dsf.berkeley.edu/cs286/papers/countmin-latin2004.pdf",
+      "final_url": "https://dsf.berkeley.edu/cs286/papers/countmin-latin2004.pdf",
+      "path": "files/paper-count-min-2004/countmin-latin2004.pdf",
+      "bytes": 112649,
+      "sha256": "761f6940703c329c0c277261fd25c7d9bfe01c4022ae4c32b3b71c8393bc99c0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

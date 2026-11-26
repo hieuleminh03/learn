@@ -1,0 +1,23 @@
+{
+  "id": "boyd-vmls",
+  "kind": "file",
+  "title": "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares (Boyd & Vandenberghe)",
+  "domain": "math/linear-algebra",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:21:15.157Z",
+  "urls": [
+    "https://web.stanford.edu/~boyd/vmls/vmls.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.stanford.edu/~boyd/vmls/vmls.pdf",
+      "final_url": "https://web.stanford.edu/~boyd/vmls/vmls.pdf",
+      "path": "files/boyd-vmls/vmls.pdf",
+      "bytes": 7061628,
+      "sha256": "254738c8763f6c6fc29c0a837884bc58deca7c3e762e5ec79068208ac7214362",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,402 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Count from '../../components/Count.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Icon from '../../components/Icon.astro';
+import ProgressBar from '../../components/ProgressBar.astro';
+import Tag from '../../components/Tag.astro';
+import TocTree from '../../components/TocTree.astro';
+import { docHref, getDoc, getDocs, getToc, getTocSlice, rawHref } from '../../lib/docs';
+import { getSource } from '../../lib/registry';
+import { sourceProgress } from '../../lib/userdb';
+import { AVAILABILITY, fmtMinutes, tally, tocCounts } from '../../components/view';
+
+const src = getSource(Astro.params.source ?? '');
+if (!src) return new Response('Not found', { status: 404 });
+
+const docs = getDocs(src.id);
+const rows = sourceProgress(src.id);
+const progress = new Map(rows.map((p) => [p.docKey.slice(src.id.length + 1), p]));
+const lastRow = rows.find((p) => getDoc(src.id, p.docKey.slice(src.id.length + 1)));
+const last = lastRow ? getDoc(src.id, lastRow.docKey.slice(src.id.length + 1)) : undefined;
+const toc = getTocSlice(src.id, last?.path);
+const t = tally(
+  docs.map((d) => d.path),
+  progress,
+);
+const title = src.title;
+const pdf = docs.length === 1 && docs[0]!.format === 'pdf' ? docs[0]! : null;
+const pdfPage = pdf ? progress.get(pdf.path)?.position.page : undefined;
+const totalWords = docs.reduce((n, d) => n + d.words, 0);
+const openAll = docs.length <= 24;
+const counts = tocCounts(getToc(src.id), progress);
+const hasLazy = docs.length > 400;
+---
+
+<AppShell title={src.title} nav="library">
+  <main class="page src-page" data-source={src.id} data-status={src.status}>
+    <Breadcrumbs items={[{ label: 'Library', href: '/library' }, { label: title }]} />
+
+    <header class="src-head">
+      <p class="kicker src-kicker">
+        <Tag domain={src.domain} />
+        <span aria-hidden="true">·</span>
+        <span>{src.format}</span>
+        {
+          pdf ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{pdf.pages ? `${pdf.pages} pages` : 'PDF'}</span>
+            </>
+          ) : (
+            docs.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{docs.length} {docs.length === 1 ? 'doc' : 'chapters'}</span>
+              </>
+            )
+          )
+        }
+        {
+          totalWords > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>~{fmtMinutes(Math.max(1, Math.round(totalWords / 230)))} read</span>
+            </>
+          )
+        }
+      </p>
+      <h1 class="page-title">{title}</h1>
+
+      {
+        docs.length > 0 && !pdf && (
+          <div class="src-prog">
+            <Count done={t.done} total={t.total} pad={false} />
+            <ProgressBar value={t.done} max={t.total} label="Docs done" />
+          </div>
+        )
+      }
+
+      {
+        docs.length > 0 && (
+          <div class="src-actions">
+            {last && (
+              <a class="btn btn-primary" href={docHref(src.id, last.path)}>
+                {pdf ? `Continue${pdfPage ? ` at p. ${pdfPage}` : ''}` : 'Continue'}
+                {!pdf && <span class="src-actions-doc">{last.title}</span>}
+                <Icon name="arrow-right" />
+              </a>
+            )}
+            <a class={`btn ${last ? '' : 'btn-primary'}`} href={docHref(src.id, docs[0]!.path)}>
+              {pdf ? 'Open PDF' : 'Start'}
+              {!last && <Icon name="arrow-right" />}
+            </a>
+            {pdf && (
+              <a class="btn btn-ghost" href={rawHref(src.id, pdf.path)}>
+                Raw file
+              </a>
+            )}
+            {(pdf || docs.length <= 120) && (
+              <button type="button" class="btn btn-ghost" id="src-offline-btn" data-source-id={src.id} data-source-title={title}>
+                <Icon name="cloud-down" /> Save offline
+              </button>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      src.status === 'manual' && (
+        <div class="notice notice-warn">
+          <div>
+            <strong>Not downloaded.</strong> Place the file under <code>sources/{src.target ?? `files/${src.id}/`}</code> and reload.
+          </div>
+        </div>
+      )
+    }
+    {
+      src.status === 'pending' && (
+        <div class="notice">
+          <div>
+            <strong>Downloading.</strong> The fetch script has not finished this source yet.
+          </div>
+        </div>
+      )
+    }
+    {
+      (src.status === 'failed' || src.status === 'partial') && (
+        <div class={`notice ${src.status === 'failed' ? 'notice-danger' : 'notice-warn'}`}>
+          <div>
+            <strong>{AVAILABILITY[src.status]}.</strong>
+            {src.error && <pre>{src.error}</pre>}
+          </div>
+        </div>
+      )
+    }
+
+    <section class="src-toc" aria-labelledby="toc-h">
+      <div class="src-toc-bar">
+        <h2 class="label" id="toc-h">
+          <span>Contents</span>
+          {docs.length > 0 && !pdf && <Count done={t.done} total={t.total} />}
+        </h2>
+        {
+          docs.length > 10 && !pdf && (
+            <div class="src-toc-tools">
+              <label class="src-filter-box">
+                <Icon name="search" />
+                <span class="sr-only">Filter chapters</span>
+                <input class="field" type="search" id="src-filter" placeholder="Filter chapters…" autocomplete="off" />
+              </label>
+              {!hasLazy && (
+                <button type="button" class="btn btn-sm" id="src-expand">
+                  {openAll ? 'Collapse all' : 'Expand all'}
+                </button>
+              )}
+            </div>
+          )
+        }
+      </div>
+      {
+        toc.length > 0 && !pdf ? (
+          <>
+            <div id="src-tree">
+              <TocTree nodes={toc} sourceId={src.id} progress={progress} counts={counts} variant="lg" focus={last?.path} openAll={openAll} />
+            </div>
+            <ul class="tree tree-lg" id="src-search" role="list" hidden />
+          </>
+        ) : pdf ? (
+          <ul class="rows" role="list">
+            <li>
+              <a class="row pdf-row" href={docHref(src.id, pdf.path)}>
+                <Icon name="file-pdf" />
+                <span class="row-title">{pdf.title}</span>
+                <span class="count">
+                  {pdfPage ? `p. ${pdfPage}${pdf.pages ? `/${pdf.pages}` : ''}` : pdf.pages ? `${pdf.pages} pages` : 'PDF'}
+                </span>
+              </a>
+            </li>
+          </ul>
+        ) : (
+          <EmptyState title="No readable documents.">
+            <p>
+              {src.status === 'ok' || src.status === 'partial'
+                ? 'This source holds no files in a readable format.'
+                : 'Documents appear here once the source is downloaded.'}
+            </p>
+          </EmptyState>
+        )
+      }
+    </section>
+  </main>
+</AppShell>
+
+<style>
+  .src-page {
+    max-width: 920px;
+  }
+  .src-head {
+    margin: 24px 0 32px;
+  }
+  .src-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .src-kicker :global(.tag) {
+    font-size: inherit;
+    color: inherit;
+  }
+  .src-prog {
+    display: grid;
+    grid-template-columns: auto min(280px, 60vw);
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .src-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .src-actions :global(.btn) {
+    max-width: 100%;
+  }
+  .src-actions-doc {
+    min-width: 0;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+  .notice {
+    margin-bottom: 24px;
+  }
+  .src-toc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .src-toc-bar .label {
+    margin: 0;
+  }
+  .src-toc-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 280px;
+    justify-content: flex-end;
+  }
+  .src-filter-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 260px;
+    color: var(--fg-3);
+  }
+  .src-filter-box :global(.icon) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .src-filter-box input {
+    width: 100%;
+    height: 28px;
+    padding-left: 30px;
+    font-size: 13px;
+  }
+  .pdf-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    color: var(--fg-2);
+  }
+  @media (max-width: 640px) {
+    .src-toc-tools {
+      flex: 1 1 100%;
+      justify-content: stretch;
+    }
+    .src-filter-box {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+
+<script>
+  import '../../islands/client/toc-lazy';
+  import { toast } from '../../islands/client/toast';
+
+  const offBtn = document.getElementById('src-offline-btn') as HTMLButtonElement | null;
+  if (offBtn) {
+    const sid = offBtn.dataset.sourceId!;
+    const stitle = offBtn.dataset.sourceTitle!;
+    const syncBtn = async () => {
+      const saved = (await window.learnSync?.isOffline?.(sid)) ?? false;
+      offBtn.dataset.saved = saved ? '1' : '0';
+      offBtn.style.color = saved ? 'var(--ok)' : '';
+    };
+    void syncBtn();
+    offBtn.addEventListener('click', async () => {
+      const api = window.learnSync;
+      if (!api?.saveOffline) return toast('Offline cache unavailable', 'error');
+      const saved = offBtn.dataset.saved === '1';
+      try {
+        if (saved) {
+          await api.removeOffline(sid);
+          toast('Removed offline copy');
+        } else {
+          toast('Caching offline…');
+          await api.saveOffline({ source: sid, title: stitle });
+          toast('Saved for offline reading');
+        }
+        await syncBtn();
+      } catch {
+        toast('Offline cache failed', 'error');
+      }
+    });
+  }
+
+  const page = document.querySelector<HTMLElement>('.src-page');
+  const sourceId = page?.dataset.source;
+  const filter = document.getElementById('src-filter') as HTMLInputElement | null;
+  const expandBtn = document.getElementById('src-expand') as HTMLButtonElement | null;
+  const tree = document.getElementById('src-tree') as HTMLElement | null;
+  const searchList = document.getElementById('src-search') as HTMLUListElement | null;
+
+  if (expandBtn && tree) {
+    const details = [...tree.querySelectorAll('details')];
+    if (!details.length) expandBtn.hidden = true;
+    let expanded = details.every((d) => d.open);
+    expandBtn.textContent = expanded ? 'Collapse all' : 'Expand all';
+    expandBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      for (const d of details) d.open = expanded;
+      expandBtn.textContent = expanded ? 'Collapse all' : 'Expand all';
+    });
+  }
+
+  if (filter && tree && searchList && sourceId) {
+    type Entry = { title: string; href: string; search: string };
+    let cache: Entry[] | null = null;
+    let loading: Promise<Entry[]> | null = null;
+    const docUrl = (p: string) => `/read/${encodeURIComponent(sourceId)}/${p.split('/').map(encodeURIComponent).join('/')}`;
+    const hasLazy = () => !!tree.querySelector('details[data-lazy]');
+
+    async function entries(): Promise<Entry[]> {
+      if (cache) return cache;
+      if (!hasLazy()) {
+        cache = [...tree!.querySelectorAll<HTMLAnchorElement>('a[data-path]')].map((a) => {
+          const title = (a.querySelector('.tree-title')?.textContent ?? a.textContent ?? '').trim();
+          const path = a.dataset.path ?? '';
+          return { title, href: a.getAttribute('href')!, search: `${title} ${path}`.toLowerCase() };
+        });
+        return cache;
+      }
+      loading ??= fetch(`/api/docs?source=${encodeURIComponent(sourceId!)}&limit=5000`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json() as Promise<{ docs: { path: string; title: string }[] }>;
+        })
+        .then((res) => (cache = res.docs.map((d) => ({ title: d.title, href: docUrl(d.path), search: `${d.title} ${d.path}`.toLowerCase() }))))
+        .catch(() => {
+          loading = null;
+          return [];
+        });
+      return loading;
+    }
+
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    filter.addEventListener('input', async () => {
+      const q = filter.value.trim().toLowerCase();
+      if (!q) {
+        searchList.hidden = true;
+        searchList.innerHTML = '';
+        tree.hidden = false;
+        if (expandBtn) expandBtn.hidden = !tree.querySelector('details');
+        return;
+      }
+      const list = await entries();
+      if (filter.value.trim().toLowerCase() !== q) return;
+      const terms = q.split(/\s+/).filter(Boolean);
+      const hits = list.filter((e) => terms.every((t) => e.search.includes(t)));
+      const shown = hits.slice(0, 150);
+      tree.hidden = true;
+      searchList.hidden = false;
+      if (expandBtn) expandBtn.hidden = true;
+      searchList.innerHTML =
+        shown.length === 0
+          ? '<li><span class="tree-item faint">No chapters match this filter.</span></li>'
+          : shown
+              .map((e, i) => `<li><a class="tree-item" href="${esc(e.href)}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="tree-title">${esc(e.title)}</span></a></li>`)
+              .join('') +
+            (hits.length > shown.length ? `<li><span class="tree-item faint">${hits.length - shown.length} more matches…</span></li>` : '');
+    });
+  }
+</script>

@@ -1,0 +1,23 @@
+{
+  "id": "jurafsky-martin-slp3",
+  "kind": "file",
+  "title": "Speech and Language Processing, 3rd ed. draft (Jurafsky & Martin)",
+  "domain": "llm",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:38.549Z",
+  "urls": [
+    "https://web.stanford.edu/~jurafsky/slp3/ed3book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/ed3book.pdf",
+      "final_url": "https://web.stanford.edu/~jurafsky/slp3/ed3book.pdf",
+      "path": "files/jurafsky-martin-slp3/ed3book.pdf",
+      "bytes": 26506144,
+      "sha256": "88d0362c3bcb62a0cd09403fb80fd15e778dd53566943912ab1047cda3ff5c79",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

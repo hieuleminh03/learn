@@ -1,0 +1,23 @@
+{
+  "id": "hamilton-grl",
+  "kind": "file",
+  "title": "Graph Representation Learning",
+  "domain": "deep-learning",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:15.664Z",
+  "urls": [
+    "https://www.cs.mcgill.ca/~wlh/grl_book/files/GRL_Book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cs.mcgill.ca/~wlh/grl_book/files/GRL_Book.pdf",
+      "final_url": "https://www.cs.mcgill.ca/~wlh/grl_book/files/GRL_Book.pdf",
+      "path": "files/hamilton-grl/GRL_Book.pdf",
+      "bytes": 2530915,
+      "sha256": "bc25ed42b3cc2d5663f1f83172404bec8927e9b09546f69c1fdc914860b3955e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

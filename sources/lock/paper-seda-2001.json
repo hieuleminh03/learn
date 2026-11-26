@@ -1,0 +1,23 @@
+{
+  "id": "paper-seda-2001",
+  "kind": "file",
+  "title": "SEDA: Staged Event-Driven Internet Services Architecture",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:57:28.517Z",
+  "urls": [
+    "https://www.sosp.org/2001/papers/welsh.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.sosp.org/2001/papers/welsh.pdf",
+      "final_url": "https://www.sosp.org/2001/papers/welsh.pdf",
+      "path": "files/paper-seda-2001/welsh.pdf",
+      "bytes": 305499,
+      "sha256": "30ff24ab4cecbe94636d73d771fbd0c99072f482784a66ad2eee99042fa34564",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

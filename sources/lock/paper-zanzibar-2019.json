@@ -1,0 +1,23 @@
+{
+  "id": "paper-zanzibar-2019",
+  "kind": "file",
+  "title": "Zanzibar: Google's Consistent, Global Authorization System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:58.432Z",
+  "urls": [
+    "https://www.usenix.org/system/files/atc19-pang.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/system/files/atc19-pang.pdf",
+      "final_url": "https://www.usenix.org/system/files/atc19-pang.pdf",
+      "path": "files/paper-zanzibar-2019/atc19-pang.pdf",
+      "bytes": 522256,
+      "sha256": "c57af6886593e778916b7ca60dcf049d90f75aee3eb07cf7e78f8565f93e0b0a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

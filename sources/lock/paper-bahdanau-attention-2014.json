@@ -1,0 +1,23 @@
+{
+  "id": "paper-bahdanau-attention-2014",
+  "kind": "file",
+  "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:09.211Z",
+  "urls": [
+    "https://arxiv.org/pdf/1409.0473"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1409.0473",
+      "final_url": "https://arxiv.org/pdf/1409.0473",
+      "path": "files/paper-bahdanau-attention-2014/1409.0473.pdf",
+      "bytes": 444482,
+      "sha256": "84801c8410da51b449d379d2fa4939a416123f2c93991077a680f863026022a7",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

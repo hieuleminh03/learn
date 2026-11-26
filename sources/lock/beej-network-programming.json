@@ -1,0 +1,30 @@
+{
+  "id": "beej-network-programming",
+  "kind": "git",
+  "title": "Beej's Guide to Network Programming",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:25.450Z",
+  "urls": [
+    "https://github.com/beejjorgensen/bgnet.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/beejjorgensen/bgnet.git",
+      "final_url": null,
+      "path": "git/beej-network-programming",
+      "bytes": 7996637,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/beejjorgensen/bgnet.git",
+  "git": {
+    "commit": "34fb9d781a3643bc1e2a36ba6e77e0d347ffe2c9",
+    "commit_date": "2026-10-15T15:51:36-07:00",
+    "branch": "main"
+  },
+  "license_detected": null
+}

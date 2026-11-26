@@ -1,0 +1,23 @@
+{
+  "id": "lebl-basic-analysis",
+  "kind": "file",
+  "title": "Basic Analysis: Introduction to Real Analysis (Jiri Lebl)",
+  "domain": "math/analysis",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:08.815Z",
+  "urls": [
+    "https://www.jirka.org/ra/realanal.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.jirka.org/ra/realanal.pdf",
+      "final_url": "https://www.jirka.org/ra/realanal.pdf",
+      "path": "files/lebl-basic-analysis/realanal.pdf",
+      "bytes": 1901622,
+      "sha256": "9c204ae1f1ee1641fa604a6456c0d13db4390db44633ee2df9c9d97b5486b7a6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

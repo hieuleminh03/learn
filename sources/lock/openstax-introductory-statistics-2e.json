@@ -1,0 +1,23 @@
+{
+  "id": "openstax-introductory-statistics-2e",
+  "kind": "file",
+  "title": "Introductory Statistics 2e (OpenStax)",
+  "domain": "math/probability-statistics",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:05.833Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/introductory-statistics-2e_-_WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/introductory-statistics-2e_-_WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/introductory-statistics-2e_-_WEB.pdf",
+      "path": "files/openstax-introductory-statistics-2e/introductory-statistics-2e_-_WEB.pdf",
+      "bytes": 23503369,
+      "sha256": "a79a953b75e570030c74ea6f700b8bd70f41dc8c01bf4e9618e6a0adba3a382a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

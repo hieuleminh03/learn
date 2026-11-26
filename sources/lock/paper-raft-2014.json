@@ -1,0 +1,23 @@
+{
+  "id": "paper-raft-2014",
+  "kind": "file",
+  "title": "In Search of an Understandable Consensus Algorithm (Raft)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:13:55.304Z",
+  "urls": [
+    "https://raft.github.io/raft.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://raft.github.io/raft.pdf",
+      "final_url": "https://raft.github.io/raft.pdf",
+      "path": "files/paper-raft-2014/raft.pdf",
+      "bytes": 567533,
+      "sha256": "5a5c679b6a7c88007faeff8c3eef19a77e9e5caa8bd7390922584fe8ecf0ce1f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

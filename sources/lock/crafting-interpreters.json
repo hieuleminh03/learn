@@ -1,0 +1,33 @@
+{
+  "id": "crafting-interpreters",
+  "kind": "git",
+  "title": "Crafting Interpreters (Robert Nystrom)",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:37.084Z",
+  "urls": [
+    "https://github.com/munificent/craftinginterpreters.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/munificent/craftinginterpreters.git",
+      "final_url": null,
+      "path": "git/crafting-interpreters",
+      "bytes": 24628921,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/munificent/craftinginterpreters.git",
+  "git": {
+    "commit": "4a840f70f69c6ddd17cfef4f6964f8e1bcd8c3d4",
+    "commit_date": "2024-08-01T16:16:43-07:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Copyright (c) 2015 Robert Nystrom\n\n---------------------------------- Commentary ----------------------------------\n\nThe licensing story for this repository is a little complex. Here's my\nmotivation:\n"
+  }
+}

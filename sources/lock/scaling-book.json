@@ -1,0 +1,33 @@
+{
+  "id": "scaling-book",
+  "kind": "git",
+  "title": "How to Scale Your Model (JAX scaling book)",
+  "domain": "ml-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:18.651Z",
+  "urls": [
+    "https://github.com/jax-ml/scaling-book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/jax-ml/scaling-book.git",
+      "final_url": null,
+      "path": "git/scaling-book",
+      "bytes": 119883106,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/jax-ml/scaling-book.git",
+  "git": {
+    "commit": "173fb0851d7e654872f0327aff2e17607cf24106",
+    "commit_date": "2026-10-19T12:44:10-07:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "The MIT License (MIT)\n\nCopyright (c) 2022 Maruan Al-Shedivat.\nCopyright (c) 2025 Google LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associate"
+  }
+}

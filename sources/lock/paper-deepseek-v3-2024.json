@@ -1,0 +1,23 @@
+{
+  "id": "paper-deepseek-v3-2024",
+  "kind": "file",
+  "title": "DeepSeek-V3 Technical Report",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:29:18.963Z",
+  "urls": [
+    "https://arxiv.org/pdf/2412.19437"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2412.19437",
+      "final_url": "https://arxiv.org/pdf/2412.19437",
+      "path": "files/paper-deepseek-v3-2024/2412.19437.pdf",
+      "bytes": 1887366,
+      "sha256": "812a3fd645c80725354de9d831a6785503007a60681461407f64e97305fa9330",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

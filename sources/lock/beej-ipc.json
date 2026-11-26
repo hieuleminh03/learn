@@ -1,0 +1,33 @@
+{
+  "id": "beej-ipc",
+  "kind": "git",
+  "title": "Guide to Unix Interprocess Communication",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:55:24.024Z",
+  "urls": [
+    "https://github.com/beejjorgensen/bgipc.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/beejjorgensen/bgipc.git",
+      "final_url": null,
+      "path": "git/beej-ipc",
+      "bytes": 388882,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/beejjorgensen/bgipc.git",
+  "git": {
+    "commit": "c7f2f1562a64da4a8ec00fed4609085132946912",
+    "commit_date": "2026-10-15T10:36:30-07:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "Beej's Guide to Network Programming is Copyright © 2021 Brian \"Beej\nJorgensen\" Hall.\n\nWith specific exceptions for source code and translations, below, this\nwork is licensed under the Creative Commons"
+  }
+}

@@ -1,0 +1,34 @@
+# Dependencies & build outputs
+/node_modules/
+/dist/
+/.astro/
+*.tsbuildinfo
+
+# Local databases, caches & logs (never commit personal data/user.db or derived index.db)
+/data/
+*.log
+
+# Fetched third-party source corpora (reproducible via manifest.json + lock/)
+/sources/git/
+/sources/files/
+/sources/web/
+/sources/assets/
+/sources/fetch.log
+/sources/CODEX_*.md
+
+# Desktop Electron build outputs & deps
+/desktop/node_modules/
+/desktop/dist/
+/desktop/*.log
+
+# Android build intermediates & signing keys (keep small android/dist/Learn-A14.apk tracked)
+/android/build/
+*.jks
+*.keystore
+*.idsig
+
+# Local env & OS noise
+.env
+.env.*
+.DS_Store
+Thumbs.db

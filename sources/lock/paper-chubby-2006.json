@@ -1,0 +1,23 @@
+{
+  "id": "paper-chubby-2006",
+  "kind": "file",
+  "title": "The Chubby lock service for loosely-coupled distributed systems",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:57.031Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf",
+      "path": "files/paper-chubby-2006/chubby-osdi06.pdf",
+      "bytes": 117687,
+      "sha256": "0747c84a49d32744a2744e2f2951b05fb7a0829ce44afb0b700833eb2bb3ecdd",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

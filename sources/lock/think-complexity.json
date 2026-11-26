@@ -1,0 +1,30 @@
+{
+  "id": "think-complexity",
+  "kind": "git",
+  "title": "Think Complexity: Graphs & Networks",
+  "domain": "math/graph-theory",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:38:49.699Z",
+  "urls": [
+    "https://github.com/AllenDowney/ThinkComplexity2.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/AllenDowney/ThinkComplexity2.git",
+      "final_url": null,
+      "path": "git/think-complexity",
+      "bytes": 176205635,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/AllenDowney/ThinkComplexity2.git",
+  "git": {
+    "commit": "79c5532eead296e726cbf9f0d65148909c587770",
+    "commit_date": "2026-10-15T11:27:18-04:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

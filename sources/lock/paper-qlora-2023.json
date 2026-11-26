@@ -1,0 +1,23 @@
+{
+  "id": "paper-qlora-2023",
+  "kind": "file",
+  "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:27:13.041Z",
+  "urls": [
+    "https://arxiv.org/pdf/2305.14314"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2305.14314",
+      "final_url": "https://arxiv.org/pdf/2305.14314",
+      "path": "files/paper-qlora-2023/2305.14314.pdf",
+      "bytes": 1065470,
+      "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

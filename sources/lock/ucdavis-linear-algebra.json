@@ -1,0 +1,23 @@
+{
+  "id": "ucdavis-linear-algebra",
+  "kind": "file",
+  "title": "Linear Algebra (Cherney, Denton, Thomas, Waldron; UC Davis)",
+  "domain": "math/linear-algebra",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:58.661Z",
+  "urls": [
+    "https://www.math.ucdavis.edu/~linear/linear-guest.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.math.ucdavis.edu/~linear/linear-guest.pdf",
+      "final_url": "https://www.math.ucdavis.edu/~linear/linear-guest.pdf",
+      "path": "files/ucdavis-linear-algebra/linear-guest.pdf",
+      "bytes": 5895711,
+      "sha256": "57ac400ef38b93253e5ef110090609af47787bf6070c14463441bbb8cb15a196",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "little-book-of-deep-learning",
+  "kind": "file",
+  "title": "The Little Book of Deep Learning (Francois Fleuret)",
+  "domain": "deep-learning",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:38.789Z",
+  "urls": [
+    "https://fleuret.org/public/lbdl.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://fleuret.org/public/lbdl.pdf",
+      "final_url": "https://fleuret.org/public/lbdl.pdf",
+      "path": "files/little-book-of-deep-learning/lbdl.pdf",
+      "bytes": 4747258,
+      "sha256": "a5dcbff3eb090dc55bd05d969f610c97a63983d6c07bd736c06d24132019e5e6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-rag-2020",
+  "kind": "file",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:23:03.130Z",
+  "urls": [
+    "https://arxiv.org/pdf/2005.11401"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2005.11401",
+      "final_url": "https://arxiv.org/pdf/2005.11401",
+      "path": "files/paper-rag-2020/2005.11401.pdf",
+      "bytes": 885323,
+      "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

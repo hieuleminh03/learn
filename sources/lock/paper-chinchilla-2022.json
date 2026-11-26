@@ -1,0 +1,23 @@
+{
+  "id": "paper-chinchilla-2022",
+  "kind": "file",
+  "title": "Training Compute-Optimal Large Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:25:24.280Z",
+  "urls": [
+    "https://arxiv.org/pdf/2203.15556"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2203.15556",
+      "final_url": "https://arxiv.org/pdf/2203.15556",
+      "path": "files/paper-chinchilla-2022/2203.15556.pdf",
+      "bytes": 6004349,
+      "sha256": "3fd3632a8ef48171bd25282990221d49535d75356192f068b3b2ebe08f2aedd4",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

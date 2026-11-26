@@ -1,0 +1,23 @@
+{
+  "id": "paper-paxos-made-simple-2001",
+  "kind": "file",
+  "title": "Paxos Made Simple",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:47.620Z",
+  "urls": [
+    "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+      "final_url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+      "path": "files/paper-paxos-made-simple-2001/paxos-simple.pdf",
+      "bytes": 95019,
+      "sha256": "c83b5141257730d6fd20097ef17ebd02a02dfcb1809bad5873b7739659bb3f2b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

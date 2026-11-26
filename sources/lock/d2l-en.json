@@ -1,0 +1,33 @@
+{
+  "id": "d2l-en",
+  "kind": "git",
+  "title": "Dive into Deep Learning",
+  "domain": "deep-learning",
+  "license": "CC-BY-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:59.349Z",
+  "urls": [
+    "https://github.com/d2l-ai/d2l-en.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/d2l-ai/d2l-en.git",
+      "final_url": null,
+      "path": "git/d2l-en",
+      "bytes": 258391044,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/d2l-ai/d2l-en.git",
+  "git": {
+    "commit": "23d7a5aecceee57d1292c56e90cce307f183bb0a",
+    "commit_date": "2024-03-16T23:46:02+01:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Creative Commons Attribution-ShareAlike 4.0 International Public License\n\nBy exercising the Licensed Rights (defined below), You accept and agree to be bound by the terms and conditions of this Creati"
+  }
+}

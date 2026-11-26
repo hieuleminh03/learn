@@ -1,0 +1,218 @@
+{
+  "id": "cmu-15-445",
+  "kind": "index",
+  "title": "Database Systems Internals Notes",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:06:43.521Z",
+  "urls": [
+    "https://15445.courses.cs.cmu.edu/fall2024/schedule.html"
+  ],
+  "items": [
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/schedule.html",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/schedule.html",
+      "path": "web/cmu-15-445/_index.html",
+      "bytes": 104546,
+      "sha256": "7bb7dce8f275a24c7861fdba8848121ca9231e4e1598d9a5c5a52476279b882d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/01-relationalmodel.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/01-relationalmodel.pdf",
+      "path": "files/cmu-15-445/01-relationalmodel.pdf",
+      "bytes": 310802,
+      "sha256": "fda4881efc46f89d23f726b78ff7e8c16b62d873221c7c34feaabfd6728826f8",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/02-modernsql.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/02-modernsql.pdf",
+      "path": "files/cmu-15-445/02-modernsql.pdf",
+      "bytes": 340657,
+      "sha256": "65e8723cd1200b8341fb754b7da84f2c3c882a1d2782a78af8c011ad92ef1c4e",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/03-storage1.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/03-storage1.pdf",
+      "path": "files/cmu-15-445/03-storage1.pdf",
+      "bytes": 268105,
+      "sha256": "89552f15361199cf3523ddbce75eb17579f534bdeedb27fff9fe16582bfa6a30",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/04-storage2.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/04-storage2.pdf",
+      "path": "files/cmu-15-445/04-storage2.pdf",
+      "bytes": 267560,
+      "sha256": "598e3a9ed21c130f9ced6ea2ff3c03d840058f6f44deeb862c90bacd16b1f273",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/05-storage3.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/05-storage3.pdf",
+      "path": "files/cmu-15-445/05-storage3.pdf",
+      "bytes": 286084,
+      "sha256": "82e13d3e45d862674139e1462d6eea5e25ec25b3e3c3cd0a352c8e3f9d7f99cc",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/06-bufferpool.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/06-bufferpool.pdf",
+      "path": "files/cmu-15-445/06-bufferpool.pdf",
+      "bytes": 505836,
+      "sha256": "c1642d98ba196f2277014b601b7fde573baef739bce335035a4287b87685d0aa",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/07-hashtables.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/07-hashtables.pdf",
+      "path": "files/cmu-15-445/07-hashtables.pdf",
+      "bytes": 282612,
+      "sha256": "87195b21512ad8d29dfef0017becf40fd38e1d37b97a83d7291cd2ec9ae071a5",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/08-indexes1.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/08-indexes1.pdf",
+      "path": "files/cmu-15-445/08-indexes1.pdf",
+      "bytes": 436976,
+      "sha256": "b17b05223592249c84b64a213db10dd6af8c4551209045be37b7d22884025b65",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/09-indexes2.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/09-indexes2.pdf",
+      "path": "files/cmu-15-445/09-indexes2.pdf",
+      "bytes": 935659,
+      "sha256": "8ca474b487c157657e4c6a5d5f215372acc50a391dfdf3a4b8f142f2099dfbb6",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/10-indexconcurrency.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/10-indexconcurrency.pdf",
+      "path": "files/cmu-15-445/10-indexconcurrency.pdf",
+      "bytes": 277827,
+      "sha256": "1c8d2bc9f7bc2eb140d9301926192a3e687fb293c117e587f67ad9cb67e03a10",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/11-sorting.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/11-sorting.pdf",
+      "path": "files/cmu-15-445/11-sorting.pdf",
+      "bytes": 337771,
+      "sha256": "66d41ec86c2475e972b0b233b989afd833d06bfefb30ade7e9284a2e57ac321d",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/12-joins.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/12-joins.pdf",
+      "path": "files/cmu-15-445/12-joins.pdf",
+      "bytes": 338717,
+      "sha256": "6bc1486f4e69c84057a3b6add664a9630af190f9e0568ae962c6cfd96eec04d1",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/13-queryexecution1.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/13-queryexecution1.pdf",
+      "path": "files/cmu-15-445/13-queryexecution1.pdf",
+      "bytes": 1156230,
+      "sha256": "4c17a4b49e4c0dae104749368dcf55af63a2d1003528e84ad130eadb3bf19ad5",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/14-queryexecution2.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/14-queryexecution2.pdf",
+      "path": "files/cmu-15-445/14-queryexecution2.pdf",
+      "bytes": 821912,
+      "sha256": "9b75d9a5a25c05d54122a9d607d363dcd3e5e3e0a113ca929840bb8c91effed0",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/15-optimization.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/15-optimization.pdf",
+      "path": "files/cmu-15-445/15-optimization.pdf",
+      "bytes": 1307974,
+      "sha256": "6e4023fae4fa9be724085be004472b34047ac86f4241911de8adc25ee16aa771",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/16-concurrencycontrol.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/16-concurrencycontrol.pdf",
+      "path": "files/cmu-15-445/16-concurrencycontrol.pdf",
+      "bytes": 323740,
+      "sha256": "6af92e194c39e66c30e6d21005cf65298aa0d647aa0d8e198daa47d6e97c9745",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/17-twophaselocking.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/17-twophaselocking.pdf",
+      "path": "files/cmu-15-445/17-twophaselocking.pdf",
+      "bytes": 327989,
+      "sha256": "e054ea2b5726a43fbe139df63b4bb223f8d50c963cbd967a855f24be2e61056d",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/18-timestampordering.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/18-timestampordering.pdf",
+      "path": "files/cmu-15-445/18-timestampordering.pdf",
+      "bytes": 292613,
+      "sha256": "71375f9d018a105b21d8170b78bf95c74de29ef91d9dea979c446299fbd76f58",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/19-multiversioning.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/19-multiversioning.pdf",
+      "path": "files/cmu-15-445/19-multiversioning.pdf",
+      "bytes": 266237,
+      "sha256": "de674ec5766c14cb02903231112f5371ebb09510d77b73c5724c3fd0325a1364",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/20-logging.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/20-logging.pdf",
+      "path": "files/cmu-15-445/20-logging.pdf",
+      "bytes": 492566,
+      "sha256": "2a2112ae36a9161cb8862ce315fd9a4b5d5cbe0914dc0849d47626c56d6484cf",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/21-recovery.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/21-recovery.pdf",
+      "path": "files/cmu-15-445/21-recovery.pdf",
+      "bytes": 794914,
+      "sha256": "3d2abed28f4f8dc8964bccdc2a5d653a5bc661bcd3d2165f00e4f474baf3aa43",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/22-distributed.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/22-distributed.pdf",
+      "path": "files/cmu-15-445/22-distributed.pdf",
+      "bytes": 677437,
+      "sha256": "5563f0eb4eecc38d79103a27a9098d047776729e0f756955174e9a15743637b7",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/23-distributedoltp.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/23-distributedoltp.pdf",
+      "path": "files/cmu-15-445/23-distributedoltp.pdf",
+      "bytes": 634464,
+      "sha256": "08d919bfa8871d3b80f3d89ec3a744825ff9c40b4df15b24439fa7adb19f67da",
+      "content_type": "application/pdf"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2024/notes/24-distributedolap.pdf",
+      "final_url": "https://15445.courses.cs.cmu.edu/fall2024/notes/24-distributedolap.pdf",
+      "path": "files/cmu-15-445/24-distributedolap.pdf",
+      "bytes": 704107,
+      "sha256": "a3c4c4a25cb08e89e2ee9db18f983aed86bec3c69fff5b92e6d3aef9f3c5f8c4",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 24
+}

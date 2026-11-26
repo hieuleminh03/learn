@@ -1,0 +1,315 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../components/icons';
+import { safeSnippet } from '../components/view';
+import { getSources } from '../lib/registry';
+import { search, SEARCH_KINDS, type SearchKind } from '../lib/search';
+
+const PER = 20;
+const p = Astro.url.searchParams;
+const q = (p.get('q') ?? '').slice(0, 500).trim();
+const kindParam = p.get('kind') as SearchKind | null;
+const kind: SearchKind = kindParam && SEARCH_KINDS.includes(kindParam) ? kindParam : 'all';
+const source = p.get('source') ?? '';
+const pageNo = Math.max(1, Number.parseInt(p.get('page') ?? '1', 10) || 1);
+const res = q ? search(q, { kind, source: source || undefined, limit: PER, offset: (pageNo - 1) * PER }) : null;
+const pages = res ? Math.max(1, Math.ceil(res.total / PER)) : 1;
+const LABEL: Record<string, string> = { all: 'All', docs: 'Docs', pdfs: 'PDFs', papers: 'Papers', problems: 'Problems', notes: 'Notes', highlights: 'Highlights', cards: 'Cards' };
+const ICON: Record<string, IconName> = { doc: 'file-text', pdf: 'file-pdf', paper: 'scroll', problem: 'graduation-cap', note: 'note-pencil', highlight: 'highlighter', card: 'cards' };
+const link = (patch: Record<string, string | number>) => {
+  const u = new URLSearchParams({ q, ...(kind !== 'all' ? { kind } : {}), ...(source ? { source } : {}) });
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === '' || v === 'all' || (k === 'page' && v === 1)) u.delete(k);
+    else u.set(k, String(v));
+  }
+  return `/search?${u}`;
+};
+const sources = getSources().filter((s) => s.kind !== 'link');
+const first = (pageNo - 1) * PER + 1;
+// One row per doc (its best hit); the doc's other hits on this page fold under it.
+const grouped = new Map<string, NonNullable<typeof res>['hits']>();
+for (const h of res?.hits ?? []) {
+  const k = `${h.kind === 'note' ? 'note' : h.sourceId}:${h.path}`;
+  const g = grouped.get(k) ?? [];
+  // Chunks of one long section share an anchor: one row per link.
+  if (!g.some((x) => x.href === h.href)) grouped.set(k, [...g, h]);
+}
+const groups = [...grouped.values()];
+---
+
+<AppShell title={q ? `${q} · Search` : 'Search'}>
+  <main class="page search-page">
+    <header class="page-head">
+      <p class="kicker">Search</p>
+      <form class="search-form" action="/search" method="get" role="search">
+        <label class="search-q">
+          <Icon name="search" size={18} />
+          <span class="sr-only">Search</span>
+          <input class="field" type="search" name="q" value={q} placeholder="Search docs, PDFs, papers, problems, notes" autofocus={!q} />
+        </label>
+        {kind !== 'all' && <input type="hidden" name="kind" value={kind} />}
+        <select class="select" name="source" aria-label="Source">
+          <option value="">All sources</option>
+          {
+            sources.map((s) => (
+              <option value={s.id} selected={s.id === source}>
+                {s.title}
+              </option>
+            ))
+          }
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      {
+        q && (
+          <nav class="tabs search-kinds" aria-label="Kind">
+            {SEARCH_KINDS.map((k) => (
+              <a href={link({ kind: k, page: 1 })} aria-current={k === kind ? 'true' : undefined}>
+                {LABEL[k]}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </header>
+
+    {
+      !q ? (
+        <EmptyState title="Type a query.">
+          <p>
+            Words are matched together; use "quotes" for a phrase and a trailing * for a prefix. <kbd class="kbd">Ctrl K</kbd> opens the same search anywhere.
+          </p>
+        </EmptyState>
+      ) : res && res.hits.length === 0 ? (
+        <EmptyState title={`No results for “${q}”.`}>
+          <p>{kind !== 'all' || source ? 'Try All kinds or all sources.' : 'Try fewer or different words.'}</p>
+          {(kind !== 'all' || source) && (
+            <a slot="actions" class="btn" href={`/search?q=${encodeURIComponent(q)}`}>
+              Search everything
+            </a>
+          )}
+        </EmptyState>
+      ) : (
+        res && (
+          <>
+            <p class="meta search-count">
+              {first}–{first + res.hits.length - 1} of {res.total.toLocaleString('en')} results · {groups.length} {groups.length === 1 ? 'doc' : 'docs'} on this page
+            </p>
+            <ol class="rows" role="list">
+              {groups.map(([h, ...rest]) => (
+                <li>
+                  <a class="row hit" href={h.href}>
+                    <Icon name={ICON[h.kind] ?? 'file-text'} />
+                    <span class="hit-main">
+                      <span class="row-title">
+                        {h.title}
+                        {h.heading && h.heading !== h.title && <span class="hit-heading"> · {h.heading}</span>}
+                      </span>
+                      <span class="hit-path mono">
+                        {h.sourceTitle !== h.title && `${h.sourceTitle} / `}
+                        {h.path}
+                        {h.page ? ` · p. ${h.page}` : ''}
+                      </span>
+                      <span class="hit-snippet search-snippet" set:html={safeSnippet(h.snippet)} />
+                    </span>
+                    <span class="fmt">{h.kind.toUpperCase()}</span>
+                  </a>
+                  {rest.length > 0 && (
+                    <details class="hit-more">
+                      <summary>+{rest.length} more in this doc</summary>
+                      <ul role="list">
+                        {rest.map((r) => (
+                          <li>
+                            <a href={r.href}>
+                              <span class="hit-more-at mono">{r.page ? `p. ${r.page}` : (r.heading ?? r.title)}</span>
+                              <span class="search-snippet" set:html={safeSnippet(r.snippet)} />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {pages > 1 && (
+              <nav class="pager-nav" aria-label="Pages">
+                {pageNo > 1 ? (
+                  <a class="btn" href={link({ page: pageNo - 1 })} rel="prev">
+                    <Icon name="arrow-left" /> Previous
+                  </a>
+                ) : (
+                  <span />
+                )}
+                <span class="count">
+                  page {pageNo} / {pages}
+                </span>
+                {pageNo < pages ? (
+                  <a class="btn" href={link({ page: pageNo + 1 })} rel="next">
+                    Next <Icon name="arrow-right" />
+                  </a>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            )}
+          </>
+        )
+      )
+    }
+  </main>
+</AppShell>
+
+<style>
+  .search-page {
+    max-width: 1040px;
+  }
+  .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .search-q {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 360px;
+    color: var(--fg-3);
+  }
+  .search-q :global(.icon) {
+    position: absolute;
+    left: 12px;
+    pointer-events: none;
+  }
+  .search-q input {
+    width: 100%;
+    height: 40px;
+    padding-left: 38px;
+    font-size: 16px;
+  }
+  .search-form .select {
+    height: 40px;
+    min-width: 0;
+    max-width: 260px;
+  }
+  .search-form .btn {
+    height: 40px;
+  }
+  .search-kinds {
+    margin-top: 16px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .search-kinds a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .search-count {
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--fg-3);
+  }
+  .hit {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 14px 12px;
+  }
+  .hit > :global(.icon) {
+    margin-top: 3px;
+    color: var(--fg-3);
+  }
+  .hit-main {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .hit-heading {
+    color: var(--fg-2);
+    font-weight: 400;
+  }
+  .hit:hover .row-title {
+    color: var(--accent);
+  }
+  .hit-path {
+    font-size: 12px;
+    color: var(--fg-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hit-snippet {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .hit-more {
+    margin: -6px 0 10px 40px;
+    font-size: 13px;
+  }
+  .hit-more summary {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--r-control);
+    color: var(--fg-3);
+    cursor: pointer;
+    list-style: none;
+  }
+  .hit-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .hit-more summary:hover {
+    color: var(--fg);
+    background: var(--surface-2);
+  }
+  .hit-more ul {
+    margin: 4px 0 0;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--border);
+    list-style: none;
+  }
+  .hit-more li a {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+    padding: 5px 8px;
+    border-radius: var(--r-control);
+    color: var(--fg-2);
+  }
+  .hit-more li a:hover {
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .hit-more-at {
+    font-size: 12px;
+    color: var(--fg-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pager-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  @media (max-width: 640px) {
+    .search-form .select {
+      max-width: none;
+      flex: 1 1 0;
+    }
+    .hit {
+      grid-template-columns: 16px minmax(0, 1fr);
+    }
+    .hit .fmt {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const source = document.querySelector<HTMLSelectElement>('.search-form select[name="source"]');
+  source?.addEventListener('change', () => source.form?.submit());
+</script>

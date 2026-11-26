@@ -1,0 +1,33 @@
+{
+  "id": "rust-nomicon",
+  "kind": "git",
+  "title": "Unsafe Systems Programming in Rust",
+  "domain": "programming",
+  "license": "Apache-2.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:55:38.629Z",
+  "urls": [
+    "https://github.com/rust-lang/nomicon.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rust-lang/nomicon.git",
+      "final_url": null,
+      "path": "git/rust-nomicon",
+      "bytes": 555365,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rust-lang/nomicon.git",
+  "git": {
+    "commit": "b0bb569883a3e65ab19d4f1adf1b8dbc1629d0a6",
+    "commit_date": "2026-10-17T09:16:09Z",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE-APACHE",
+    "text": "                              Apache License\n                        Version 2.0, January 2004\n                     http://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DIS"
+  }
+}

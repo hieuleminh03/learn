@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Enforce HTTPS globally for all external origins -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+      Allow cleartext HTTP strictly for private LAN, Tailscale CGNAT/MagicDNS, and loopback.
+      In addition, EndpointManager enforces RFC1918 (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+      and Tailscale (100.64-127.x.x) IP range validation in code before probing or loading.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Loopback & Emulator host -->
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+
+        <!-- Local mDNS / LAN DNS suffixes -->
+        <domain includeSubdomains="true">local</domain>
+        <domain includeSubdomains="true">lan</domain>
+        <domain includeSubdomains="true">home.arpa</domain>
+        <domain includeSubdomains="true">internal</domain>
+
+        <!-- Tailscale MagicDNS & Direct CGNAT IP -->
+        <domain includeSubdomains="true">ts.net</domain>
+        <domain includeSubdomains="false">100.108.29.21</domain>
+
+        <!-- Home Wi-Fi LAN IP (plus common home DHCP neighbors on 192.168.100.x) -->
+        <domain includeSubdomains="false">192.168.100.78</domain>
+    </domain-config>
+</network-security-config>

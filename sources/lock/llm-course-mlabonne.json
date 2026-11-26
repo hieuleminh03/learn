@@ -1,0 +1,33 @@
+{
+  "id": "llm-course-mlabonne",
+  "kind": "git",
+  "title": "LLM Course (Maxime Labonne)",
+  "domain": "llm",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:47.726Z",
+  "urls": [
+    "https://github.com/mlabonne/llm-course.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/mlabonne/llm-course.git",
+      "final_url": null,
+      "path": "git/llm-course-mlabonne",
+      "bytes": 1660630,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/mlabonne/llm-course.git",
+  "git": {
+    "commit": "7abd96e8284bfae232048fdb77b52397a2114847",
+    "commit_date": "2026-02-05T14:09:26+01:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCT"
+  }
+}

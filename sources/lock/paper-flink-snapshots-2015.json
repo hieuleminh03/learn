@@ -1,0 +1,23 @@
+{
+  "id": "paper-flink-snapshots-2015",
+  "kind": "file",
+  "title": "Lightweight Asynchronous Snapshots for Distributed Dataflows",
+  "domain": "papers/systems",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:58:46.222Z",
+  "urls": [
+    "https://arxiv.org/pdf/1506.08603"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1506.08603",
+      "final_url": "https://arxiv.org/pdf/1506.08603",
+      "path": "files/paper-flink-snapshots-2015/1506.08603.pdf",
+      "bytes": 688699,
+      "sha256": "a22193528de8f7ede92ba24cfda3d9b8c5d43b450dd6d343d92574489b5c0e88",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

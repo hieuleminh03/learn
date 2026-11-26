@@ -1,0 +1,23 @@
+{
+  "id": "paper-flp-1985",
+  "kind": "file",
+  "title": "Impossibility of Distributed Consensus with One Faulty Process",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:59:27.531Z",
+  "urls": [
+    "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf",
+      "final_url": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf",
+      "path": "files/paper-flp-1985/jacm85.pdf",
+      "bytes": 725701,
+      "sha256": "80e1c33be45362d6ce0eeaba0259939df16eaff592cd612d42d783e4686c82b7",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

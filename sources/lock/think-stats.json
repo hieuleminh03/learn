@@ -1,0 +1,33 @@
+{
+  "id": "think-stats",
+  "kind": "git",
+  "title": "Think Stats, 3rd ed. (Allen Downey)",
+  "domain": "math/probability-statistics",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:04.088Z",
+  "urls": [
+    "https://github.com/AllenDowney/ThinkStats.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/AllenDowney/ThinkStats.git",
+      "final_url": null,
+      "path": "git/think-stats",
+      "bytes": 226039723,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/AllenDowney/ThinkStats.git",
+  "git": {
+    "commit": "f00a67a78d394ef9ef951958686079e130315576",
+    "commit_date": "2026-11-10T11:41:22-05:00",
+    "branch": "v3"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2024 Allen Downey\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
+  }
+}

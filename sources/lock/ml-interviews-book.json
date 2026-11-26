@@ -1,0 +1,30 @@
+{
+  "id": "ml-interviews-book",
+  "kind": "git",
+  "title": "Introduction to Machine Learning Interviews (Chip Huyen)",
+  "domain": "interview",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:23.063Z",
+  "urls": [
+    "https://github.com/chiphuyen/ml-interviews-book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/chiphuyen/ml-interviews-book.git",
+      "final_url": null,
+      "path": "git/ml-interviews-book",
+      "bytes": 41732002,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/chiphuyen/ml-interviews-book.git",
+  "git": {
+    "commit": "2287e82994feb7a3d5d77fb621687ff981752275",
+    "commit_date": "2025-03-21T14:31:41-07:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

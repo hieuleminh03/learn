@@ -1,0 +1,23 @@
+{
+  "id": "openstax-calculus-2",
+  "kind": "file",
+  "title": "Calculus Volume 2 (OpenStax)",
+  "domain": "math/calculus",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:44.860Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-2_-_WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-2_-_WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-2_-_WEB.pdf",
+      "path": "files/openstax-calculus-2/calculus-volume-2_-_WEB.pdf",
+      "bytes": 47350759,
+      "sha256": "f6ac06038088711766e5b664a8114c8fcb0b7b88cfb38e92bbaf56ba2df43f4a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

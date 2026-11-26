@@ -1,0 +1,33 @@
+{
+  "id": "rust-async-book",
+  "kind": "git",
+  "title": "Asynchronous Programming in Rust",
+  "domain": "programming",
+  "license": "MIT",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:55:41.454Z",
+  "urls": [
+    "https://github.com/rust-lang/async-book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rust-lang/async-book.git",
+      "final_url": null,
+      "path": "git/rust-async-book",
+      "bytes": 767728,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rust-lang/async-book.git",
+  "git": {
+    "commit": "840327a2e8ea30644b2a6c8940d467183a17c43d",
+    "commit_date": "2026-10-21T07:50:55+13:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2018 Aaron Turon\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\n"
+  }
+}

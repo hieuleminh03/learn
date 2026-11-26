@@ -1,0 +1,23 @@
+{
+  "id": "paper-ddpm-2020",
+  "kind": "file",
+  "title": "Denoising Diffusion Probabilistic Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:23:19.283Z",
+  "urls": [
+    "https://arxiv.org/pdf/2006.11239"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2006.11239",
+      "final_url": "https://arxiv.org/pdf/2006.11239",
+      "path": "files/paper-ddpm-2020/2006.11239.pdf",
+      "bytes": 10267274,
+      "sha256": "aee5e07a802e8dfd2a386374c94fd61d1d056cb7e1e0fec4f28e8120ff5d8505",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

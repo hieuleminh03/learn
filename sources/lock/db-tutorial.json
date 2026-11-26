@@ -1,0 +1,33 @@
+{
+  "id": "db-tutorial",
+  "kind": "git",
+  "title": "Build a Simple Database Engine",
+  "domain": "cs-fundamentals",
+  "license": "MIT",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:55:35.178Z",
+  "urls": [
+    "https://github.com/cstack/db_tutorial.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/cstack/db_tutorial.git",
+      "final_url": null,
+      "path": "git/db-tutorial",
+      "bytes": 2420701,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/cstack/db_tutorial.git",
+  "git": {
+    "commit": "60b50c5b7be787a4aaa1e50ab8a90c6cabb75159",
+    "commit_date": "2024-03-04T09:18:03-05:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "MIT License\n\nCopyright (c) 2019 Connor Stack\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal"
+  }
+}

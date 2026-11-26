@@ -1,0 +1,33 @@
+{
+  "id": "learn-go-with-tests",
+  "kind": "git",
+  "title": "Learn Go with Tests",
+  "domain": "programming",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:51.050Z",
+  "urls": [
+    "https://github.com/quii/learn-go-with-tests.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/quii/learn-go-with-tests.git",
+      "final_url": null,
+      "path": "git/learn-go-with-tests",
+      "bytes": 6898736,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/quii/learn-go-with-tests.git",
+  "git": {
+    "commit": "592e9f747e9e851af40eb0a5cb0ac4fe86ef18a6",
+    "commit_date": "2026-10-26T09:01:36Z",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "MIT License\n\nCopyright (c) [2025] [Christopher James]\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\")"
+  }
+}

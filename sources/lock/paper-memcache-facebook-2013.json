@@ -1,0 +1,23 @@
+{
+  "id": "paper-memcache-facebook-2013",
+  "kind": "file",
+  "title": "Scaling Memcache at Facebook",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:36.192Z",
+  "urls": [
+    "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf",
+      "final_url": "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf",
+      "path": "files/paper-memcache-facebook-2013/nsdi13-final170_update.pdf",
+      "bytes": 378946,
+      "sha256": "d9d788538f999a0320da8f115edc3d4cf8f39aacbd6d8fe0ed9fedf82b395647",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

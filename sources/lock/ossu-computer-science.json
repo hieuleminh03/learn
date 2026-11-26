@@ -1,0 +1,33 @@
+{
+  "id": "ossu-computer-science",
+  "kind": "git",
+  "title": "OSSU Computer Science curriculum",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:39.114Z",
+  "urls": [
+    "https://github.com/ossu/computer-science.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/ossu/computer-science.git",
+      "final_url": null,
+      "path": "git/ossu-computer-science",
+      "bytes": 945211,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/ossu/computer-science.git",
+  "git": {
+    "commit": "8f8272b1d378d31494240aa1d667aa6b045c6552",
+    "commit_date": "2026-11-08T22:27:26-08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "The MIT License (MIT)\n\nCopyright (c) 2015-2023 Open Source Society University\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentatio"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "openstax-precalculus-2e",
+  "kind": "file",
+  "title": "Precalculus 2e (OpenStax)",
+  "domain": "math/calculus",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:03.239Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/precalculus-2e_-_WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/precalculus-2e_-_WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/precalculus-2e_-_WEB.pdf",
+      "path": "files/openstax-precalculus-2e/precalculus-2e_-_WEB.pdf",
+      "bytes": 114386806,
+      "sha256": "4b7018778433d2c125229a35315cf70e0813cbaacb04118b7265baae625372b5",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

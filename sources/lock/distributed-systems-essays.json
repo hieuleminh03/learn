@@ -1,0 +1,1370 @@
+{
+  "id": "distributed-systems-essays",
+  "kind": "index",
+  "title": "Distributed Systems, Consensus & Queuing Essays",
+  "domain": "distributed-systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:07:51.354Z",
+  "urls": [
+    "https://brooker.co.za/blog/"
+  ],
+  "items": [
+    {
+      "url": "https://brooker.co.za/blog/",
+      "final_url": "https://brooker.co.za/blog/",
+      "path": "web/distributed-systems-essays/_index.html",
+      "bytes": 29105,
+      "sha256": "b6a0be98e99d90f38ef63fdd34625a128e9777dfefb918d7253f3299c0eaf63c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/06/18/my-blog-and-ai.html",
+      "final_url": "https://brooker.co.za/blog/2026/06/18/my-blog-and-ai.html",
+      "path": "web/distributed-systems-essays/blog/2026/06/18/my-blog-and-ai.html",
+      "bytes": 12331,
+      "sha256": "d2c68dab159a1a06cafc175571368a63fa58ba7640dbb9d1d9ae77deab7d289f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/11/18/workload-mix.html",
+      "final_url": "https://brooker.co.za/blog/2026/11/18/workload-mix.html",
+      "path": "web/distributed-systems-essays/blog/2026/11/18/workload-mix.html",
+      "bytes": 43545,
+      "sha256": "87e3ab12ea670fc18543138283a0c0e7dcc603521dac6b328edf964d97f2ec0a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/11/16/understanding.html",
+      "final_url": "https://brooker.co.za/blog/2026/11/16/understanding.html",
+      "path": "web/distributed-systems-essays/blog/2026/11/16/understanding.html",
+      "bytes": 6663,
+      "sha256": "b9a81413707dc66c7604da36e06f29d1244e22aa751fb351d7602230cc5f5f70",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/10/23/animations.html",
+      "final_url": "https://brooker.co.za/blog/2026/10/23/animations.html",
+      "path": "web/distributed-systems-essays/blog/2026/10/23/animations.html",
+      "bytes": 7866,
+      "sha256": "74564f037074f6b96df23dbcfb9f98426b4b6f2d56ff4d95ec895769722374ef",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/10/04/encoders.html",
+      "final_url": "https://brooker.co.za/blog/2026/10/04/encoders.html",
+      "path": "web/distributed-systems-essays/blog/2026/10/04/encoders.html",
+      "bytes": 12052,
+      "sha256": "c2e0ebdbdc21fbac16389291803dfeb533b4e1f07e291e5dffcba751aac8e852",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/09/28/engineering-system-one.html",
+      "final_url": "https://brooker.co.za/blog/2026/09/28/engineering-system-one.html",
+      "path": "web/distributed-systems-essays/blog/2026/09/28/engineering-system-one.html",
+      "bytes": 17369,
+      "sha256": "ef5ca77076e70f0b4b3bbf7ed9beeed6cecb845fd0d8dcebbd31d65f0405c7e7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/07/29/lorenz-and-little.html",
+      "final_url": "https://brooker.co.za/blog/2026/07/29/lorenz-and-little.html",
+      "path": "web/distributed-systems-essays/blog/2026/07/29/lorenz-and-little.html",
+      "bytes": 19752,
+      "sha256": "6c05af27b80448138412215713142eddb4ca93eadc255743524ec1a3e215a44e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/07/19/dsql-paper.html",
+      "final_url": "https://brooker.co.za/blog/2026/07/19/dsql-paper.html",
+      "path": "web/distributed-systems-essays/blog/2026/07/19/dsql-paper.html",
+      "bytes": 15974,
+      "sha256": "86ed9f4a0f41c0ba128a6ced0192cf457fe74e4af85080d87ba45c4e2ca02df0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/06/19/waiting.html",
+      "final_url": "https://brooker.co.za/blog/2026/06/19/waiting.html",
+      "path": "web/distributed-systems-essays/blog/2026/06/19/waiting.html",
+      "bytes": 31635,
+      "sha256": "5354ddd3d24ca2bf2c89df65944d6af65060bebc38371b6b4246f08c02b97e5f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/05/20/hypothesis.html",
+      "final_url": "https://brooker.co.za/blog/2026/05/20/hypothesis.html",
+      "path": "web/distributed-systems-essays/blog/2026/05/20/hypothesis.html",
+      "bytes": 9960,
+      "sha256": "daf42bd453b05549b1dc350bbfb339ddaaa3cc1219f96a0f7f1fcd74b1ba8dce",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/05/18/whats-easy-whats-hard.html",
+      "final_url": "https://brooker.co.za/blog/2026/05/18/whats-easy-whats-hard.html",
+      "path": "web/distributed-systems-essays/blog/2026/05/18/whats-easy-whats-hard.html",
+      "bytes": 16287,
+      "sha256": "edc8f4e4c5d1ae9accaa1f26c4c01bb471597a0ae7660a6d0c75ab5fce02e13b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/04/30/be-right.html",
+      "final_url": "https://brooker.co.za/blog/2026/04/30/be-right.html",
+      "path": "web/distributed-systems-essays/blog/2026/04/30/be-right.html",
+      "bytes": 17054,
+      "sha256": "022c5069770af5fbb1526c896b18c40f3be51dfb4327d0b8a34bd94c5ba3e643",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec.html",
+      "final_url": "https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec.html",
+      "path": "web/distributed-systems-essays/blog/2026/04/09/waterfall-vs-spec.html",
+      "bytes": 16219,
+      "sha256": "a37dce9f36e3a7a1a613cc518e0a545928306f13bd5e7afa528aafe01323186c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/03/25/ic-junior.html",
+      "final_url": "https://brooker.co.za/blog/2026/03/25/ic-junior.html",
+      "path": "web/distributed-systems-essays/blog/2026/03/25/ic-junior.html",
+      "bytes": 24087,
+      "sha256": "131d449af04f87e73e18e6e7f5744e16e44688828e4eb3d4000b8549ab1f49ab",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/03/20/ic-leadership.html",
+      "final_url": "https://brooker.co.za/blog/2026/03/20/ic-leadership.html",
+      "path": "web/distributed-systems-essays/blog/2026/03/20/ic-leadership.html",
+      "bytes": 14295,
+      "sha256": "afaecdd926033cd8e75d93ff9fe9e80e1da9d26c88b57a90919f10fffb5118e8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/03/18/apprentice.html",
+      "final_url": "https://brooker.co.za/blog/2026/03/18/apprentice.html",
+      "path": "web/distributed-systems-essays/blog/2026/03/18/apprentice.html",
+      "bytes": 13084,
+      "sha256": "2ecfb199a5e55d8938cf2fd5635652428e74789f6875635a17cc45b11bef6b88",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/02/25/sfq.html",
+      "final_url": "https://brooker.co.za/blog/2026/02/25/sfq.html",
+      "path": "web/distributed-systems-essays/blog/2026/02/25/sfq.html",
+      "bytes": 36440,
+      "sha256": "30090204e2ec7ea3da867879c134c94c6f66c22db3767dfbfccbbe47fd33aef5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/02/07/you-are-here.html",
+      "final_url": "https://brooker.co.za/blog/2026/02/07/you-are-here.html",
+      "path": "web/distributed-systems-essays/blog/2026/02/07/you-are-here.html",
+      "bytes": 14457,
+      "sha256": "c5427ac0700897a96c6d6f3b80426acc4e8fd0c85b0e15ab93baca251ad5f4e2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/01/21/pass-k.html",
+      "final_url": "https://brooker.co.za/blog/2026/01/21/pass-k.html",
+      "path": "web/distributed-systems-essays/blog/2026/01/21/pass-k.html",
+      "bytes": 14343,
+      "sha256": "965fa0bbb99894f4fa59dca61043ab087d88504f426b597dff1fca261b42a243",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2026/01/12/agent-box.html",
+      "final_url": "https://brooker.co.za/blog/2026/01/12/agent-box.html",
+      "path": "web/distributed-systems-essays/blog/2026/01/12/agent-box.html",
+      "bytes": 17555,
+      "sha256": "66845789c10d067333376e8fda6a3f55e4def9e17708f1ff6e47716c6cd02a68",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/12/16/natural-language.html",
+      "final_url": "https://brooker.co.za/blog/2025/12/16/natural-language.html",
+      "path": "web/distributed-systems-essays/blog/2025/12/16/natural-language.html",
+      "bytes": 23008,
+      "sha256": "17907f57dd77b609728c915e9af9a4ee257711b6bc3c9123ba1f314b3f3225aa",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/12/15/database-for-ssd.html",
+      "final_url": "https://brooker.co.za/blog/2025/12/15/database-for-ssd.html",
+      "path": "web/distributed-systems-essays/blog/2025/12/15/database-for-ssd.html",
+      "bytes": 30285,
+      "sha256": "1c322687f859e7f4b4c1020abeb6fc3155a099f6ce7e004d4a3c089a449956d7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/11/20/what-now.html",
+      "final_url": "https://brooker.co.za/blog/2025/11/20/what-now.html",
+      "path": "web/distributed-systems-essays/blog/2025/11/20/what-now.html",
+      "bytes": 27828,
+      "sha256": "408664c2dd269b0440ad21bf914118bf8b70dc7821d41b54cbde010da7379a4c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/11/18/consistency.html",
+      "final_url": "https://brooker.co.za/blog/2025/11/18/consistency.html",
+      "path": "web/distributed-systems-essays/blog/2025/11/18/consistency.html",
+      "bytes": 25372,
+      "sha256": "5b35970480dc8f38d92000c578feebc561d88d73a19bffa0e4d3b258cfc06927",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/11/02/thinking-dsql.html",
+      "final_url": "https://brooker.co.za/blog/2025/11/02/thinking-dsql.html",
+      "path": "web/distributed-systems-essays/blog/2025/11/02/thinking-dsql.html",
+      "bytes": 24707,
+      "sha256": "b4aaa5160a17cde33b04fe674e06a912f1af157bc347aca3a9fb62392c7c0cb1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/10/22/uuidv7.html",
+      "final_url": "https://brooker.co.za/blog/2025/10/22/uuidv7.html",
+      "path": "web/distributed-systems-essays/blog/2025/10/22/uuidv7.html",
+      "bytes": 18853,
+      "sha256": "6b7129eaa58931dda68a64568143e172d3a401290a5f6dff1f4a0edd82a55a31",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/10/12/barbarians.html",
+      "final_url": "https://brooker.co.za/blog/2025/10/12/barbarians.html",
+      "path": "web/distributed-systems-essays/blog/2025/10/12/barbarians.html",
+      "bytes": 13983,
+      "sha256": "07587df43fb4e742d24d7582475ea378d8d5b4593ca49e37aed21767369dd0b2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/10/05/locality.html",
+      "final_url": "https://brooker.co.za/blog/2025/10/05/locality.html",
+      "path": "web/distributed-systems-essays/blog/2025/10/05/locality.html",
+      "bytes": 21705,
+      "sha256": "4aeeb9288eca55f662deba8aa9aaaf9f293be2f2b7399d788eb32a1feb7e1466",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/09/18/firecracker.html",
+      "final_url": "https://brooker.co.za/blog/2025/09/18/firecracker.html",
+      "path": "web/distributed-systems-essays/blog/2025/09/18/firecracker.html",
+      "bytes": 24416,
+      "sha256": "6f8fe0907efc646bfae991cd7e98239c2507ef4ad9b8dd379b0d83d37e42c6fa",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/08/15/dynamo-dynamodb-dsql.html",
+      "final_url": "https://brooker.co.za/blog/2025/08/15/dynamo-dynamodb-dsql.html",
+      "path": "web/distributed-systems-essays/blog/2025/08/15/dynamo-dynamodb-dsql.html",
+      "bytes": 24483,
+      "sha256": "fc7c634497dd967959b3478c1cdfbae211cfa098e16cdd089295fd90cfbdad91",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/08/12/llms-as-components.html",
+      "final_url": "https://brooker.co.za/blog/2025/08/12/llms-as-components.html",
+      "path": "web/distributed-systems-essays/blog/2025/08/12/llms-as-components.html",
+      "bytes": 14809,
+      "sha256": "a2f28510e1978cb8c10dca21989e643e0ad8e1d03e14094fd5fed334b7e1e606",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/06/20/career.html",
+      "final_url": "https://brooker.co.za/blog/2025/06/20/career.html",
+      "path": "web/distributed-systems-essays/blog/2025/06/20/career.html",
+      "bytes": 15419,
+      "sha256": "5e8b8e2b43f764b478f67c1bcaa44b9137ec43c464291cd2ea7fdffc8eab6b53",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/06/02/hotos.html",
+      "final_url": "https://brooker.co.za/blog/2025/06/02/hotos.html",
+      "path": "web/distributed-systems-essays/blog/2025/06/02/hotos.html",
+      "bytes": 24111,
+      "sha256": "321434d1de741ffb4c145c22a04b3c337cd3d71a7df0cc39692c7d6d5ac6762b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/05/20/icpe.html",
+      "final_url": "https://brooker.co.za/blog/2025/05/20/icpe.html",
+      "path": "web/distributed-systems-essays/blog/2025/05/20/icpe.html",
+      "bytes": 21443,
+      "sha256": "4d54a0449b6982d86966dbd74c84a9d4004a78964d31f6eb1659aac96ad096eb",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/04/17/decomposing.html",
+      "final_url": "https://brooker.co.za/blog/2025/04/17/decomposing.html",
+      "path": "web/distributed-systems-essays/blog/2025/04/17/decomposing.html",
+      "bytes": 16286,
+      "sha256": "922f53a9b79ab1a5f85bc0161305a30a0eab8c066f684e75778d4333abbc5985",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/03/25/two-queues.html",
+      "final_url": "https://brooker.co.za/blog/2025/03/25/two-queues.html",
+      "path": "web/distributed-systems-essays/blog/2025/03/25/two-queues.html",
+      "bytes": 16596,
+      "sha256": "b127f58374f549b211cf5ca2811a9ddfcd610435ea594474d4aee62bacb52bfe",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/02/05/feketes.html",
+      "final_url": "https://brooker.co.za/blog/2025/02/05/feketes.html",
+      "path": "web/distributed-systems-essays/blog/2025/02/05/feketes.html",
+      "bytes": 22161,
+      "sha256": "99cc04faebbcc52481be9177f7d2555a7bfa044eb6f0c1857ee343c28e0c8812",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2025/02/04/versioning.html",
+      "final_url": "https://brooker.co.za/blog/2025/02/04/versioning.html",
+      "path": "web/distributed-systems-essays/blog/2025/02/04/versioning.html",
+      "bytes": 24595,
+      "sha256": "3444d0f56439baa96346a3dcb7fa9e5beb765514be52c8f3c00484eaead7cfcf",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/12/17/occ-and-isolation.html",
+      "final_url": "https://brooker.co.za/blog/2024/12/17/occ-and-isolation.html",
+      "path": "web/distributed-systems-essays/blog/2024/12/17/occ-and-isolation.html",
+      "bytes": 21148,
+      "sha256": "071cbd0532d9514e9f61236b313e07af1e5f8bfdc1efd76ff25925b9ecfc1d94",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/12/06/inside-dsql-cap.html",
+      "final_url": "https://brooker.co.za/blog/2024/12/06/inside-dsql-cap.html",
+      "path": "web/distributed-systems-essays/blog/2024/12/06/inside-dsql-cap.html",
+      "bytes": 18208,
+      "sha256": "6d47b65f06d6bddf976ba70804845b02105f81cc4388debadb0467ab9dcce979",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/12/05/inside-dsql-writes.html",
+      "final_url": "https://brooker.co.za/blog/2024/12/05/inside-dsql-writes.html",
+      "path": "web/distributed-systems-essays/blog/2024/12/05/inside-dsql-writes.html",
+      "bytes": 23235,
+      "sha256": "eebb29f0d62ffb7759b4ebb504e0f9a8eb6523b2c1a7de964965b6b7256f44e1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/12/04/inside-dsql.html",
+      "final_url": "https://brooker.co.za/blog/2024/12/04/inside-dsql.html",
+      "path": "web/distributed-systems-essays/blog/2024/12/04/inside-dsql.html",
+      "bytes": 23987,
+      "sha256": "ed2fc97f09cbb4a4d06708c11f49efc285b08c5971e4d51394f15f44961116ad",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/12/03/aurora-dsql.html",
+      "final_url": "https://brooker.co.za/blog/2024/12/03/aurora-dsql.html",
+      "path": "web/distributed-systems-essays/blog/2024/12/03/aurora-dsql.html",
+      "bytes": 24173,
+      "sha256": "dc160742e40091b8fadd2a081d4563fb6b0d7ec23c5f467734fd0eebedabbb4a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/11/14/lambda-ten-years.html",
+      "final_url": "https://brooker.co.za/blog/2024/11/14/lambda-ten-years.html",
+      "path": "web/distributed-systems-essays/blog/2024/11/14/lambda-ten-years.html",
+      "bytes": 22516,
+      "sha256": "6b066322af8ab06a9636a1873b77ea6438e4bf46af705bb398fc5bb4c0f46afd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/08/14/gc-metastable.html",
+      "final_url": "https://brooker.co.za/blog/2024/08/14/gc-metastable.html",
+      "path": "web/distributed-systems-essays/blog/2024/08/14/gc-metastable.html",
+      "bytes": 17816,
+      "sha256": "1aa1ba3a706f8e3361c852b65a705f3ed29449c91658ed2c4897a962465606c3",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/07/29/aurora-serverless.html",
+      "final_url": "https://brooker.co.za/blog/2024/07/29/aurora-serverless.html",
+      "path": "web/distributed-systems-essays/blog/2024/07/29/aurora-serverless.html",
+      "bytes": 19837,
+      "sha256": "69fffd5836d94d954c9121a4901062c2d601e1b192d4cd6f0dbc671f7f14ca57",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/07/25/cap-again.html",
+      "final_url": "https://brooker.co.za/blog/2024/07/25/cap-again.html",
+      "path": "web/distributed-systems-essays/blog/2024/07/25/cap-again.html",
+      "bytes": 28450,
+      "sha256": "c7de73390b618f1be5d6e128b10b845465a72bf9530264ac386d4d697e4a1521",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/06/04/scale.html",
+      "final_url": "https://brooker.co.za/blog/2024/06/04/scale.html",
+      "path": "web/distributed-systems-essays/blog/2024/06/04/scale.html",
+      "bytes": 25291,
+      "sha256": "ebd614933ea2bfceffbc0ec2ec542676e63f2a203a57ffce3b13c3c7b2550da9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/05/09/nagle.html",
+      "final_url": "https://brooker.co.za/blog/2024/05/09/nagle.html",
+      "path": "web/distributed-systems-essays/blog/2024/05/09/nagle.html",
+      "bytes": 23108,
+      "sha256": "6f63f538689c82ae83a3f46f9a2693a095387fb8d85dd38421bff9e3175f48ae",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/04/25/memorydb.html",
+      "final_url": "https://brooker.co.za/blog/2024/04/25/memorydb.html",
+      "path": "web/distributed-systems-essays/blog/2024/04/25/memorydb.html",
+      "bytes": 23597,
+      "sha256": "22a06c168be993472881482eb8bd42a2bb0bf1aa9c6ebcd3df7d1b53862c5b84",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/04/17/formal.html",
+      "final_url": "https://brooker.co.za/blog/2024/04/17/formal.html",
+      "path": "web/distributed-systems-essays/blog/2024/04/17/formal.html",
+      "bytes": 26300,
+      "sha256": "b0e2b56371b60cefe63db382ede4f3210e7fd173d22e10e3e56c358b65aeec3b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/03/25/needles.html",
+      "final_url": "https://brooker.co.za/blog/2024/03/25/needles.html",
+      "path": "web/distributed-systems-essays/blog/2024/03/25/needles.html",
+      "bytes": 26706,
+      "sha256": "4edcc2fb3634792249e9d7f416a88d8130f4f37ad7b735ca14afce966504ec1c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/03/04/mousetrap.html",
+      "final_url": "https://brooker.co.za/blog/2024/03/04/mousetrap.html",
+      "path": "web/distributed-systems-essays/blog/2024/03/04/mousetrap.html",
+      "bytes": 20818,
+      "sha256": "14872b0938c60dcddf0d0d6a880b6428d5d16d152ccd866c1bc4a33aa58b5542",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/02/12/parameters.html",
+      "final_url": "https://brooker.co.za/blog/2024/02/12/parameters.html",
+      "path": "web/distributed-systems-essays/blog/2024/02/12/parameters.html",
+      "bytes": 28287,
+      "sha256": "f13a4d54c7f0aa88568255aff9f7d84ac4b9ad4dcc4ded96ec0e5829d0cac3d9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/02/06/time.html",
+      "final_url": "https://brooker.co.za/blog/2024/02/06/time.html",
+      "path": "web/distributed-systems-essays/blog/2024/02/06/time.html",
+      "bytes": 20218,
+      "sha256": "80d6245914a2f7d4e4881a4f2274c6161882c82b2d99266a9156048e5aa4255f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/01/23/big-deal.html",
+      "final_url": "https://brooker.co.za/blog/2024/01/23/big-deal.html",
+      "path": "web/distributed-systems-essays/blog/2024/01/23/big-deal.html",
+      "bytes": 23219,
+      "sha256": "495ffe4b8c7e708d534cd2b0daeefdf6a40b0073c6183e9b5c11d0208ecdcabd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2024/01/18/scalability.html",
+      "final_url": "https://brooker.co.za/blog/2024/01/18/scalability.html",
+      "path": "web/distributed-systems-essays/blog/2024/01/18/scalability.html",
+      "bytes": 13323,
+      "sha256": "37b14236f8a790218832e15d6b6ad4a48d78383769eb83be0312bda5a51082ab",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/12/15/sieve.html",
+      "final_url": "https://brooker.co.za/blog/2023/12/15/sieve.html",
+      "path": "web/distributed-systems-essays/blog/2023/12/15/sieve.html",
+      "bytes": 26989,
+      "sha256": "3d396161b3ed2c2de9a8e4ff0273d3595c614fe87ceac8493ffa29b650503ed5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/11/27/about-time.html",
+      "final_url": "https://brooker.co.za/blog/2023/11/27/about-time.html",
+      "path": "web/distributed-systems-essays/blog/2023/11/27/about-time.html",
+      "bytes": 37397,
+      "sha256": "72585e738e0811e0bacd6ef65c6b19428add2daffcf3aaf53b49b1297219aff8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/10/18/optimism.html",
+      "final_url": "https://brooker.co.za/blog/2023/10/18/optimism.html",
+      "path": "web/distributed-systems-essays/blog/2023/10/18/optimism.html",
+      "bytes": 26932,
+      "sha256": "acf6c8441b959b57f6ca7bb97ad62cf10aed4b67650abedab7781fd3252cc428",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/09/21/audience.html",
+      "final_url": "https://brooker.co.za/blog/2023/09/21/audience.html",
+      "path": "web/distributed-systems-essays/blog/2023/09/21/audience.html",
+      "bytes": 15299,
+      "sha256": "9001603875ade299e8ab26eb5819a66f048024fc57b5d9825be85b32a8d619b0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/09/08/exponential.html",
+      "final_url": "https://brooker.co.za/blog/2023/09/08/exponential.html",
+      "path": "web/distributed-systems-essays/blog/2023/09/08/exponential.html",
+      "bytes": 16140,
+      "sha256": "cd197ec0c5c3b688d39eb66cb699cc0def164f3d43e4df2bc5ff63e0ebf6457d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/08/25/party-time.html",
+      "final_url": "https://brooker.co.za/blog/2023/08/25/party-time.html",
+      "path": "web/distributed-systems-essays/blog/2023/08/25/party-time.html",
+      "bytes": 22958,
+      "sha256": "040641ee4ce58fa9c8dacf4d3cfcb8b3b83c3624fdccda216c7f519e79a109a4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/07/28/ds-testing.html",
+      "final_url": "https://brooker.co.za/blog/2023/07/28/ds-testing.html",
+      "path": "web/distributed-systems-essays/blog/2023/07/28/ds-testing.html",
+      "bytes": 27971,
+      "sha256": "3e846dfe9dec00b88a1472050f531981fb044ca36fff7c6b4213aea92e228d37",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/07/13/osdi.html",
+      "final_url": "https://brooker.co.za/blog/2023/07/13/osdi.html",
+      "path": "web/distributed-systems-essays/blog/2023/07/13/osdi.html",
+      "bytes": 21755,
+      "sha256": "ab13e68c06888fa5f80f10db1c2f1ad85fdf2043661590087d1c85e497d6325a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/06/23/belady.html",
+      "final_url": "https://brooker.co.za/blog/2023/06/23/belady.html",
+      "path": "web/distributed-systems-essays/blog/2023/06/23/belady.html",
+      "bytes": 21463,
+      "sha256": "66580839bef649d158da8a12d57fe05df8652ef29e47838c4183eead6edf4921",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/06/19/container.html",
+      "final_url": "https://brooker.co.za/blog/2023/06/19/container.html",
+      "path": "web/distributed-systems-essays/blog/2023/06/19/container.html",
+      "bytes": 17146,
+      "sha256": "1fed3ba598dab14cd58de44b1315eb84cf05393ea8e50a7abb40d4232b361839",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/05/23/snapshot-loading.html",
+      "final_url": "https://brooker.co.za/blog/2023/05/23/snapshot-loading.html",
+      "path": "web/distributed-systems-essays/blog/2023/05/23/snapshot-loading.html",
+      "bytes": 23005,
+      "sha256": "258aa18c7709876c3a531f367470816ae396bc3fa749d9c97503337356eb70e8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/05/10/open-closed.html",
+      "final_url": "https://brooker.co.za/blog/2023/05/10/open-closed.html",
+      "path": "web/distributed-systems-essays/blog/2023/05/10/open-closed.html",
+      "bytes": 24464,
+      "sha256": "6564b44afd6fcd871031a6a010e2073ef7e28f0d8d7040423526a022deef008e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/04/20/hobbies.html",
+      "final_url": "https://brooker.co.za/blog/2023/04/20/hobbies.html",
+      "path": "web/distributed-systems-essays/blog/2023/04/20/hobbies.html",
+      "bytes": 18663,
+      "sha256": "6a397b41a601443d77452ab4703685ae61bb753566e18ea911a018495f832577",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/03/23/economics.html",
+      "final_url": "https://brooker.co.za/blog/2023/03/23/economics.html",
+      "path": "web/distributed-systems-essays/blog/2023/03/23/economics.html",
+      "bytes": 22123,
+      "sha256": "4b61ae88918732545ec6b5d3533e3320429f573bb3b30e928e63607ea61ac11f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/03/07/false-sharing.html",
+      "final_url": "https://brooker.co.za/blog/2023/03/07/false-sharing.html",
+      "path": "web/distributed-systems-essays/blog/2023/03/07/false-sharing.html",
+      "bytes": 19001,
+      "sha256": "484b01f5ce179efb0b26d1166e611fd3417ba7c330cd6b9c10820a61b8728a4a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/02/07/hot-keys.html",
+      "final_url": "https://brooker.co.za/blog/2023/02/07/hot-keys.html",
+      "path": "web/distributed-systems-essays/blog/2023/02/07/hot-keys.html",
+      "bytes": 20876,
+      "sha256": "924372b1cb4fa4073707dc2826a1633e1529326c68a3a83471bd5381a4147bf9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/01/30/nosql.html",
+      "final_url": "https://brooker.co.za/blog/2023/01/30/nosql.html",
+      "path": "web/distributed-systems-essays/blog/2023/01/30/nosql.html",
+      "bytes": 22711,
+      "sha256": "29c3eb2f4844596430a55c24515c1d730aff70bc4a85a4ef7aebf154eb2fb406",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2023/01/06/erasure.html",
+      "final_url": "https://brooker.co.za/blog/2023/01/06/erasure.html",
+      "path": "web/distributed-systems-essays/blog/2023/01/06/erasure.html",
+      "bytes": 21946,
+      "sha256": "6045527884523dfa440d6a74032325283cb08ca8537187a896e15796ecedd40e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/12/15/thumb.html",
+      "final_url": "https://brooker.co.za/blog/2022/12/15/thumb.html",
+      "path": "web/distributed-systems-essays/blog/2022/12/15/thumb.html",
+      "bytes": 21628,
+      "sha256": "992035016c0d70c0955a3ec4c3e00b7b995c5ab11e37b005a99300c1ea2345e4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/11/29/snapstart.html",
+      "final_url": "https://brooker.co.za/blog/2022/11/29/snapstart.html",
+      "path": "web/distributed-systems-essays/blog/2022/11/29/snapstart.html",
+      "bytes": 24926,
+      "sha256": "00d4b052820c1ee5b4491de8558c250fbd865cdfb719021d4c46fd3401306c97",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/11/22/manifesto.html",
+      "final_url": "https://brooker.co.za/blog/2022/11/22/manifesto.html",
+      "path": "web/distributed-systems-essays/blog/2022/11/22/manifesto.html",
+      "bytes": 21117,
+      "sha256": "245a04ab82a834e55fca247f9f8f43b97476d42d8425b9e2dd9f13bf179c6140",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/11/08/writing.html",
+      "final_url": "https://brooker.co.za/blog/2022/11/08/writing.html",
+      "path": "web/distributed-systems-essays/blog/2022/11/08/writing.html",
+      "bytes": 17929,
+      "sha256": "896dc5e3cbea66e48d451d492b15acea2d2598bc6f845a0a64747704df71b42e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/10/21/nudge.html",
+      "final_url": "https://brooker.co.za/blog/2022/10/21/nudge.html",
+      "path": "web/distributed-systems-essays/blog/2022/10/21/nudge.html",
+      "bytes": 24363,
+      "sha256": "bc9820b1237d8b341de233aab1b78dbe57bbcd029f218a215118e646e36a4b2f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/10/04/commitment.html",
+      "final_url": "https://brooker.co.za/blog/2022/10/04/commitment.html",
+      "path": "web/distributed-systems-essays/blog/2022/10/04/commitment.html",
+      "bytes": 21792,
+      "sha256": "bc2a36a5f5d0a4d9e39cbf008e1ee56909d3b90093c07e5372e974a1304caea1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/09/02/ecdf.html",
+      "final_url": "https://brooker.co.za/blog/2022/09/02/ecdf.html",
+      "path": "web/distributed-systems-essays/blog/2022/09/02/ecdf.html",
+      "bytes": 15416,
+      "sha256": "2d99bc29c9c92cde72196f3676acab497440f74911595627ef613475bce81a68",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/08/11/backoff.html",
+      "final_url": "https://brooker.co.za/blog/2022/08/11/backoff.html",
+      "path": "web/distributed-systems-essays/blog/2022/08/11/backoff.html",
+      "bytes": 24160,
+      "sha256": "aae41178f5647ab5d26435539c524b982ded786f9d4c2ebd62a363710b87c92a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/07/29/getting-into-tla.html",
+      "final_url": "https://brooker.co.za/blog/2022/07/29/getting-into-tla.html",
+      "path": "web/distributed-systems-essays/blog/2022/07/29/getting-into-tla.html",
+      "bytes": 25791,
+      "sha256": "8a16d2d8ce8b47094108582e58af2cea4d4ca88058b22eb370982723c9c625f5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/07/12/dynamodb.html",
+      "final_url": "https://brooker.co.za/blog/2022/07/12/dynamodb.html",
+      "path": "web/distributed-systems-essays/blog/2022/07/12/dynamodb.html",
+      "bytes": 19521,
+      "sha256": "59f546a967473dae2aa408719e074c61dc0a1f8946d7b50fd49b3776e269b320",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/06/02/formal.html",
+      "final_url": "https://brooker.co.za/blog/2022/06/02/formal.html",
+      "path": "web/distributed-systems-essays/blog/2022/06/02/formal.html",
+      "bytes": 17511,
+      "sha256": "2235ff8246d0439ff7245f857c2ece179798a74734c70280c494cd89ed9b5be8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/05/03/simplicity.html",
+      "final_url": "https://brooker.co.za/blog/2022/05/03/simplicity.html",
+      "path": "web/distributed-systems-essays/blog/2022/05/03/simplicity.html",
+      "bytes": 21668,
+      "sha256": "6ffa14d65f0f8c1cf9f6eec748e7e5f521a88e66bda11923ac07290e6affa059",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/04/11/simulation.html",
+      "final_url": "https://brooker.co.za/blog/2022/04/11/simulation.html",
+      "path": "web/distributed-systems-essays/blog/2022/04/11/simulation.html",
+      "bytes": 25015,
+      "sha256": "6728ddaac7311bd3bc34dfb9ae2008791cd54cb21159114501b572854e666e2d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/02/28/retries.html",
+      "final_url": "https://brooker.co.za/blog/2022/02/28/retries.html",
+      "path": "web/distributed-systems-essays/blog/2022/02/28/retries.html",
+      "bytes": 25094,
+      "sha256": "402e50d2c19e1c2e2e5f8739c472fea6c8586b0c52aef1a5c065f779e446559d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/02/16/circuit-breakers.html",
+      "final_url": "https://brooker.co.za/blog/2022/02/16/circuit-breakers.html",
+      "path": "web/distributed-systems-essays/blog/2022/02/16/circuit-breakers.html",
+      "bytes": 25985,
+      "sha256": "c7668210ca0255369f2b6bffdc67b6c0dd3cebd093c12572ed52b66c87f34e75",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/01/31/deployments.html",
+      "final_url": "https://brooker.co.za/blog/2022/01/31/deployments.html",
+      "path": "web/distributed-systems-essays/blog/2022/01/31/deployments.html",
+      "bytes": 31023,
+      "sha256": "865ee4b8100c6b0e9173d178c64a401500ca6701e751d222cfa2bb92982e689f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2022/01/19/predictability.html",
+      "final_url": "https://brooker.co.za/blog/2022/01/19/predictability.html",
+      "path": "web/distributed-systems-essays/blog/2022/01/19/predictability.html",
+      "bytes": 16028,
+      "sha256": "8fc90fb6fdad77a437387c2e73143ecd00aaf611a8016c52b5fce8228d728e3e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/11/16/paxos.html",
+      "final_url": "https://brooker.co.za/blog/2021/11/16/paxos.html",
+      "path": "web/distributed-systems-essays/blog/2021/11/16/paxos.html",
+      "bytes": 26754,
+      "sha256": "285f1c2dd5ef71449606eba3b9ce4177edee8cd4f25b69c44ac8879d4d7c1f2d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/10/20/simulation.html",
+      "final_url": "https://brooker.co.za/blog/2021/10/20/simulation.html",
+      "path": "web/distributed-systems-essays/blog/2021/10/20/simulation.html",
+      "bytes": 16492,
+      "sha256": "cafb393493a08dbf61e0db94df1607813b602debdfd5d30f4eea11bd5a21c5b4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/08/27/caches.html",
+      "final_url": "https://brooker.co.za/blog/2021/08/27/caches.html",
+      "path": "web/distributed-systems-essays/blog/2021/08/27/caches.html",
+      "bytes": 18164,
+      "sha256": "0ff5654d6e0a663d48b915b2763f5e3467676482eb0dcb94d6a2b4d2d196e9f3",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/08/11/arecibo.html",
+      "final_url": "https://brooker.co.za/blog/2021/08/11/arecibo.html",
+      "path": "web/distributed-systems-essays/blog/2021/08/11/arecibo.html",
+      "bytes": 21400,
+      "sha256": "54f9761c2cb825c041d52ec9740234d6208dc9027b14d30e3872005cb2166f57",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/08/05/utilization.html",
+      "final_url": "https://brooker.co.za/blog/2021/08/05/utilization.html",
+      "path": "web/distributed-systems-essays/blog/2021/08/05/utilization.html",
+      "bytes": 23845,
+      "sha256": "f9cb7df3d1f73130c6f53bd2f3b619d2317e1e4477cc365ebaf3b90969a02c91",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/05/24/metastable.html",
+      "final_url": "https://brooker.co.za/blog/2021/05/24/metastable.html",
+      "path": "web/distributed-systems-essays/blog/2021/05/24/metastable.html",
+      "bytes": 22775,
+      "sha256": "98e998693cf857ed58fe274ff52e106d865f95259a75665560cb74e45761f412",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/04/19/latency.html",
+      "final_url": "https://brooker.co.za/blog/2021/04/19/latency.html",
+      "path": "web/distributed-systems-essays/blog/2021/04/19/latency.html",
+      "bytes": 18998,
+      "sha256": "ebf96550311cbfa6e634b9a0152bb75448562ef6d6f56ba19490ce1bab9e190e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/04/14/redundancy.html",
+      "final_url": "https://brooker.co.za/blog/2021/04/14/redundancy.html",
+      "path": "web/distributed-systems-essays/blog/2021/04/14/redundancy.html",
+      "bytes": 20588,
+      "sha256": "b9a7b74566e44854c89525e1c00ff476fc24938aecbad045f8cabcd9f6a46061",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/03/25/latency-bandwidth.html",
+      "final_url": "https://brooker.co.za/blog/2021/03/25/latency-bandwidth.html",
+      "path": "web/distributed-systems-essays/blog/2021/03/25/latency-bandwidth.html",
+      "bytes": 24121,
+      "sha256": "f2c7da6af6e985128f76be969895190b4f20527b1219de8fa81def0dd899d7f0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/02/22/postmortem.html",
+      "final_url": "https://brooker.co.za/blog/2021/02/22/postmortem.html",
+      "path": "web/distributed-systems-essays/blog/2021/02/22/postmortem.html",
+      "bytes": 24660,
+      "sha256": "3ea575f3e45ed95d2a980d157d63fdf7d4de134b0918257a48dd98fe85983fd2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/01/22/cloud-scale.html",
+      "final_url": "https://brooker.co.za/blog/2021/01/22/cloud-scale.html",
+      "path": "web/distributed-systems-essays/blog/2021/01/22/cloud-scale.html",
+      "bytes": 22041,
+      "sha256": "ea5d63bc35942ca491375c8427c5bf7c8df3e31634f89ad0e843fb708d03efee",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2021/01/06/quorum-availability.html",
+      "final_url": "https://brooker.co.za/blog/2021/01/06/quorum-availability.html",
+      "path": "web/distributed-systems-essays/blog/2021/01/06/quorum-availability.html",
+      "bytes": 23583,
+      "sha256": "99576cfe1f1664e58a48e478d04c3cbfbd23c5eb144d68b325093da673b413d6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/10/19/big-changes.html",
+      "final_url": "https://brooker.co.za/blog/2020/10/19/big-changes.html",
+      "path": "web/distributed-systems-essays/blog/2020/10/19/big-changes.html",
+      "bytes": 18292,
+      "sha256": "69930af073aa4d6fb1057c1c830fe14e18cd26d16d5e4658978f8a0c9bc9f7d2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/10/05/consensus.html",
+      "final_url": "https://brooker.co.za/blog/2020/10/05/consensus.html",
+      "path": "web/distributed-systems-essays/blog/2020/10/05/consensus.html",
+      "bytes": 29597,
+      "sha256": "96bc6bf3cbedb23c43cabc04ef44fe1e51642e9ee431f936eed45913eead0911",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/09/02/learning.html",
+      "final_url": "https://brooker.co.za/blog/2020/09/02/learning.html",
+      "path": "web/distributed-systems-essays/blog/2020/09/02/learning.html",
+      "bytes": 21831,
+      "sha256": "5a101ee66fdd42a857f1171c80eb8a10bd3b8d882fb6642716d03737bc3659db",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/08/06/erlang.html",
+      "final_url": "https://brooker.co.za/blog/2020/08/06/erlang.html",
+      "path": "web/distributed-systems-essays/blog/2020/08/06/erlang.html",
+      "bytes": 19565,
+      "sha256": "e1a39fe55d157b37ff06d15fdf2bf0247c348cb19f64203c5d52d48d36a89a42",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/07/28/fish.html",
+      "final_url": "https://brooker.co.za/blog/2020/07/28/fish.html",
+      "path": "web/distributed-systems-essays/blog/2020/07/28/fish.html",
+      "bytes": 17078,
+      "sha256": "542fb1f13ad715c0ed885d4e04f81dab5d5208039739e2e1982b322d4c865745",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/06/23/code.html",
+      "final_url": "https://brooker.co.za/blog/2020/06/23/code.html",
+      "path": "web/distributed-systems-essays/blog/2020/06/23/code.html",
+      "bytes": 24382,
+      "sha256": "c79aded165789c0f3307c32498c20f5d073bc677b479cbed8a6a7522d1ea34d4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/06/08/virtualization.html",
+      "final_url": "https://brooker.co.za/blog/2020/06/08/virtualization.html",
+      "path": "web/distributed-systems-essays/blog/2020/06/08/virtualization.html",
+      "bytes": 17277,
+      "sha256": "d0e6b940f3dd78fd58c1d6326ecb2deab27386da247928476335bc10a91c959c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/05/25/reading.html",
+      "final_url": "https://brooker.co.za/blog/2020/05/25/reading.html",
+      "path": "web/distributed-systems-essays/blog/2020/05/25/reading.html",
+      "bytes": 29382,
+      "sha256": "01640148284780fe0e1ab13ab1f749657acab4480dbb15ccbb05679e14ad5c48",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/03/22/rust.html",
+      "final_url": "https://brooker.co.za/blog/2020/03/22/rust.html",
+      "path": "web/distributed-systems-essays/blog/2020/03/22/rust.html",
+      "bytes": 15896,
+      "sha256": "eb9496db84846cdfddc65621d8b9af55201de429e0b6775d679df4b3093eb74e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/02/19/firecracker.html",
+      "final_url": "https://brooker.co.za/blog/2020/02/19/firecracker.html",
+      "path": "web/distributed-systems-essays/blog/2020/02/19/firecracker.html",
+      "bytes": 14993,
+      "sha256": "e8e995b77a3466578139d6785f69297d352c969ca8fc24690f359f48fc336daa",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/02/17/physalia.html",
+      "final_url": "https://brooker.co.za/blog/2020/02/17/physalia.html",
+      "path": "web/distributed-systems-essays/blog/2020/02/17/physalia.html",
+      "bytes": 17146,
+      "sha256": "565f66cdb00f5aa8f920f0d936d6a45ea25fc67cb058005e2a43be384be530a9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2020/01/02/why-distributed.html",
+      "final_url": "https://brooker.co.za/blog/2020/01/02/why-distributed.html",
+      "path": "web/distributed-systems-essays/blog/2020/01/02/why-distributed.html",
+      "bytes": 24278,
+      "sha256": "103681066011c69798b539289df0c27c9297bd32c0dc63049085ef57b6b7dd73",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/08/12/kind-wicked.html",
+      "final_url": "https://brooker.co.za/blog/2019/08/12/kind-wicked.html",
+      "path": "web/distributed-systems-essays/blog/2019/08/12/kind-wicked.html",
+      "bytes": 20977,
+      "sha256": "27f5906a15d4dbb6a7cb426f0c62422a31b737f6f2cc540276b09bf4af43f58a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/06/20/redundancy.html",
+      "final_url": "https://brooker.co.za/blog/2019/06/20/redundancy.html",
+      "path": "web/distributed-systems-essays/blog/2019/06/20/redundancy.html",
+      "bytes": 19712,
+      "sha256": "320e0778285b51320bb54ab259bf90f4234737b882ac5dce33343321a568c3ea",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/06/17/chernobyl.html",
+      "final_url": "https://brooker.co.za/blog/2019/06/17/chernobyl.html",
+      "path": "web/distributed-systems-essays/blog/2019/06/17/chernobyl.html",
+      "bytes": 27452,
+      "sha256": "b7a36bd59049dd09e7a06cb9c382db8d1454be2c8790d39779643ab0808ab95e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/05/01/emergent.html",
+      "final_url": "https://brooker.co.za/blog/2019/05/01/emergent.html",
+      "path": "web/distributed-systems-essays/blog/2019/05/01/emergent.html",
+      "bytes": 22605,
+      "sha256": "22c578e6f8e8a51e577de0b6a6be7d4aa6b0f344c578d768fa178dcd9c0e28b2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/04/03/learning.html",
+      "final_url": "https://brooker.co.za/blog/2019/04/03/learning.html",
+      "path": "web/distributed-systems-essays/blog/2019/04/03/learning.html",
+      "bytes": 23657,
+      "sha256": "8f7189c5f00d1cbb5475ea5629611920139632f450ab98b44359ff39795fb25c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2019/03/17/control.html",
+      "final_url": "https://brooker.co.za/blog/2019/03/17/control.html",
+      "path": "web/distributed-systems-essays/blog/2019/03/17/control.html",
+      "bytes": 25321,
+      "sha256": "2b9504c2a0838b64c5951e1116cbc0761f7c88507d9a2c970b13d239888827b7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2018/06/20/littles-law.html",
+      "final_url": "https://brooker.co.za/blog/2018/06/20/littles-law.html",
+      "path": "web/distributed-systems-essays/blog/2018/06/20/littles-law.html",
+      "bytes": 25363,
+      "sha256": "73cea4780d4594c1efbb2c08d708508adee086d0a27f047150d8febd8e4dfa18",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2018/02/25/availability-liveness.html",
+      "final_url": "https://brooker.co.za/blog/2018/02/25/availability-liveness.html",
+      "path": "web/distributed-systems-essays/blog/2018/02/25/availability-liveness.html",
+      "bytes": 26219,
+      "sha256": "c7fdade5cd5dde18434a25c09961552fd98385cc0efe9eb8910943b1c54bb580",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2018/01/01/balls-into-bins.html",
+      "final_url": "https://brooker.co.za/blog/2018/01/01/balls-into-bins.html",
+      "path": "web/distributed-systems-essays/blog/2018/01/01/balls-into-bins.html",
+      "bytes": 23702,
+      "sha256": "a1c48344264fdd20693dc3ca9aa16ed38337da53b392caf9b2d1f28704b7bd74",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2017/12/28/mean.html",
+      "final_url": "https://brooker.co.za/blog/2017/12/28/mean.html",
+      "path": "web/distributed-systems-essays/blog/2017/12/28/mean.html",
+      "bytes": 22813,
+      "sha256": "ea35d6560e357a7fa350bfcdc04fa89f77c1b547cdfef8b704055e59ea9f7c39",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2016/01/03/correlation.html",
+      "final_url": "https://brooker.co.za/blog/2016/01/03/correlation.html",
+      "path": "web/distributed-systems-essays/blog/2016/01/03/correlation.html",
+      "bytes": 24624,
+      "sha256": "7f316d9395f72a1f0c31bac9b5fd99bc763a986fe7a5d5718261939859c3692d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/11/05/heuristics.html",
+      "final_url": "https://brooker.co.za/blog/2015/11/05/heuristics.html",
+      "path": "web/distributed-systems-essays/blog/2015/11/05/heuristics.html",
+      "bytes": 20133,
+      "sha256": "10e988a072450987ffd2526053914d086f0fb8dc044074ef215c32bba1b7b6d7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/09/26/cap-durability.html",
+      "final_url": "https://brooker.co.za/blog/2015/09/26/cap-durability.html",
+      "path": "web/distributed-systems-essays/blog/2015/09/26/cap-durability.html",
+      "bytes": 22575,
+      "sha256": "161e563de36215d44c70e648b64bf15ff3ab3c6af06c91d03acebb2654096128",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/06/20/calisto.html",
+      "final_url": "https://brooker.co.za/blog/2015/06/20/calisto.html",
+      "path": "web/distributed-systems-essays/blog/2015/06/20/calisto.html",
+      "bytes": 23150,
+      "sha256": "29d2b6228c64d431e5570ae5c945618d655206dca16857e0695a00e95c8a9916",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/05/24/sodium-carbonate.html",
+      "final_url": "https://brooker.co.za/blog/2015/05/24/sodium-carbonate.html",
+      "path": "web/distributed-systems-essays/blog/2015/05/24/sodium-carbonate.html",
+      "bytes": 24296,
+      "sha256": "69f2a840e34c945e139419d2c13c595a44c6887437f57856fcb832ed13bd0dea",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/04/11/zero-one.html",
+      "final_url": "https://brooker.co.za/blog/2015/04/11/zero-one.html",
+      "path": "web/distributed-systems-essays/blog/2015/04/11/zero-one.html",
+      "bytes": 19705,
+      "sha256": "3f55c785353a027eec1f6b9f2a788b42e7f00f68ee6a7b79d2fde1f87e5858d1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/03/29/formal.html",
+      "final_url": "https://brooker.co.za/blog/2015/03/29/formal.html",
+      "path": "web/distributed-systems-essays/blog/2015/03/29/formal.html",
+      "bytes": 18574,
+      "sha256": "26ce30dd63f4f20d40b549349d8b8361051d1788026465b9c3da1ce884b225cd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/03/21/backoff.html",
+      "final_url": "https://brooker.co.za/blog/2015/03/21/backoff.html",
+      "path": "web/distributed-systems-essays/blog/2015/03/21/backoff.html",
+      "bytes": 19616,
+      "sha256": "6a8c845cec6b7918f98b6013298c2e95dac1235f7066c94f8f85eb544a36d768",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/03/03/sybil.html",
+      "final_url": "https://brooker.co.za/blog/2015/03/03/sybil.html",
+      "path": "web/distributed-systems-essays/blog/2015/03/03/sybil.html",
+      "bytes": 24443,
+      "sha256": "64b28ceeba430e1153030cc6ccae8b31c141e07582b503d55ff45996793702b0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/02/28/bitcoin.html",
+      "final_url": "https://brooker.co.za/blog/2015/02/28/bitcoin.html",
+      "path": "web/distributed-systems-essays/blog/2015/02/28/bitcoin.html",
+      "bytes": 23356,
+      "sha256": "1670260ace859cd9165a578dc81752474a467e11d71eff3ad93b6c05f181ba32",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2015/01/25/patterns.html",
+      "final_url": "https://brooker.co.za/blog/2015/01/25/patterns.html",
+      "path": "web/distributed-systems-essays/blog/2015/01/25/patterns.html",
+      "bytes": 25107,
+      "sha256": "05c4c1d884c4da10372c02022baeca8d8912ac5bd950cdfe928c206ce6a6684c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/12/06/random.html",
+      "final_url": "https://brooker.co.za/blog/2014/12/06/random.html",
+      "path": "web/distributed-systems-essays/blog/2014/12/06/random.html",
+      "bytes": 27717,
+      "sha256": "ce808dca2578b7f642b634285c754d86c4d8ecafb580766199160a72ce9a6576",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/11/30/two-farmers.html",
+      "final_url": "https://brooker.co.za/blog/2014/11/30/two-farmers.html",
+      "path": "web/distributed-systems-essays/blog/2014/11/30/two-farmers.html",
+      "bytes": 23042,
+      "sha256": "d091c35a07e04b67718d23a8f7036760b20408b01deaff523f88017fd8d688ed",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/11/15/exactly-once.html",
+      "final_url": "https://brooker.co.za/blog/2014/11/15/exactly-once.html",
+      "path": "web/distributed-systems-essays/blog/2014/11/15/exactly-once.html",
+      "bytes": 16543,
+      "sha256": "ec6100ad7ba5887bd9dfac36fa31f9b34086ca3d0f12c04c2731046e83b62c25",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/10/25/ice-cream.html",
+      "final_url": "https://brooker.co.za/blog/2014/10/25/ice-cream.html",
+      "path": "web/distributed-systems-essays/blog/2014/10/25/ice-cream.html",
+      "bytes": 25249,
+      "sha256": "5b855fbe1094798a732310d910b97bc1f20d6264b9167c72630ae2c2b5981fae",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/10/12/harvest-yield.html",
+      "final_url": "https://brooker.co.za/blog/2014/10/12/harvest-yield.html",
+      "path": "web/distributed-systems-essays/blog/2014/10/12/harvest-yield.html",
+      "bytes": 23347,
+      "sha256": "3fd8b0d89cb9fc8c0f7ed4b49ad2cf217de0aeca5ab3447edf607a6e91977611",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/09/21/liskov-pub.html",
+      "final_url": "https://brooker.co.za/blog/2014/09/21/liskov-pub.html",
+      "path": "web/distributed-systems-essays/blog/2014/09/21/liskov-pub.html",
+      "bytes": 27025,
+      "sha256": "e46c4adbb7f847b8f7e8b09cc83bc114302665ff20d77433f055f207fafe1a08",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/08/10/the-space-between.html",
+      "final_url": "https://brooker.co.za/blog/2014/08/10/the-space-between.html",
+      "path": "web/distributed-systems-essays/blog/2014/08/10/the-space-between.html",
+      "bytes": 26313,
+      "sha256": "ed65b2d12d9216bb8bcb473a99c0b2e590310c306b0ecd345e1c7ada26fc4a80",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/08/09/formal-methods.html",
+      "final_url": "https://brooker.co.za/blog/2014/08/09/formal-methods.html",
+      "path": "web/distributed-systems-essays/blog/2014/08/09/formal-methods.html",
+      "bytes": 16684,
+      "sha256": "746df23a84cff805d604854b322e2736825276f29614861080fa583579a6166b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/07/16/pacelc.html",
+      "final_url": "https://brooker.co.za/blog/2014/07/16/pacelc.html",
+      "path": "web/distributed-systems-essays/blog/2014/07/16/pacelc.html",
+      "bytes": 24637,
+      "sha256": "144fdb86d04d853a82b1e8e332490722d43d9386ebd402efbe761c5e91f3284f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/07/04/iostat-pct.html",
+      "final_url": "https://brooker.co.za/blog/2014/07/04/iostat-pct.html",
+      "path": "web/distributed-systems-essays/blog/2014/07/04/iostat-pct.html",
+      "bytes": 23830,
+      "sha256": "35df6d25898f45a45fefa9c65e87dbc5c5078d296b3d2936227eda6751d666fa",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/06/29/rasmussen.html",
+      "final_url": "https://brooker.co.za/blog/2014/06/29/rasmussen.html",
+      "path": "web/distributed-systems-essays/blog/2014/06/29/rasmussen.html",
+      "bytes": 25605,
+      "sha256": "906d1c68509902feb8ed28914af7488542c4bb65f24ac67f2d98854c65c22c69",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/05/19/vr.html",
+      "final_url": "https://brooker.co.za/blog/2014/05/19/vr.html",
+      "path": "web/distributed-systems-essays/blog/2014/05/19/vr.html",
+      "bytes": 20556,
+      "sha256": "f02206aa6cd7b0adf111d0269de83b0cb4550a2c9b4ecc61d74df60fec5c0355",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/05/10/lynch-pub.html",
+      "final_url": "https://brooker.co.za/blog/2014/05/10/lynch-pub.html",
+      "path": "web/distributed-systems-essays/blog/2014/05/10/lynch-pub.html",
+      "bytes": 24396,
+      "sha256": "3d165620b0b026e8f9bc5e4e1eaf7cf0a9a1f1fb77c1b6bde51b31380aea9499",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/04/14/failure-detectors.html",
+      "final_url": "https://brooker.co.za/blog/2014/04/14/failure-detectors.html",
+      "path": "web/distributed-systems-essays/blog/2014/04/14/failure-detectors.html",
+      "bytes": 29583,
+      "sha256": "3d4ec1c8dead14ca23c5a1f15276cbb8d2bae044975cd681e2a32788161eaef6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/03/30/lamport-pub.html",
+      "final_url": "https://brooker.co.za/blog/2014/03/30/lamport-pub.html",
+      "path": "web/distributed-systems-essays/blog/2014/03/30/lamport-pub.html",
+      "bytes": 27698,
+      "sha256": "dafa7697788bd2f1a43215f2e92ceeb1bd42a44ed85565babfb9fb666ffaf760",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/03/08/model-checking.html",
+      "final_url": "https://brooker.co.za/blog/2014/03/08/model-checking.html",
+      "path": "web/distributed-systems-essays/blog/2014/03/08/model-checking.html",
+      "bytes": 22254,
+      "sha256": "d4dbe6ddfe4d0bc04cc6124a3d3aecd626e08fbdae929c6e82ce9cb45a96eeda",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2014/01/12/ben-or.html",
+      "final_url": "https://brooker.co.za/blog/2014/01/12/ben-or.html",
+      "path": "web/distributed-systems-essays/blog/2014/01/12/ben-or.html",
+      "bytes": 26024,
+      "sha256": "6dbb888093f23f3be03cfd9bc86352eb0636424614dc2f1e1eaf2c869a47d396",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/12/16/intel-rtm.html",
+      "final_url": "https://brooker.co.za/blog/2013/12/16/intel-rtm.html",
+      "path": "web/distributed-systems-essays/blog/2013/12/16/intel-rtm.html",
+      "bytes": 24420,
+      "sha256": "2797c8c4d693c62c24f2873e4539313346364f5d23cdedc1f3028a5ba36e5e66",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/12/14/intel-hle.html",
+      "final_url": "https://brooker.co.za/blog/2013/12/14/intel-hle.html",
+      "path": "web/distributed-systems-essays/blog/2013/12/14/intel-hle.html",
+      "bytes": 28136,
+      "sha256": "2f853aac4b8f0f5e80978c2b041ba7a4b6fab5ae72da6fb4d868d2c0a61cac37",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/07/14/io-performance.html",
+      "final_url": "https://brooker.co.za/blog/2013/07/14/io-performance.html",
+      "path": "web/distributed-systems-essays/blog/2013/07/14/io-performance.html",
+      "bytes": 28833,
+      "sha256": "b68808d373d7f704d6065ee158fcf089e655333b7adc0149e36a3f947b9564cf",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/05/25/patterns-of-design.html",
+      "final_url": "https://brooker.co.za/blog/2013/05/25/patterns-of-design.html",
+      "path": "web/distributed-systems-essays/blog/2013/05/25/patterns-of-design.html",
+      "bytes": 21539,
+      "sha256": "8f3a4fc34db7f7788ba620068c2729a9ea44add0adb9c74123a5c17d3899066f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/01/20/two-phase.html",
+      "final_url": "https://brooker.co.za/blog/2013/01/20/two-phase.html",
+      "path": "web/distributed-systems-essays/blog/2013/01/20/two-phase.html",
+      "bytes": 33695,
+      "sha256": "1e1df69d2dbc7dfd71ecac5bf8935bd7708b567482bd4577eabd7d587d746864",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2013/01/06/volatile.html",
+      "final_url": "https://brooker.co.za/blog/2013/01/06/volatile.html",
+      "path": "web/distributed-systems-essays/blog/2013/01/06/volatile.html",
+      "bytes": 25932,
+      "sha256": "d46387e66c1ce0ab2a6849a78bf7c7126d75be2f163353a787dbe03105cfdb12",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/11/13/increment.html",
+      "final_url": "https://brooker.co.za/blog/2012/11/13/increment.html",
+      "path": "web/distributed-systems-essays/blog/2012/11/13/increment.html",
+      "bytes": 30924,
+      "sha256": "c21255fc048a4663f7eb0608a75a88029ae1a57412998ff382acf404bc8c8b11",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/09/10/volatile.html",
+      "final_url": "https://brooker.co.za/blog/2012/09/10/volatile.html",
+      "path": "web/distributed-systems-essays/blog/2012/09/10/volatile.html",
+      "bytes": 27710,
+      "sha256": "789f76fca043890721f8e73dc9434fb77fb197a8a764f71d65542c2e50e50d37",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/09/10/locking.html",
+      "final_url": "https://brooker.co.za/blog/2012/09/10/locking.html",
+      "path": "web/distributed-systems-essays/blog/2012/09/10/locking.html",
+      "bytes": 26552,
+      "sha256": "4e5cb78edbeb9ca1a141feff2d0139542e5ce4bb1b02d9636c1927f694cdd793",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/09/02/expect-less.html",
+      "final_url": "https://brooker.co.za/blog/2012/09/02/expect-less.html",
+      "path": "web/distributed-systems-essays/blog/2012/09/02/expect-less.html",
+      "bytes": 18296,
+      "sha256": "ad53289c9ebf460ae0607f01f5e0a2f2807a8bcc364d6c99cb824f7b8a58ae44",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/02/11/latency-lags-bandwidth.html",
+      "final_url": "https://brooker.co.za/blog/2012/02/11/latency-lags-bandwidth.html",
+      "path": "web/distributed-systems-essays/blog/2012/02/11/latency-lags-bandwidth.html",
+      "bytes": 17455,
+      "sha256": "688e04e362ebcb8a7e8e37413d6c8228d9785bb3d0fe3483a04e7ababced2b0d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/01/22/crash-only.html",
+      "final_url": "https://brooker.co.za/blog/2012/01/22/crash-only.html",
+      "path": "web/distributed-systems-essays/blog/2012/01/22/crash-only.html",
+      "bytes": 14130,
+      "sha256": "e0b603cdb456eda5b8714d854bed4c864b1fa5a0568ba035a678050d7acd38a4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/01/17/two-random.html",
+      "final_url": "https://brooker.co.za/blog/2012/01/17/two-random.html",
+      "path": "web/distributed-systems-essays/blog/2012/01/17/two-random.html",
+      "bytes": 18297,
+      "sha256": "cc806a55fdf2bb1dab6f610bdecbbf39431755a9f22b8f08ccc86b1fdb21cb4b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://brooker.co.za/blog/2012/01/10/drive-failure.html",
+      "final_url": "https://brooker.co.za/blog/2012/01/10/drive-failure.html",
+      "path": "web/distributed-systems-essays/blog/2012/01/10/drive-failure.html",
+      "bytes": 23559,
+      "sha256": "02e2fdaff0447d3e87d01607073926836e793abb817d5b8915d3049b84b4f7c0",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 168
+}

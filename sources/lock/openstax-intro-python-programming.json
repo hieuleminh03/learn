@@ -1,0 +1,23 @@
+{
+  "id": "openstax-intro-python-programming",
+  "kind": "file",
+  "title": "Introduction to Python Programming (OpenStax)",
+  "domain": "programming",
+  "license": "CC-BY-NC-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:15.163Z",
+  "urls": [
+    "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_to_Python_Programming-WEB.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_to_Python_Programming-WEB.pdf",
+      "final_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Introduction_to_Python_Programming-WEB.pdf",
+      "path": "files/openstax-intro-python-programming/Introduction_to_Python_Programming-WEB.pdf",
+      "bytes": 9963388,
+      "sha256": "e1298e4fcfe541a8fc3bb786c5756d3d2be8e6ffc07997f1bc1e0ac270be383d",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

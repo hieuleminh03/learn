@@ -1,0 +1,23 @@
+{
+  "id": "paper-kafka-2011",
+  "kind": "file",
+  "title": "Kafka: a Distributed Messaging System for Log Processing",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:12.145Z",
+  "urls": [],
+  "items": [
+    {
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf",
+      "final_url": null,
+      "path": "files/paper-kafka-2011/Kafka.pdf",
+      "bytes": 2253344,
+      "sha256": "4abdeba2503eb20a5d7ed84aa8e7680bcbe3088541712626315deae0b07c2821",
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "manual": true,
+  "target": "files/paper-kafka-2011/Kafka.pdf"
+}

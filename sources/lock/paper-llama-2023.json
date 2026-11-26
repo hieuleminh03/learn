@@ -1,0 +1,23 @@
+{
+  "id": "paper-llama-2023",
+  "kind": "file",
+  "title": "LLaMA: Open and Efficient Foundation Language Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:26:42.083Z",
+  "urls": [
+    "https://arxiv.org/pdf/2302.13971"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2302.13971",
+      "final_url": "https://arxiv.org/pdf/2302.13971",
+      "path": "files/paper-llama-2023/2302.13971.pdf",
+      "bytes": 726566,
+      "sha256": "2e663675ae36ad12adb2f5a05281bac2747ecf8d23d92bedd9f937a89fee7136",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

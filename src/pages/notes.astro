@@ -1,0 +1,439 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import { relTime } from '../components/view';
+import { getBookmarksList, getCardsList, getHighlightsList, getNotesList } from '../lib/aggregate';
+
+const notes = getNotesList(500).filter((n) => n.body.trim());
+const highlights = getHighlightsList({ limit: 500 });
+const bookmarks = getBookmarksList(500);
+const cards = getCardsList({ limit: 500 });
+
+const tabParam = Astro.url.searchParams.get('tab');
+const initialTab =
+  tabParam === 'highlights' || tabParam === 'bookmarks' || tabParam === 'cards' ? tabParam : 'notes';
+---
+
+<AppShell title="Notes & highlights" nav="notes">
+  <main class="page">
+    <header class="page-head">
+      <p class="kicker">Personal study log</p>
+      <h1 class="page-title">Notes &amp; highlights</h1>
+      <p class="meta page-sub" id="nb-sub">
+        <span id="nb-note-count">{notes.length}</span> notes ·{' '}
+        <span id="nb-hl-count">{highlights.length}</span> highlights ·{' '}
+        <span id="nb-bm-count">{bookmarks.length}</span> bookmarks ·{' '}
+        <span id="nb-card-count">{cards.length}</span> cards
+      </p>
+    </header>
+
+    <div class="nb-tools">
+      <div class="tabs nb-tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" data-nb-tab="notes" aria-selected={initialTab === 'notes' ? 'true' : 'false'}>
+          <span>Notes</span><span class="mono nb-tab-n" data-count="notes">{notes.length}</span>
+        </button>
+        <button type="button" role="tab" data-nb-tab="highlights" aria-selected={initialTab === 'highlights' ? 'true' : 'false'}>
+          <span>Highlights</span><span class="mono nb-tab-n" data-count="highlights">{highlights.length}</span>
+        </button>
+        <button type="button" role="tab" data-nb-tab="bookmarks" aria-selected={initialTab === 'bookmarks' ? 'true' : 'false'}>
+          <span>Bookmarks</span><span class="mono nb-tab-n" data-count="bookmarks">{bookmarks.length}</span>
+        </button>
+        <button type="button" role="tab" data-nb-tab="cards" aria-selected={initialTab === 'cards' ? 'true' : 'false'}>
+          <span>Cards</span><span class="mono nb-tab-n" data-count="cards">{cards.length}</span>
+        </button>
+      </div>
+      <label class="nb-q">
+        <Icon name="search" />
+        <span class="sr-only">Filter study items</span>
+        <input class="field" type="search" id="nb-filter" placeholder="Filter notes, highlights, bookmarks, cards…" autocomplete="off" />
+      </label>
+    </div>
+
+    {/* Notes Tab */}
+    <section id="nb-panel-notes" role="tabpanel" hidden={initialTab !== 'notes'}>
+      <div data-empty="notes" hidden={notes.length > 0}>
+        <EmptyState title="No notes yet.">
+          <p>Open any document and tap Notes (or press <kbd class="kbd">n</kbd> on desktop) to write beside it. Notes save as you type.</p>
+          <a slot="actions" class="btn btn-sm" href="/library">Open the library</a>
+        </EmptyState>
+      </div>
+      {
+        notes.length > 0 && (
+          <ol class="rows" id="nb-notes-list" role="list">
+            {notes.map((n) => (
+              <li class="note-item" data-id={n.id} data-kind="note" data-search={`${n.sourceTitle} ${n.docTitle} ${n.body}`.toLowerCase()}>
+                <div class="note-row">
+                  <a class="note-head" href={n.href}>
+                    <span class="kicker">
+                      {n.sourceTitle}
+                      {n.page && ` · p. ${n.page}`}
+                    </span>
+                    <span class="row-title">{n.docTitle}</span>
+                    <span class="count">{relTime(n.updatedAt)}</span>
+                  </a>
+                  <button type="button" class="icon-btn nb-del" data-del-kind="note" data-del-id={n.id} aria-label="Delete note" title="Delete note">
+                    <Icon name="trash" />
+                  </button>
+                </div>
+                <p class="note-body">{n.body.length > 600 ? `${n.body.slice(0, 600)}…` : n.body}</p>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+
+    {/* Highlights Tab */}
+    <section id="nb-panel-highlights" role="tabpanel" hidden={initialTab !== 'highlights'}>
+      <div data-empty="highlights" hidden={highlights.length > 0}>
+        <EmptyState title="No highlights yet.">
+          <p>Select any passage while reading a chapter to highlight it, annotate it, or turn it into a flashcard.</p>
+          <a slot="actions" class="btn btn-sm" href="/library">Open the library</a>
+        </EmptyState>
+      </div>
+      {
+        highlights.length > 0 && (
+          <ol class="rows" id="nb-hls-list" role="list">
+            {highlights.map((h) => (
+              <li class="note-item" data-id={h.id} data-kind="highlight" data-search={`${h.sourceTitle} ${h.docTitle} ${h.quote} ${h.note}`.toLowerCase()}>
+                <div class="note-row">
+                  <a class="note-head" href={h.href}>
+                    <span class="kicker">
+                      {h.sourceTitle}
+                      {h.page && ` · p. ${h.page}`}
+                    </span>
+                    <span class="row-title">{h.docTitle}</span>
+                    <span class="count">{relTime(h.updatedAt)}</span>
+                  </a>
+                  <button type="button" class="icon-btn nb-del" data-del-kind="highlight" data-del-id={h.id} aria-label="Delete highlight" title="Delete highlight">
+                    <Icon name="trash" />
+                  </button>
+                </div>
+                <blockquote class={`hl-quote hl-c-${h.color}`}>{h.quote}</blockquote>
+                {h.note.trim() && <p class="note-body" style="margin-top:8px">{h.note}</p>}
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+
+    {/* Bookmarks Tab */}
+    <section id="nb-panel-bookmarks" role="tabpanel" hidden={initialTab !== 'bookmarks'}>
+      <div data-empty="bookmarks" hidden={bookmarks.length > 0}>
+        <EmptyState title="No bookmarks yet.">
+          <p>Use the bookmark button in any document or PDF to save your place.</p>
+          <a slot="actions" class="btn btn-sm" href="/library">Open the library</a>
+        </EmptyState>
+      </div>
+      {
+        bookmarks.length > 0 && (
+          <ol class="rows" id="nb-bms-list" role="list">
+            {bookmarks.map((b) => (
+              <li class="bm-item" data-id={b.id} data-kind="bookmark" data-search={`${b.sourceTitle} ${b.docTitle} ${b.label ?? ''}`.toLowerCase()}>
+                <div class="bm-row">
+                  <a class="bm-link" href={b.href}>
+                    <Icon name="bookmark" />
+                    <span class="bm-main">
+                      <span class="kicker">
+                        {b.sourceTitle}
+                        {b.page ? ` · p. ${b.page}` : ''}
+                      </span>
+                      <span class="row-title">{b.label || b.docTitle}</span>
+                      {b.label && b.label !== b.docTitle && <span class="row-sub">{b.docTitle}</span>}
+                    </span>
+                    <span class="count">{relTime(b.createdAt)}</span>
+                  </a>
+                  <button type="button" class="icon-btn nb-del" data-del-kind="bookmark" data-del-id={b.id} aria-label="Remove bookmark" title="Remove bookmark">
+                    <Icon name="trash" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+
+    {/* Flashcards Tab */}
+    <section id="nb-panel-cards" role="tabpanel" hidden={initialTab !== 'cards'}>
+      <div data-empty="cards" hidden={cards.length > 0}>
+        <EmptyState title="No flashcards yet.">
+          <p>
+            Add cards from any document or on the <a href="/review" style="color:var(--accent)">Review</a> screen.
+          </p>
+          <a slot="actions" class="btn btn-sm" href="/review">Open Review</a>
+        </EmptyState>
+      </div>
+      {
+        cards.length > 0 && (
+          <ol class="rows" id="nb-cards-list" role="list">
+            {cards.map((c) => (
+              <li class="note-item" data-id={c.id} data-kind="card" data-search={`${c.front} ${c.back} ${c.sourceTitle ?? ''} ${c.docTitle ?? ''}`.toLowerCase()}>
+                <div class="note-row">
+                  <a class="note-head" href={c.href ?? '/review'}>
+                    <span class="kicker">{c.sourceTitle ? `${c.sourceTitle} · ${c.docTitle ?? ''}` : 'Flashcard'}</span>
+                    <span class="row-title" style="white-space:normal">{c.front}</span>
+                    <span class="count">reps {c.reps}</span>
+                  </a>
+                  <button type="button" class="icon-btn nb-del" data-del-kind="card" data-del-id={c.id} aria-label="Delete card" title="Delete card">
+                    <Icon name="trash" />
+                  </button>
+                </div>
+                <p class="note-body">{c.back.length > 360 ? `${c.back.slice(0, 360)}…` : c.back}</p>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+
+    <div id="nb-filter-empty" hidden>
+      <div class="empty">
+        <p class="empty-title">No matches for this filter.</p>
+      </div>
+    </div>
+  </main>
+</AppShell>
+
+<style>
+  .nb-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .nb-tabs {
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .nb-tab-n {
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+  .nb-tabs [aria-selected='true'] .nb-tab-n {
+    color: var(--fg-2);
+  }
+  .nb-q {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 240px;
+    max-width: 340px;
+    color: var(--fg-3);
+  }
+  .nb-q :global(.icon) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .nb-q input {
+    width: 100%;
+    padding-left: 32px;
+  }
+  .note-item {
+    padding: 14px 12px;
+  }
+  .note-row,
+  .bm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .note-head {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    color: var(--fg-3);
+  }
+  .note-head .kicker {
+    grid-column: 1;
+    font-size: 11px;
+  }
+  .note-head .row-title {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .note-head .count {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .note-head:hover .row-title,
+  .bm-link:hover .row-title {
+    color: var(--accent);
+  }
+  .hl-quote {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 2px solid var(--accent);
+    background: var(--surface-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg);
+    max-width: 76ch;
+  }
+  .hl-c-yellow {
+    border-left-color: var(--warn);
+  }
+  .hl-c-green {
+    border-left-color: var(--ok);
+  }
+  .hl-c-rose {
+    border-left-color: var(--danger);
+  }
+  .note-body {
+    margin-top: 8px;
+    max-width: 78ch;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--fg-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bm-item {
+    padding: 8px 12px;
+  }
+  .bm-link {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 0;
+  }
+  .bm-link > :global(.icon) {
+    color: var(--accent);
+  }
+  .bm-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .bm-main .kicker {
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+  .nb-del {
+    color: var(--fg-3);
+  }
+  .nb-del:hover {
+    color: var(--danger);
+  }
+  @media (max-width: 640px) {
+    .nb-tabs {
+      width: 100%;
+    }
+    .nb-tabs button {
+      flex: 1 0 auto;
+      padding: 0 8px;
+      font-size: 12.5px;
+      gap: 4px;
+    }
+    .nb-q {
+      max-width: none;
+      flex: 1 1 100%;
+    }
+  }
+</style>
+
+<script>
+  import { toast } from '../islands/client/toast';
+
+  type TabId = 'notes' | 'highlights' | 'bookmarks' | 'cards';
+  const TABS: TabId[] = ['notes', 'highlights', 'bookmarks', 'cards'];
+  const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-nb-tab]')];
+  const panels: Record<TabId, HTMLElement> = {
+    notes: document.getElementById('nb-panel-notes')!,
+    highlights: document.getElementById('nb-panel-highlights')!,
+    bookmarks: document.getElementById('nb-panel-bookmarks')!,
+    cards: document.getElementById('nb-panel-cards')!,
+  };
+  const filter = document.getElementById('nb-filter') as HTMLInputElement;
+  const emptyFilter = document.getElementById('nb-filter-empty')!;
+  const initialParam = new URLSearchParams(location.search).get('tab') as TabId | null;
+  let active: TabId = initialParam && TABS.includes(initialParam) ? initialParam : 'notes';
+
+  function applyFilter() {
+    const q = filter.value.trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    const panel = panels[active];
+    const items = [...panel.querySelectorAll<HTMLLIElement>('li[data-search]')];
+    let visible = 0;
+    for (const li of items) {
+      const ok = !terms.length || terms.every((t) => li.dataset.search!.includes(t));
+      li.hidden = !ok;
+      if (ok) visible++;
+    }
+    emptyFilter.hidden = !(q && items.length > 0 && visible === 0);
+  }
+
+  function setTab(next: TabId) {
+    active = next;
+    for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.nbTab === next));
+    for (const id of TABS) panels[id].hidden = id !== next;
+    const u = new URL(location.href);
+    if (next !== 'notes') u.searchParams.set('tab', next);
+    else u.searchParams.delete('tab');
+    history.replaceState(null, '', u);
+    applyFilter();
+  }
+
+  tabBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.nbTab as TabId)));
+  filter.addEventListener('input', applyFilter);
+
+  const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
+    window.learnSync ? window.learnSync.apiFetch(input, init) : fetch(input, init);
+  const ENDPOINT: Record<string, string> = {
+    note: '/api/notes',
+    highlight: '/api/highlights',
+    bookmark: '/api/bookmarks',
+    card: '/api/cards',
+  };
+  const TAB_OF: Record<string, TabId> = { note: 'notes', highlight: 'highlights', bookmark: 'bookmarks', card: 'cards' };
+  const TOP_ID: Record<string, string> = { note: 'nb-note-count', highlight: 'nb-hl-count', bookmark: 'nb-bm-count', card: 'nb-card-count' };
+
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-del-kind][data-del-id]');
+    if (!btn) return;
+    const kind = btn.dataset.delKind!;
+    const id = btn.dataset.delId!;
+    const endpoint = ENDPOINT[kind];
+    if (!endpoint) return;
+    try {
+      const r = await apiFetch(`${endpoint}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
+      btn.closest('li')?.remove();
+      const tabId = TAB_OF[kind]!;
+      const remaining = panels[tabId].querySelectorAll('li[data-id]').length;
+      if (remaining === 0) {
+        panels[tabId].querySelector('ol.rows')?.setAttribute('hidden', '');
+        panels[tabId].querySelector(`[data-empty="${tabId}"]`)?.removeAttribute('hidden');
+      }
+      const badge = document.querySelector(`[data-count="${tabId}"]`);
+      if (badge) badge.textContent = String(remaining);
+      const top = document.getElementById(TOP_ID[kind]!);
+      if (top) top.textContent = String(remaining);
+      applyFilter();
+      toast('Deleted');
+    } catch {
+      toast('Could not delete', 'error');
+    }
+  });
+</script>

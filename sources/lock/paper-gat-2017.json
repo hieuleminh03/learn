@@ -1,0 +1,23 @@
+{
+  "id": "paper-gat-2017",
+  "kind": "file",
+  "title": "Graph Attention Networks",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:01:52.929Z",
+  "urls": [
+    "https://arxiv.org/pdf/1710.10903"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1710.10903",
+      "final_url": "https://arxiv.org/pdf/1710.10903",
+      "path": "files/paper-gat-2017/1710.10903.pdf",
+      "bytes": 1637828,
+      "sha256": "a7d811a44e1c65bf27da3a01859f23a8edbe33b8f96114b4b5066aedb078f284",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

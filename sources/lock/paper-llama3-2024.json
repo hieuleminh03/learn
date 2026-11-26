@@ -1,0 +1,23 @@
+{
+  "id": "paper-llama3-2024",
+  "kind": "file",
+  "title": "The Llama 3 Herd of Models",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:29:03.412Z",
+  "urls": [
+    "https://arxiv.org/pdf/2407.21783"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2407.21783",
+      "final_url": "https://arxiv.org/pdf/2407.21783",
+      "path": "files/paper-llama3-2024/2407.21783.pdf",
+      "bytes": 9833173,
+      "sha256": "481f1599468f95a07d05e97fafe55bbe786dc1624c6f881bcb4c7d14c933d083",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

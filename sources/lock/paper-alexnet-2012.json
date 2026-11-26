@@ -1,0 +1,23 @@
+{
+  "id": "paper-alexnet-2012",
+  "kind": "file",
+  "title": "ImageNet Classification with Deep Convolutional Neural Networks (AlexNet)",
+  "domain": "papers/ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:22.224Z",
+  "urls": [
+    "https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+      "final_url": "https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+      "path": "files/paper-alexnet-2012/alexnet-2012.pdf",
+      "bytes": 1418820,
+      "sha256": "90137160c57217953d5f61857e64ca58e85f06e1b13b4f475c918b1b582b9771",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

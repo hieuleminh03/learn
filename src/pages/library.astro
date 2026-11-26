@@ -1,0 +1,444 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import Icon from '../components/Icon.astro';
+import ProgressBar from '../components/ProgressBar.astro';
+import StatusTick from '../components/StatusTick.astro';
+import Tag from '../components/Tag.astro';
+import { getLibraryRows } from '../lib/aggregate';
+import type { SourceFormat } from '../lib/types';
+import { AVAILABILITY, domainLabel } from '../components/view';
+
+const sources = getLibraryRows();
+const rows = sources.map((s, i) => {
+  const t = { done: s.doneCount, total: s.docCount };
+  const pdf = s.kind === 'file';
+  const unavailable = s.status === 'manual' || s.status === 'failed' || s.status === 'pending';
+  const reading = t.total > 0 && t.done >= t.total ? 'done' : s.lastOpened ? 'reading' : 'none';
+  let progressText = '';
+  let pct = 0;
+  if (pdf) {
+    progressText = s.pdfPage ? `p. ${s.pdfPage}${s.pdfPages ? `/${s.pdfPages}` : ''}` : s.pdfPages ? `${s.pdfPages} pp.` : '';
+    pct = reading === 'done' ? 100 : s.pdfPage && s.pdfPages ? Math.min(100, Math.round((s.pdfPage / s.pdfPages) * 100)) : 0;
+  } else if (t.total > 0) {
+    progressText = t.done > 0 ? `${t.done}/${t.total}` : `${t.total} docs`;
+    pct = Math.round((t.done / t.total) * 100);
+  }
+  const title = s.title;
+  return { s, i, title, t, last: s.lastOpened ?? '', reading, unavailable, progressText, pct } as const;
+});
+const domains = [...new Set(sources.map((s) => s.domain))].sort();
+const FORMATS: SourceFormat[] = ['REPO', 'PDF', 'PAPER', 'WEB', 'PAGES'];
+const groups = domains.map((d) => ({
+  d,
+  rows: rows.filter((r) => r.s.domain === d).sort((a, b) => Number(a.unavailable) - Number(b.unavailable) || a.i - b.i),
+}));
+const totalDocs = rows.reduce((n, r) => n + r.t.total, 0);
+const doneDocs = rows.reduce((n, r) => n + r.t.done, 0);
+---
+
+<AppShell title="Library" nav="library">
+  <main class="page">
+    <header class="page-head">
+      <p class="kicker">Library</p>
+      <h1 class="page-title">All sources</h1>
+      <p class="meta page-sub">
+        {sources.length} sources · {totalDocs.toLocaleString('en')} docs · {doneDocs.toLocaleString('en')} done
+      </p>
+    </header>
+
+    <form class="lib-tools" id="lib-tools" role="search">
+      <div class="lib-search-row">
+        <label class="lib-q">
+          <Icon name="search" />
+          <span class="sr-only">Filter by title</span>
+          <input class="field" type="search" name="q" placeholder="Filter by title…" autocomplete="off" />
+        </label>
+        <button type="button" class="btn btn-sm lib-filter-toggle" id="lib-filter-toggle" aria-expanded="false" aria-controls="lib-filter-panel">
+          <Icon name="sliders" />
+          <span>Filters</span>
+          <span class="count" id="lib-filter-badge" hidden></span>
+        </button>
+      </div>
+      <div class="lib-filters" id="lib-filter-panel">
+        <select class="select" name="domain" aria-label="Domain">
+          <option value="">All domains</option>
+          {domains.map((d) => <option value={d}>{domainLabel(d)}</option>)}
+        </select>
+        <select class="select" name="format" aria-label="Format">
+          <option value="">All formats</option>
+          {FORMATS.map((f) => <option value={f}>{f}</option>)}
+        </select>
+        <select class="select" name="status" aria-label="Status">
+          <option value="">Any status</option>
+          <option value="none">Not started</option>
+          <option value="reading">In progress</option>
+          <option value="done">Done</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+        <span class="lib-tools-gap"></span>
+        <select class="select" name="sort" aria-label="Sort">
+          <option value="">Default order</option>
+          <option value="title">Title</option>
+          <option value="last">Last opened</option>
+          <option value="progress">Progress</option>
+          <option value="size">Size</option>
+        </select>
+        <div class="tabs" role="group" aria-label="Grouping">
+          <button type="button" data-group="domain" aria-pressed="true">By domain</button>
+          <button type="button" data-group="flat" aria-pressed="false">Flat</button>
+        </div>
+      </div>
+    </form>
+    <p class="meta lib-count" id="lib-count" aria-live="polite">{sources.length} of {sources.length}</p>
+
+    <ol class="rows lib-rows" id="lib-rows" role="list">
+      {
+        groups.map((g) => (
+          <>
+            <li class="lib-group" data-group-head={g.d}>
+              <Tag domain={g.d} />
+              <span class="count">{g.rows.length}</span>
+            </li>
+            {g.rows.map((r) => (
+              <li
+                class="lib-item"
+                data-i={r.i}
+                data-title={`${r.s.title} ${r.s.id}`.toLowerCase()}
+                data-sort-title={r.title.toLowerCase()}
+                data-domain={r.s.domain}
+                data-format={r.s.format}
+                data-status={r.unavailable ? 'unavailable' : r.reading}
+                data-last={r.last}
+                data-progress={r.pct}
+                data-unavail={r.unavailable ? '1' : '0'}
+                data-size={r.s.sizeBytes}
+              >
+                <a class="row lib-row" href={r.s.href}>
+                  <span class="num">{String(r.i + 1).padStart(3, '0')}</span>
+                  <span class="lib-main">
+                    <span class="row-title lib-title">{r.title}</span>
+                    <span class="lib-mobile-meta count">
+                      {r.s.format}
+                      {r.progressText ? ` · ${r.progressText}` : ''}
+                    </span>
+                    {r.unavailable && (
+                      <span class="row-sub">
+                        {r.s.status === 'manual' && <span class="state-warn">Not downloaded</span>}
+                        {r.s.status === 'failed' && <span class="state-danger">Unavailable</span>}
+                        {r.s.status === 'pending' && <span>Downloading</span>}
+                      </span>
+                    )}
+                  </span>
+                  <span class="lib-fmt">
+                    <span class="fmt">{r.s.format}</span>
+                  </span>
+                  <span class="lib-domain">
+                    <Tag domain={r.s.domain} />
+                  </span>
+                  <span class="lib-prog">
+                    <span class="count">{r.progressText}</span>
+                    {r.pct > 0 && !r.unavailable && (
+                      <ProgressBar value={r.pct} max={100} label={`${r.title}: progress`} />
+                    )}
+                  </span>
+                  <span class="lib-tick">
+                    {r.s.status === 'failed' ? (
+                      <StatusTick status="failed" />
+                    ) : r.s.status === 'manual' || r.s.status === 'pending' ? (
+                      <StatusTick status="missing" label={AVAILABILITY[r.s.status]} />
+                    ) : (
+                      <StatusTick status={r.reading} />
+                    )}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </>
+        ))
+      }
+    </ol>
+    <div id="lib-empty" hidden>
+      <div class="empty">
+        <p class="empty-title">No sources match these filters.</p>
+        <p>Change a filter or clear them all.</p>
+        <div class="empty-actions"><button type="button" class="btn" id="lib-clear">Clear filters</button></div>
+      </div>
+    </div>
+  </main>
+</AppShell>
+
+<style>
+  .lib-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lib-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 268px;
+    min-width: 200px;
+  }
+  .lib-q {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    color: var(--fg-3);
+  }
+  .lib-q :global(.icon) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .lib-q input {
+    width: 100%;
+    padding-left: 32px;
+  }
+  .lib-filter-toggle {
+    display: none;
+  }
+  .lib-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .lib-tools-gap {
+    flex: 1;
+  }
+  .lib-count {
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--fg-3);
+  }
+  .lib-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 12px 8px;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .lib-group :global(.tag) {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+  .lib-row {
+    grid-template-columns: 36px minmax(0, 1fr) 64px 180px 104px 16px;
+  }
+  .lib-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+  .lib-mobile-meta {
+    display: none;
+  }
+  .lib-prog {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .lib-prog :global(.bar) {
+    width: 72px;
+  }
+  .lib-tick {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .state-warn {
+    color: var(--warn);
+  }
+  .state-danger {
+    color: var(--danger);
+  }
+  .lib-flat .lib-group {
+    display: none;
+  }
+  .lib-rows:not(.lib-flat) .lib-domain {
+    visibility: hidden;
+  }
+  @media (max-width: 1000px) {
+    .lib-row {
+      grid-template-columns: 36px minmax(0, 1fr) 64px 92px 16px;
+    }
+    .lib-domain {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .lib-search-row {
+      flex: 1 1 100%;
+    }
+    .lib-filter-toggle {
+      display: inline-flex;
+      flex: none;
+    }
+    .lib-filters {
+      display: none;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-panel);
+      background: var(--surface);
+    }
+    .lib-filters.is-open {
+      display: flex;
+    }
+    .lib-filters .select {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 0;
+    }
+    .lib-tools-gap {
+      display: none;
+    }
+    .lib-filters .tabs {
+      flex: 1 1 100%;
+    }
+    .lib-filters .tabs button {
+      flex: 1;
+    }
+    .lib-row {
+      grid-template-columns: 28px minmax(0, 1fr) 14px;
+      column-gap: 10px;
+      padding: 10px 4px;
+      align-items: start;
+    }
+    .lib-row .num {
+      padding-top: 2px;
+    }
+    .lib-row .lib-tick {
+      padding-top: 4px;
+    }
+    .lib-title {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.35;
+    }
+    .lib-mobile-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+    }
+    .lib-fmt,
+    .lib-prog {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('lib-tools') as HTMLFormElement;
+  const list = document.getElementById('lib-rows')!;
+  const countEl = document.getElementById('lib-count')!;
+  const empty = document.getElementById('lib-empty')!;
+  const filterToggle = document.getElementById('lib-filter-toggle') as HTMLButtonElement | null;
+  const filterPanel = document.getElementById('lib-filter-panel');
+  const filterBadge = document.getElementById('lib-filter-badge');
+  const items = [...list.querySelectorAll<HTMLLIElement>('li.lib-item')];
+  const heads = new Map([...list.querySelectorAll<HTMLLIElement>('li[data-group-head]')].map((h) => [h.dataset.groupHead!, h]));
+  const domainOrder = [...heads.keys()];
+  const FIELDS = ['q', 'domain', 'format', 'status', 'sort'] as const;
+  let group = 'domain';
+
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+
+  filterToggle?.addEventListener('click', () => {
+    const open = filterPanel?.classList.toggle('is-open') ?? false;
+    filterToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    for (const f of FIELDS) {
+      const v = p.get(f);
+      if (v !== null) field(f).value = v;
+    }
+    if (p.get('group') === 'flat') group = 'flat';
+  }
+
+  function writeUrl() {
+    const p = new URLSearchParams(location.search);
+    for (const f of FIELDS) {
+      const v = field(f).value;
+      if (v) p.set(f, v);
+      else p.delete(f);
+    }
+    if (group === 'flat') p.set('group', 'flat');
+    else p.delete('group');
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  function apply() {
+    const q = field('q').value.trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    const want = { domain: field('domain').value, format: field('format').value, status: field('status').value };
+    const sort = field('sort').value;
+    const activeFilters = [want.domain, want.format, want.status, sort, group === 'flat' ? '1' : ''].filter(Boolean).length;
+    if (filterBadge) {
+      filterBadge.hidden = activeFilters === 0;
+      filterBadge.textContent = String(activeFilters);
+    }
+
+    const shown = items.filter((li) => {
+      const d = li.dataset;
+      if (terms.some((t) => !d.title!.includes(t))) return false;
+      if (want.domain && d.domain !== want.domain) return false;
+      if (want.format && d.format !== want.format) return false;
+      if (want.status && d.status !== want.status) return false;
+      return true;
+    });
+    const by = (a: HTMLLIElement, b: HTMLLIElement) => {
+      if (sort === 'title') return a.dataset.sortTitle!.localeCompare(b.dataset.sortTitle!);
+      if (sort === 'last') return (b.dataset.last ?? '').localeCompare(a.dataset.last ?? '') || Number(a.dataset.i) - Number(b.dataset.i);
+      if (sort === 'progress') return Number(b.dataset.progress) - Number(a.dataset.progress) || Number(a.dataset.i) - Number(b.dataset.i);
+      if (sort === 'size') return Number(b.dataset.size) - Number(a.dataset.size);
+      return Number(a.dataset.unavail) - Number(b.dataset.unavail) || Number(a.dataset.i) - Number(b.dataset.i);
+    };
+    shown.sort(by);
+    const frag = document.createDocumentFragment();
+    if (group === 'domain') {
+      for (const d of domainOrder) {
+        const inGroup = shown.filter((li) => li.dataset.domain === d);
+        if (!inGroup.length) continue;
+        const head = heads.get(d)!;
+        head.querySelector('.count')!.textContent = String(inGroup.length);
+        frag.append(head, ...inGroup);
+      }
+    } else frag.append(...shown);
+    list.replaceChildren(frag);
+    list.classList.toggle('lib-flat', group === 'flat');
+    countEl.textContent = `${shown.length} of ${items.length}`;
+    empty.hidden = shown.length > 0;
+    form.querySelectorAll<HTMLButtonElement>('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+    writeUrl();
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', apply);
+  form.addEventListener('change', apply);
+  form.querySelectorAll<HTMLButtonElement>('[data-group]').forEach((b) =>
+    b.addEventListener('click', () => {
+      group = b.dataset.group!;
+      apply();
+    }),
+  );
+  document.getElementById('lib-clear')!.addEventListener('click', () => {
+    for (const f of FIELDS) field(f).value = '';
+    apply();
+  });
+  readUrl();
+  if (location.search) apply();
+</script>

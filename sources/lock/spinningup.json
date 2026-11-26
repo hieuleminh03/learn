@@ -1,0 +1,33 @@
+{
+  "id": "spinningup",
+  "kind": "git",
+  "title": "Spinning Up in Deep RL (OpenAI)",
+  "domain": "rl",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:09.101Z",
+  "urls": [
+    "https://github.com/openai/spinningup.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/openai/spinningup.git",
+      "final_url": null,
+      "path": "git/spinningup",
+      "bytes": 55020202,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/openai/spinningup.git",
+  "git": {
+    "commit": "038665d62d569055401d91856abb287263096178",
+    "commit_date": "2020-02-07T10:18:28-08:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "The MIT License\n\nCopyright (c) 2018 OpenAI (http://openai.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"S"
+  }
+}

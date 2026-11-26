@@ -1,0 +1,23 @@
+{
+  "id": "paper-gcn-2016",
+  "kind": "file",
+  "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:00:00.319Z",
+  "urls": [
+    "https://arxiv.org/pdf/1609.02907"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1609.02907",
+      "final_url": "https://arxiv.org/pdf/1609.02907",
+      "path": "files/paper-gcn-2016/1609.02907.pdf",
+      "bytes": 873897,
+      "sha256": "a654f884db04a317b0f2414a83f2ba32a9f8442d29bcf1cb5f73f7af78a98070",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

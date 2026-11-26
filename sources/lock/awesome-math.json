@@ -1,0 +1,33 @@
+{
+  "id": "awesome-math",
+  "kind": "git",
+  "title": "Awesome Math",
+  "domain": "catalog",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:43.256Z",
+  "urls": [
+    "https://github.com/rossant/awesome-math.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rossant/awesome-math.git",
+      "final_url": null,
+      "path": "git/awesome-math",
+      "bytes": 160325,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rossant/awesome-math.git",
+  "git": {
+    "commit": "8f244919a79af38182b1e2b898824c342bd7d416",
+    "commit_date": "2026-11-23T11:09:04+01:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\n    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE\n    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN\n    ATTORNE"
+  }
+}

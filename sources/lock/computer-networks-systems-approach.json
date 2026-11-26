@@ -1,0 +1,33 @@
+{
+  "id": "computer-networks-systems-approach",
+  "kind": "git",
+  "title": "Computer Networks: A Systems Approach (Peterson & Davie)",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:38.651Z",
+  "urls": [
+    "https://github.com/SystemsApproach/book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/SystemsApproach/book.git",
+      "final_url": null,
+      "path": "git/computer-networks-systems-approach",
+      "bytes": 399835187,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/SystemsApproach/book.git",
+  "git": {
+    "commit": "ed40b37e5e5845ddc22671c231b57764753fb213",
+    "commit_date": "2026-10-20T12:16:51+11:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Creative Commons Attribution 4.0 International Public License\n\nBy exercising the Licensed Rights (defined below), You accept and\nagree to be bound by the terms and conditions of this Creative Commons\n"
+  }
+}

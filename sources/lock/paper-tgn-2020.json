@@ -1,0 +1,23 @@
+{
+  "id": "paper-tgn-2020",
+  "kind": "file",
+  "title": "Temporal Graph Networks for Dynamic Graphs",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:28.994Z",
+  "urls": [
+    "https://arxiv.org/pdf/2006.10637"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2006.10637",
+      "final_url": "https://arxiv.org/pdf/2006.10637",
+      "path": "files/paper-tgn-2020/2006.10637.pdf",
+      "bytes": 770389,
+      "sha256": "580113858f363b80388bbf7c1b2a42482cfb9b6debdb3db2cdde8cb6db8166c0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

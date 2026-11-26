@@ -1,0 +1,23 @@
+{
+  "id": "spielman-sagt",
+  "kind": "file",
+  "title": "Spectral and Algebraic Graph Theory",
+  "domain": "math/graph-theory",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:59:31.285Z",
+  "urls": [
+    "https://www.cs.yale.edu/homes/spielman/sagt/sagt.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.cs.yale.edu/homes/spielman/sagt/sagt.pdf",
+      "final_url": "https://www.cs.yale.edu/homes/spielman/sagt/sagt.pdf",
+      "path": "files/spielman-sagt/sagt.pdf",
+      "bytes": 2902506,
+      "sha256": "6b70ebd45e3369754ae597a42fda8531a8cb35407d16afef65dfff509369861c",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

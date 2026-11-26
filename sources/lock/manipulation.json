@@ -1,0 +1,33 @@
+{
+  "id": "manipulation",
+  "kind": "git",
+  "title": "Robotic Manipulation (Russ Tedrake)",
+  "domain": "robotics",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:27.927Z",
+  "urls": [
+    "https://github.com/RussTedrake/manipulation.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/RussTedrake/manipulation.git",
+      "final_url": null,
+      "path": "git/manipulation",
+      "bytes": 27488110,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/RussTedrake/manipulation.git",
+  "git": {
+    "commit": "83d71f448d8e3509a4ec3f1c8809f5eddac581ae",
+    "commit_date": "2026-11-21T22:49:01-05:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.TXT",
+    "text": "Copyright (c) 2020-2024, Massachusetts Institute of Technology.\r\nCopyright (c) 2020-2024, Russ Tedrake.\r\nAll rights reserved.\r\n\r\nRedistribution and use in source and binary forms, with or without\r\nmod"
+  }
+}

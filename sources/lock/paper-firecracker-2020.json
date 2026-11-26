@@ -1,0 +1,23 @@
+{
+  "id": "paper-firecracker-2020",
+  "kind": "file",
+  "title": "Firecracker: Lightweight Virtualization for Serverless Applications",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:09.037Z",
+  "urls": [
+    "https://www.usenix.org/system/files/nsdi20-paper-agache.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/system/files/nsdi20-paper-agache.pdf",
+      "final_url": "https://files.usenix.org/s3fs-public/cdn/nsdi20-paper-agache.pdf",
+      "path": "files/paper-firecracker-2020/nsdi20-paper-agache.pdf",
+      "bytes": 480552,
+      "sha256": "05eb1dc65d9f17409ec9a293f420125c4350bf953271c9d20590b3a21900c820",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

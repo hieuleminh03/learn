@@ -1,0 +1,23 @@
+{
+  "id": "axler-ladr4",
+  "kind": "file",
+  "title": "Linear Algebra Done Right, 4th ed. (Sheldon Axler)",
+  "domain": "math/linear-algebra",
+  "license": "CC-BY-NC-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:46.625Z",
+  "urls": [
+    "https://linear.axler.net/LADR4e.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://linear.axler.net/LADR4e.pdf",
+      "final_url": "https://linear.axler.net/LADR4e.pdf",
+      "path": "files/axler-ladr4/LADR4e.pdf",
+      "bytes": 2795242,
+      "sha256": "e0229e3028fd91e6d48d3e6141a641d9f1154b89fde2a39aecc5769babec8372",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

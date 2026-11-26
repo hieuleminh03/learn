@@ -1,0 +1,33 @@
+{
+  "id": "cp-algorithms",
+  "kind": "git",
+  "title": "Algorithms for Competitive Programming (cp-algorithms)",
+  "domain": "algorithms",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:24.591Z",
+  "urls": [
+    "https://github.com/cp-algorithms/cp-algorithms.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/cp-algorithms/cp-algorithms.git",
+      "final_url": null,
+      "path": "git/cp-algorithms",
+      "bytes": 5731889,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/cp-algorithms/cp-algorithms.git",
+  "git": {
+    "commit": "9392ad98aabadd2bc2feab65b91881918dfe560e",
+    "commit_date": "2026-11-19T22:55:06+09:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Attribution-ShareAlike 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and\ndoes not prov"
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "id": "aosa",
+  "kind": "index",
+  "title": "The Architecture of Open Source Applications (vol. 1, vol. 2, POSA)",
+  "domain": "system-design",
+  "license": "CC-BY-3.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:48:46.579Z",
+  "urls": [
+    "https://aosabook.org/en/index.html"
+  ],
+  "items": [
+    {
+      "url": "https://aosabook.org/en/index.html",
+      "final_url": "https://aosabook.org/en/index.html",
+      "path": "web/aosa/_index.html",
+      "bytes": 26181,
+      "sha256": "ef1c1fc2ad2453b88964aaa977cb5b104a575b9467428825ecaf762db06f7c52",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/intro1.html",
+      "final_url": "https://aosabook.org/en/v1/intro1.html",
+      "path": "web/aosa/en/v1/intro1.html",
+      "bytes": 25765,
+      "sha256": "737a03de058e050c96abf22a53533d8ba981dfd9c8ea50000fa52cbd80ee353f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/asterisk.html",
+      "final_url": "https://aosabook.org/en/v1/asterisk.html",
+      "path": "web/aosa/en/v1/asterisk.html",
+      "bytes": 37234,
+      "sha256": "c55760e6bbd7c6d8a146f56badcc623c846bbca582efb3c1731c1489c7a6b7d1",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/audacity.html",
+      "final_url": "https://aosabook.org/en/v1/audacity.html",
+      "path": "web/aosa/en/v1/audacity.html",
+      "bytes": 41606,
+      "sha256": "7672537a30039b0177837e17cbac717df35bd1e4fe820226f26aa4879814adee",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/bash.html",
+      "final_url": "https://aosabook.org/en/v1/bash.html",
+      "path": "web/aosa/en/v1/bash.html",
+      "bytes": 51089,
+      "sha256": "a8545d6ea4b709cc17b7f2fc9e8dfff5637a628a323d7bd077bd94195fb38955",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/bdb.html",
+      "final_url": "https://aosabook.org/en/v1/bdb.html",
+      "path": "web/aosa/en/v1/bdb.html",
+      "bytes": 73580,
+      "sha256": "320145d134e8f197e3a7f260677b60fc909692f0adeee0f62d97dbbb3d280dda",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/cmake.html",
+      "final_url": "https://aosabook.org/en/v1/cmake.html",
+      "path": "web/aosa/en/v1/cmake.html",
+      "bytes": 28250,
+      "sha256": "3ad9ea1aea2ef0c790fbba47d1fd9eb7122e5520a2cd0de82250462d96d66850",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/eclipse.html",
+      "final_url": "https://aosabook.org/en/v1/eclipse.html",
+      "path": "web/aosa/en/v1/eclipse.html",
+      "bytes": 59016,
+      "sha256": "c97443fc289b410ff3dc7936fd691afd945043f6ef09ecb572962edb9d66ec3e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/graphite.html",
+      "final_url": "https://aosabook.org/en/v1/graphite.html",
+      "path": "web/aosa/en/v1/graphite.html",
+      "bytes": 34238,
+      "sha256": "c0aa0ca5a0c3f6b4c559f29814f9d82d605242bcd558bc7a3c6c1696cf05ad7f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/hdfs.html",
+      "final_url": "https://aosabook.org/en/v1/hdfs.html",
+      "path": "web/aosa/en/v1/hdfs.html",
+      "bytes": 46181,
+      "sha256": "b0eced55186378d2326b6251305f2b9286d036fb6b2d8c9cdeb4df1c50b22387",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/integration.html",
+      "final_url": "https://aosabook.org/en/v1/integration.html",
+      "path": "web/aosa/en/v1/integration.html",
+      "bytes": 38847,
+      "sha256": "3b87a835c9725224f55bf71dfc9fb3cbe30b8cb29595c161a49a7fd61e5f1a0c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/jitsi.html",
+      "final_url": "https://aosabook.org/en/v1/jitsi.html",
+      "path": "web/aosa/en/v1/jitsi.html",
+      "bytes": 40892,
+      "sha256": "b92ebfe2adc1eb18d1455c13d4c53f3b7e3295545c67e45903d6c939052455b2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/llvm.html",
+      "final_url": "https://aosabook.org/en/v1/llvm.html",
+      "path": "web/aosa/en/v1/llvm.html",
+      "bytes": 48699,
+      "sha256": "45a4e406d7e480f0889e2da8a7533c5953fd49b786022676498dd6de350a3d9b",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/mercurial.html",
+      "final_url": "https://aosabook.org/en/v1/mercurial.html",
+      "path": "web/aosa/en/v1/mercurial.html",
+      "bytes": 43972,
+      "sha256": "83cde45f29fcff038d1d77df90a383f5544049b49e6be82a988df6a2c21c5840",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/nosql.html",
+      "final_url": "https://aosabook.org/en/v1/nosql.html",
+      "path": "web/aosa/en/v1/nosql.html",
+      "bytes": 70105,
+      "sha256": "3101815889c772c383654e4882bd29eaa626e940eefd1bd847ed0176ef7c4f1b",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/packaging.html",
+      "final_url": "https://aosabook.org/en/v1/packaging.html",
+      "path": "web/aosa/en/v1/packaging.html",
+      "bytes": 59941,
+      "sha256": "a9b4c95262c3f76e76eb0d135f119e032541fc73ced676dd9c425fc08324a34a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/riak.html",
+      "final_url": "https://aosabook.org/en/v1/riak.html",
+      "path": "web/aosa/en/v1/riak.html",
+      "bytes": 54727,
+      "sha256": "a58ff89e36418e5aa2fb4472a4578192df31ba890f45afdb01406f74817073f4",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/selenium.html",
+      "final_url": "https://aosabook.org/en/v1/selenium.html",
+      "path": "web/aosa/en/v1/selenium.html",
+      "bytes": 80693,
+      "sha256": "5d379430d32cdf67d72d039a3a4b4b26fdfb6f9401cdc4a6e49651fc17aa9e96",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/sendmail.html",
+      "final_url": "https://aosabook.org/en/v1/sendmail.html",
+      "path": "web/aosa/en/v1/sendmail.html",
+      "bytes": 74427,
+      "sha256": "e5cb290675c989e1d88ad17dfa44d477ab22f654bc1d2abc9c8080db9e039e2d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/snowflock.html",
+      "final_url": "https://aosabook.org/en/v1/snowflock.html",
+      "path": "web/aosa/en/v1/snowflock.html",
+      "bytes": 38017,
+      "sha256": "644d8ded7797c916285d9e4fdd93455d5c389517ad6f96d202dec31d5168d495",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/socialcalc.html",
+      "final_url": "https://aosabook.org/en/v1/socialcalc.html",
+      "path": "web/aosa/en/v1/socialcalc.html",
+      "bytes": 42809,
+      "sha256": "32e44846f1c04a0036ab2c6d57d35a6384f1ccbe90184a4a5454da262a50a2fc",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/telepathy.html",
+      "final_url": "https://aosabook.org/en/v1/telepathy.html",
+      "path": "web/aosa/en/v1/telepathy.html",
+      "bytes": 58447,
+      "sha256": "3218f2f99313e40b4f76c677e43ba5d3e9715f54502dfa851f96ccba000c2843",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/thousandparsec.html",
+      "final_url": "https://aosabook.org/en/v1/thousandparsec.html",
+      "path": "web/aosa/en/v1/thousandparsec.html",
+      "bytes": 59797,
+      "sha256": "50e1e0b55503a6c181f7407b5d098b0cf5ea8e576d2c927b4256b55a5a688396",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/violet.html",
+      "final_url": "https://aosabook.org/en/v1/violet.html",
+      "path": "web/aosa/en/v1/violet.html",
+      "bytes": 35007,
+      "sha256": "8cecc06b193c775f7f63a23d272dfca3fd4078d2075959cc5952eae60be21fe2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/vistrails.html",
+      "final_url": "https://aosabook.org/en/v1/vistrails.html",
+      "path": "web/aosa/en/v1/vistrails.html",
+      "bytes": 63749,
+      "sha256": "9854495007a40c36a36deea66238f368bf61f43b12b0e48e1ec2837b43addb0f",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/vtk.html",
+      "final_url": "https://aosabook.org/en/v1/vtk.html",
+      "path": "web/aosa/en/v1/vtk.html",
+      "bytes": 47316,
+      "sha256": "3b2e3e64a1a9ac832bfb9d82df2da8da171d4ba96fa6b068e771dc533b765803",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/wesnoth.html",
+      "final_url": "https://aosabook.org/en/v1/wesnoth.html",
+      "path": "web/aosa/en/v1/wesnoth.html",
+      "bytes": 27789,
+      "sha256": "43c1b3364e41c0522acb585d99b856b225fa07c154a754e07c02d98f77319c70",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v1/bib1.html",
+      "final_url": "https://aosabook.org/en/v1/bib1.html",
+      "path": "web/aosa/en/v1/bib1.html",
+      "bytes": 9980,
+      "sha256": "858f4ed3aa5298f3ca2fc54b84abc72f2adea0eebe742a458ae7f13df1ddf306",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/intro2.html",
+      "final_url": "https://aosabook.org/en/v2/intro2.html",
+      "path": "web/aosa/en/v2/intro2.html",
+      "bytes": 21855,
+      "sha256": "80e9fe8b272ae6ce8a9558c3174763b14806dbc10f30c786dffc19e81a330701",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/distsys.html",
+      "final_url": "https://aosabook.org/en/v2/distsys.html",
+      "path": "web/aosa/en/v2/distsys.html",
+      "bytes": 54413,
+      "sha256": "e68f3105fc923afd8f151dc40b192b02914bc0d27587428d076277259f9bae70",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/ffreleng.html",
+      "final_url": "https://aosabook.org/en/v2/ffreleng.html",
+      "path": "web/aosa/en/v2/ffreleng.html",
+      "bytes": 48349,
+      "sha256": "b3c82ed6d34d005ced9b64a44185a6e193569b457c7dee1751b558ab6059e148",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/freertos.html",
+      "final_url": "https://aosabook.org/en/v2/freertos.html",
+      "path": "web/aosa/en/v2/freertos.html",
+      "bytes": 40220,
+      "sha256": "5405d0aadc90c3c4668be22f625b395c79bc95de51e8c26f2b6cf2cab99503d7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/gdb.html",
+      "final_url": "https://aosabook.org/en/v2/gdb.html",
+      "path": "web/aosa/en/v2/gdb.html",
+      "bytes": 44478,
+      "sha256": "e80d043ca629a8c7c013fd2b52867d323479bdc10011cf08e2c44ad999f239a0",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/ghc.html",
+      "final_url": "https://aosabook.org/en/v2/ghc.html",
+      "path": "web/aosa/en/v2/ghc.html",
+      "bytes": 78923,
+      "sha256": "dd4f950845079ded19e2609d1a35a1c806949719fc0aced5afed895275899906",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/git.html",
+      "final_url": "https://aosabook.org/en/v2/git.html",
+      "path": "web/aosa/en/v2/git.html",
+      "bytes": 31255,
+      "sha256": "f64ebfd8ef993f346e81d7f42fed7eebca642b738af6c78bf9e6cb4b627c38e2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/gpsd.html",
+      "final_url": "https://aosabook.org/en/v2/gpsd.html",
+      "path": "web/aosa/en/v2/gpsd.html",
+      "bytes": 39907,
+      "sha256": "d7f7d7aed5aec290eeef7eb01d44e34871f6aceaeb3c543dee06c23831e06754",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/ironlang.html",
+      "final_url": "https://aosabook.org/en/v2/ironlang.html",
+      "path": "web/aosa/en/v2/ironlang.html",
+      "bytes": 44349,
+      "sha256": "8d07fe76d914e25f3c910b480503229ac9b76c529958fa133080648a46377491",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/itk.html",
+      "final_url": "https://aosabook.org/en/v2/itk.html",
+      "path": "web/aosa/en/v2/itk.html",
+      "bytes": 64633,
+      "sha256": "2813324f62584c13d6487d23a0977c7c9429a923d37f32fdf17a8329c2b14474",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/mailman.html",
+      "final_url": "https://aosabook.org/en/v2/mailman.html",
+      "path": "web/aosa/en/v2/mailman.html",
+      "bytes": 51549,
+      "sha256": "8490fa419b3be9d1bab6e2ef2d5c859a24ea45addbb95f180c9de2ffad59a05d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/matplotlib.html",
+      "final_url": "https://aosabook.org/en/v2/matplotlib.html",
+      "path": "web/aosa/en/v2/matplotlib.html",
+      "bytes": 42553,
+      "sha256": "044be803c4aa66f283a8e65b9c39acdb2ef84596d80bd9cb636cfc9c69107efe",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/mediawiki.html",
+      "final_url": "https://aosabook.org/en/v2/mediawiki.html",
+      "path": "web/aosa/en/v2/mediawiki.html",
+      "bytes": 56990,
+      "sha256": "06ffe24dbe01611acf0b7bba3cda8b21a0a9f1ba35adf565deaa6363f6e8a61a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/moodle.html",
+      "final_url": "https://aosabook.org/en/v2/moodle.html",
+      "path": "web/aosa/en/v2/moodle.html",
+      "bytes": 45796,
+      "sha256": "9f199dec71f6297ba15717236fd5d6753b03aef862ce856dd66598575c8ada42",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/nginx.html",
+      "final_url": "https://aosabook.org/en/v2/nginx.html",
+      "path": "web/aosa/en/v2/nginx.html",
+      "bytes": 49649,
+      "sha256": "9a9ca5b54f21d263734bd4a2f91183f23eb66516111631e03ee00e349d92677a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/openmpi.html",
+      "final_url": "https://aosabook.org/en/v2/openmpi.html",
+      "path": "web/aosa/en/v2/openmpi.html",
+      "bytes": 43422,
+      "sha256": "485fbe5b2102802a8f8d143a4a453b29e9a1d8c1599ab73e4465c4fb174c0de8",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/oscar.html",
+      "final_url": "https://aosabook.org/en/v2/oscar.html",
+      "path": "web/aosa/en/v2/oscar.html",
+      "bytes": 40842,
+      "sha256": "ccb4d8574832b9b5dd1d7d79152751d0513233f738d0bf5e95b3ab91f39f037e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/pjs.html",
+      "final_url": "https://aosabook.org/en/v2/pjs.html",
+      "path": "web/aosa/en/v2/pjs.html",
+      "bytes": 56458,
+      "sha256": "763d9050199bff3383fef206d2fe99bfcbb4c4e2ab438227eac27205bec0b97d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/puppet.html",
+      "final_url": "https://aosabook.org/en/v2/puppet.html",
+      "path": "web/aosa/en/v2/puppet.html",
+      "bytes": 37588,
+      "sha256": "ebe3f9cbe04ae8eee0c2ea7343fd2b5586fc92fc0d2ca1891ca9588e065d8d31",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/pypy.html",
+      "final_url": "https://aosabook.org/en/v2/pypy.html",
+      "path": "web/aosa/en/v2/pypy.html",
+      "bytes": 36264,
+      "sha256": "06956c02a219c582fb92bda1ac10f2c9c0bd5f67099bd8dc8aa3c379303dcead",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/sqlalchemy.html",
+      "final_url": "https://aosabook.org/en/v2/sqlalchemy.html",
+      "path": "web/aosa/en/v2/sqlalchemy.html",
+      "bytes": 63765,
+      "sha256": "7b377dfa2453b6e2630c77e98a21e761166e66ad43a08dbb56b250f215a5ea49",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/twisted.html",
+      "final_url": "https://aosabook.org/en/v2/twisted.html",
+      "path": "web/aosa/en/v2/twisted.html",
+      "bytes": 40912,
+      "sha256": "fc9f4319ad89f459c62765d135433a6ecabc06ad5094fa8e27903f2f417b7d12",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/yesod.html",
+      "final_url": "https://aosabook.org/en/v2/yesod.html",
+      "path": "web/aosa/en/v2/yesod.html",
+      "bytes": 46778,
+      "sha256": "5bff0b3f2ee623f1c26ee8610eca817d4357ff5ae2c68414ed5f3f32b553e5fe",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/yocto.html",
+      "final_url": "https://aosabook.org/en/v2/yocto.html",
+      "path": "web/aosa/en/v2/yocto.html",
+      "bytes": 35089,
+      "sha256": "d1d0961f891e0d516d149834207a83e339b8c4206d3fac897996bbbff27d1cc3",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/zeromq.html",
+      "final_url": "https://aosabook.org/en/v2/zeromq.html",
+      "path": "web/aosa/en/v2/zeromq.html",
+      "bytes": 42859,
+      "sha256": "637f3df22e735c03ba49491b01c1b420876ed089af9c3a388b7634820ac13f3c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/v2/bib2.html",
+      "final_url": "https://aosabook.org/en/v2/bib2.html",
+      "path": "web/aosa/en/v2/bib2.html",
+      "bytes": 6303,
+      "sha256": "f49060ea19eb549076073834262a9705687456c6dcc32b7db32fd380c4826c9c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/introduction.html",
+      "final_url": "https://aosabook.org/en/posa/introduction.html",
+      "path": "web/aosa/en/posa/introduction.html",
+      "bytes": 14683,
+      "sha256": "3ea7a7e8a1455d5c4681ef5e6197d80116a451076fd0a2dd4b8598bb8ab8fa94",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/high-performance-networking-in-chrome.html",
+      "final_url": "https://aosabook.org/en/posa/high-performance-networking-in-chrome.html",
+      "path": "web/aosa/en/posa/high-performance-networking-in-chrome.html",
+      "bytes": 67699,
+      "sha256": "c07d62ffa2c9ca2fada37d42acd8a77766f695166e6dc55d0c214a42ceb6a5af",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/from-socialcalc-to-ethercalc.html",
+      "final_url": "https://aosabook.org/en/posa/from-socialcalc-to-ethercalc.html",
+      "path": "web/aosa/en/posa/from-socialcalc-to-ethercalc.html",
+      "bytes": 27766,
+      "sha256": "8f939b32e172356b27d191c0a0ddfa0dcb0e60e3ce1cb099bdd0350df15a2eb4",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/ninja.html",
+      "final_url": "https://aosabook.org/en/posa/ninja.html",
+      "path": "web/aosa/en/posa/ninja.html",
+      "bytes": 33802,
+      "sha256": "edc95e34b0c571c3be69234fa45aa5883ed1369afa030717dc33ec58c3e7f7fc",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/parsing-xml-at-the-speed-of-light.html",
+      "final_url": "https://aosabook.org/en/posa/parsing-xml-at-the-speed-of-light.html",
+      "path": "web/aosa/en/posa/parsing-xml-at-the-speed-of-light.html",
+      "bytes": 59002,
+      "sha256": "6e1b95721a66f457511d4902e0bb209e1dc83291079cf7af8bc6076872f4ae20",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/memshrink.html",
+      "final_url": "https://aosabook.org/en/posa/memshrink.html",
+      "path": "web/aosa/en/posa/memshrink.html",
+      "bytes": 38438,
+      "sha256": "f11dcb2be19d320b42964263190327b70a450cee687c0ab0f02b6a354d259c3a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/applying-optimization-principle-patterns-to-component-deployment-and-configuration-tools.html",
+      "final_url": "https://aosabook.org/en/posa/applying-optimization-principle-patterns-to-component-deployment-and-configuration-tools.html",
+      "path": "web/aosa/en/posa/applying-optimization-principle-patterns-to-component-deployment-and-configuration-tools.html",
+      "bytes": 85819,
+      "sha256": "ebb5aca090ece9966bebf9e85f96419213ba7945194ce568d0f306e19939103a",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/infinispan.html",
+      "final_url": "https://aosabook.org/en/posa/infinispan.html",
+      "path": "web/aosa/en/posa/infinispan.html",
+      "bytes": 30008,
+      "sha256": "affe29d4f9e6cb1cd0f124a45a8066c75801abbcbe2549ea65d02a4d6e4dee3e",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/talos.html",
+      "final_url": "https://aosabook.org/en/posa/talos.html",
+      "path": "web/aosa/en/posa/talos.html",
+      "bytes": 22460,
+      "sha256": "4aef3a0999007be2f1592e81484353e0b93b02a1915b654fd3561a2c4f3f2393",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/zotonic.html",
+      "final_url": "https://aosabook.org/en/posa/zotonic.html",
+      "path": "web/aosa/en/posa/zotonic.html",
+      "bytes": 54425,
+      "sha256": "98a1fff87c49af61dbb336357ba89386ce067e36b02114946d43e85f611e12e2",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/secrets-of-mobile-network-performance.html",
+      "final_url": "https://aosabook.org/en/posa/secrets-of-mobile-network-performance.html",
+      "path": "web/aosa/en/posa/secrets-of-mobile-network-performance.html",
+      "bytes": 32891,
+      "sha256": "2527f99349d1c141ca6bb93e729efcc72a1cffa4fcdab8100ada93db86e6fab0",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/warp.html",
+      "final_url": "https://aosabook.org/en/posa/warp.html",
+      "path": "web/aosa/en/posa/warp.html",
+      "bytes": 53245,
+      "sha256": "b1582498f97761abb255f8ba4d6d954f091618ca155a4f4240f4dad0c04a9702",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://aosabook.org/en/posa/working-with-big-data-in-bioinformatics.html",
+      "final_url": "https://aosabook.org/en/posa/working-with-big-data-in-bioinformatics.html",
+      "path": "web/aosa/en/posa/working-with-big-data-in-bioinformatics.html",
+      "bytes": 50061,
+      "sha256": "a116b375bd1652156d9803384bd947a03ab53341aec248742a6e6bef64713178",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 66
+}

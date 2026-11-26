@@ -1,0 +1,33 @@
+{
+  "id": "cs231n-notes",
+  "kind": "git",
+  "title": "CS231n course notes (Stanford)",
+  "domain": "deep-learning",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:44.478Z",
+  "urls": [
+    "https://github.com/cs231n/cs231n.github.io.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/cs231n/cs231n.github.io.git",
+      "final_url": null,
+      "path": "git/cs231n-notes",
+      "bytes": 249135109,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/cs231n/cs231n.github.io.git",
+  "git": {
+    "commit": "8ec57ccfc32379ae4b37c45de949af359673f92f",
+    "commit_date": "2026-05-14T16:39:54-07:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "The MIT License (MIT)\n\nCopyright (c) 2015 Andrej Karpathy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Softwa"
+  }
+}

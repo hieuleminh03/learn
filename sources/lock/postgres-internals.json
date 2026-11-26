@@ -1,0 +1,634 @@
+{
+  "id": "postgres-internals",
+  "kind": "index",
+  "title": "Internals of PostgreSQL",
+  "domain": "cs-fundamentals",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:04:30.287Z",
+  "urls": [
+    "https://www.interdb.jp/pg/"
+  ],
+  "items": [
+    {
+      "url": "https://www.interdb.jp/pg/",
+      "final_url": "https://www.interdb.jp/pg/",
+      "path": "web/postgres-internals/_index.html",
+      "bytes": 47212,
+      "sha256": "1425832f0b77f91b938b47715f170b4a17df97dbb21b70093287b130976acf8f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql01/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql01/index.html",
+      "path": "web/postgres-internals/pg/pgsql01/index.html",
+      "bytes": 26855,
+      "sha256": "f5732ae4c9e4b78b7079d1601e8e27fdfa6920516588a4d18cdf90cd21af08af",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/05.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/05.html",
+      "path": "web/postgres-internals/pg/pgsql08/05.html",
+      "bytes": 73213,
+      "sha256": "eccfd003c0039da1bc2c3877201610b7085a7ba220584a41cfead1a86804e9fe",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/index.html",
+      "path": "web/postgres-internals/pg/pgsql12/index.html",
+      "bytes": 31712,
+      "sha256": "504193d5e476858e5d7c937aaab2b5e323108c3a90a61242cef46c76c474101d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql11/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql11/02.html",
+      "path": "web/postgres-internals/pg/pgsql11/02.html",
+      "bytes": 56630,
+      "sha256": "56ce1bfbe6c1b095cacbfb923502afb5526901a6dae90a2cf089f30926bd99a0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql11/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql11/04.html",
+      "path": "web/postgres-internals/pg/pgsql11/04.html",
+      "bytes": 56503,
+      "sha256": "cc768485fc7e2c1f2d04addc6a3027c7d5d9b04ed4230c0f5e030c9b36347613",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/07.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/07.html",
+      "path": "web/postgres-internals/pg/pgsql03/07.html",
+      "bytes": 98608,
+      "sha256": "3c80aa33dca064661bde137f0ea374f4c15746c3c072d12f8198229e8ca4cbcd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql10/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql10/04.html",
+      "path": "web/postgres-internals/pg/pgsql10/04.html",
+      "bytes": 40321,
+      "sha256": "a844ceff2b9db6ac771a480b4ae1cf59a4797a7fa46a3a64399b892c0ff5c82d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/07.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/07.html",
+      "path": "web/postgres-internals/pg/pgsql12/07.html",
+      "bytes": 47581,
+      "sha256": "755f4cecb74e3166c4e94e1ee8995e6bab7df5767b9c1466540e20a32b85c91c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/06.html",
+      "path": "web/postgres-internals/pg/pgsql06/06.html",
+      "bytes": 44752,
+      "sha256": "7e80442ec528c6586feba87cadb8ab2b4f62c30a703899f014fe91527a4fb4c8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/04.html",
+      "path": "web/postgres-internals/pg/pgsql03/04.html",
+      "bytes": 77885,
+      "sha256": "8b4832dff3b6fa91036beb2d720b45ecb1185863a38f6202437bfe0e00129da9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/index.html",
+      "path": "web/postgres-internals/pg/pgsql08/index.html",
+      "bytes": 27678,
+      "sha256": "c7e49748dd58f9fdce613a056784947c4116dc0e86d58c35a0f28cfd894d8fc6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/04.html",
+      "path": "web/postgres-internals/pg/pgsql08/04.html",
+      "bytes": 58113,
+      "sha256": "9352154eb4aa669f701e2d42bf6db48577dafd684106c136c227852a6c8dac87",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql01/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql01/03.html",
+      "path": "web/postgres-internals/pg/pgsql01/03.html",
+      "bytes": 52544,
+      "sha256": "8c78cd5192b0021f9d3aa73026c9a99eb4a1424d4dc2c69ce4498bb62b530349",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/06.html",
+      "path": "web/postgres-internals/pg/pgsql08/06.html",
+      "bytes": 28689,
+      "sha256": "7bd954b99ba50fe52092bd8bc6723b8e24fc32648c8fd5303a4c4e97cf289369",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/02.html",
+      "path": "web/postgres-internals/pg/pgsql03/02.html",
+      "bytes": 180473,
+      "sha256": "09fbf2e760257cdaebf3381d351cbf753a210409628f49c5c388bdf49933577e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/01.html",
+      "path": "web/postgres-internals/pg/pgsql06/01.html",
+      "bytes": 41733,
+      "sha256": "4b033b0dc78c0bfce2d61f0f434646e942245d0ecc1e2b0750479a8e5e033fde",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/05.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/05.html",
+      "path": "web/postgres-internals/pg/pgsql09/05.html",
+      "bytes": 36382,
+      "sha256": "cde0242ce43e1fb82c9d8a3b75dc6ff7161d90a00b66c6f1ee1c315c55a20bda",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql11/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql11/03.html",
+      "path": "web/postgres-internals/pg/pgsql11/03.html",
+      "bytes": 41005,
+      "sha256": "53222dd4dcf7b8a258a04b0a09df2963e6bf7385fe318aae5de6c5012bab534b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/07.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/07.html",
+      "path": "web/postgres-internals/pg/pgsql09/07.html",
+      "bytes": 37080,
+      "sha256": "fa292b304dba5fbc47dac6ecca85242fffef58ec339b4c7aa2875a1748dd1483",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/06.html",
+      "path": "web/postgres-internals/pg/pgsql09/06.html",
+      "bytes": 64023,
+      "sha256": "b648a2020c1a2313917fbac163988ba73aea0f63631d784574509b842147b49e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql10/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql10/01.html",
+      "path": "web/postgres-internals/pg/pgsql10/01.html",
+      "bytes": 49185,
+      "sha256": "ae0d8a8eeab7c439de980a2632f55929a9c6ee16f750c8d7ef58b230ead2acf8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/09.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/09.html",
+      "path": "web/postgres-internals/pg/pgsql05/09.html",
+      "bytes": 43595,
+      "sha256": "5b5d8db0c809fee339288d03118d799b4212b85d8bd3efc4087aa151c1ab0f47",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/05.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/05.html",
+      "path": "web/postgres-internals/pg/pgsql06/05.html",
+      "bytes": 35358,
+      "sha256": "7756d9bfe0d148c50f7a2a1aaf203a7e2eff7f4a2140a1e9458316a4bf3fe776",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/index.html",
+      "path": "web/postgres-internals/pg/pgsql03/index.html",
+      "bytes": 28034,
+      "sha256": "7da271e9e5df3ffc3f78854e117f5bd39ab09e6f6119d33a96f5dd90345c2c86",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/09.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/09.html",
+      "path": "web/postgres-internals/pg/pgsql09/09.html",
+      "bytes": 31106,
+      "sha256": "11ba5f9fb185eaa32b17c8aa591779fcb13550caa1188c9122743ea992a7bbfe",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/05.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/05.html",
+      "path": "web/postgres-internals/pg/pgsql05/05.html",
+      "bytes": 33244,
+      "sha256": "6d420874ec771deff0e2d4b0277771e65e699dee5ea26f306e27a4a5dc2ebbe7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/10.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/10.html",
+      "path": "web/postgres-internals/pg/pgsql09/10.html",
+      "bytes": 29530,
+      "sha256": "5c022416ffc692a4d8b646193fb42e64d5e95d6e93b9cec38555447d5d8ba58e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql10/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql10/index.html",
+      "path": "web/postgres-internals/pg/pgsql10/index.html",
+      "bytes": 28197,
+      "sha256": "b5d3bc63ab96997e7e7f1dbc8eb42122205e178a3bf1c376876a174cd3f0a63c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/01.html",
+      "path": "web/postgres-internals/pg/pgsql09/01.html",
+      "bytes": 39495,
+      "sha256": "c268f9ac0db3bd32473452b0072ae10273b384f5bb7081fea417a08b02b51c5f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/index.html",
+      "path": "web/postgres-internals/pg/pgsql05/index.html",
+      "bytes": 32358,
+      "sha256": "a4d23c57af92750eb01573ec40e61291693589734e33075770560d0313afd698",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql04/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql04/02.html",
+      "path": "web/postgres-internals/pg/pgsql04/02.html",
+      "bytes": 107060,
+      "sha256": "ac3761f8b35f96abb6a10bb8b5944ee53f04d555b05823f9c78de5606a186f52",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql10/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql10/02.html",
+      "path": "web/postgres-internals/pg/pgsql10/02.html",
+      "bytes": 40592,
+      "sha256": "039b5c9bf75a32af4f3af233c9e5c0be957b2edb7df39e01fe80b5d0b034344b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql01/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql01/04.html",
+      "path": "web/postgres-internals/pg/pgsql01/04.html",
+      "bytes": 31823,
+      "sha256": "c1fd641bd362631465b6d9e7b3891661bbb65db458fa9254a9a9d99649c4ad2a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/03.html",
+      "path": "web/postgres-internals/pg/pgsql03/03.html",
+      "bytes": 179345,
+      "sha256": "75dc4bb066497fbcec9685d88e786f32be3b6e350f5061c838e620d6ccba16bb",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/01.html",
+      "path": "web/postgres-internals/pg/pgsql08/01.html",
+      "bytes": 34012,
+      "sha256": "dbe4009e2cee1dfd938979b45736161f9290aeeb5ae22d0ff07928c5391e9aaf",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql04/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql04/01.html",
+      "path": "web/postgres-internals/pg/pgsql04/01.html",
+      "bytes": 43058,
+      "sha256": "81c46ddfa8c809835323497941de70c130a81f540d785d226d838bc95890110a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/02.html",
+      "path": "web/postgres-internals/pg/pgsql09/02.html",
+      "bytes": 29815,
+      "sha256": "ae8354a7cfe540a50d18d38e24e086be8df8b3687ab684a4772c1d3e09a30702",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql02/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql02/index.html",
+      "path": "web/postgres-internals/pg/pgsql02/index.html",
+      "bytes": 27067,
+      "sha256": "d258e397245953a2387c2888fc29cea3fec62dc72edae03d9d017ccd7dd0e56c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql04/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql04/index.html",
+      "path": "web/postgres-internals/pg/pgsql04/index.html",
+      "bytes": 30302,
+      "sha256": "0838ccd492458d0c44faa1f9e9fa3dfb0f42baa0fe70780936c29900d677c46f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/index.html",
+      "path": "web/postgres-internals/pg/pgsql06/index.html",
+      "bytes": 27807,
+      "sha256": "e25051aaf20a478fd28c96fea042b90e7c0a7d9d2897870172ecf1b22080a323",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql07/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql07/index.html",
+      "path": "web/postgres-internals/pg/pgsql07/index.html",
+      "bytes": 26487,
+      "sha256": "cf9dbdd3604fb3eec953816565944e4de91b9813d4cf869ae644645c5e22bea9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/index.html",
+      "path": "web/postgres-internals/pg/pgsql09/index.html",
+      "bytes": 28804,
+      "sha256": "2e0af75c7094830b010a82b84b43271dff13036ab4ae7e39b472e056ad569b50",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql11/index.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql11/index.html",
+      "path": "web/postgres-internals/pg/pgsql11/index.html",
+      "bytes": 28022,
+      "sha256": "d52fae4659e2bb8ec27658a22f6467f9ab09d3f0ac3bb6a0245877f37f6fb800",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql01/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql01/01.html",
+      "path": "web/postgres-internals/pg/pgsql01/01.html",
+      "bytes": 29375,
+      "sha256": "df7c227f935651c3c42e25c32312ead8d05156905d632bb119b408c8982a36ab",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql01/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql01/02.html",
+      "path": "web/postgres-internals/pg/pgsql01/02.html",
+      "bytes": 48028,
+      "sha256": "99cee614b34be335537920742d45fa07e93e458aea5f89139be8d71758038a29",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql02/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql02/01.html",
+      "path": "web/postgres-internals/pg/pgsql02/01.html",
+      "bytes": 39055,
+      "sha256": "caf5c43137cf525674aa76237249b7ea519cda9df5688f327489dac4e44e9da1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql02/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql02/02.html",
+      "path": "web/postgres-internals/pg/pgsql02/02.html",
+      "bytes": 30134,
+      "sha256": "0466b097e6cb57b9cb93b52249560f4b05c2a4dc5f4dcacfb763404d333ac0a0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/01.html",
+      "path": "web/postgres-internals/pg/pgsql03/01.html",
+      "bytes": 70023,
+      "sha256": "a332c42cea044a499bbb4d844ed1d5958351a7b0638853cabc95796d8d65837a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql03/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql03/06.html",
+      "path": "web/postgres-internals/pg/pgsql03/06.html",
+      "bytes": 75470,
+      "sha256": "86d473f1d580e65f7941051758dfe466fca0886afd4e05992890c83f39d7a1f2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/01.html",
+      "path": "web/postgres-internals/pg/pgsql05/01.html",
+      "bytes": 29752,
+      "sha256": "e9d190584d845b56d7add02fd0b2f2b47052113c448e87d6aab446d1ce71dfcd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/02.html",
+      "path": "web/postgres-internals/pg/pgsql05/02.html",
+      "bytes": 32436,
+      "sha256": "8cfe4567282f84366c90a609ecfd28499fb653a3d015c5962043c1e01e66bf91",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/03.html",
+      "path": "web/postgres-internals/pg/pgsql05/03.html",
+      "bytes": 37799,
+      "sha256": "7cf6e78e17e1f6a048940cf3c9ea97b399f02cc6e1f2b2a2d7059d5d14081ada",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/04.html",
+      "path": "web/postgres-internals/pg/pgsql05/04.html",
+      "bytes": 29566,
+      "sha256": "0ddb994ef491d873a9a9b84f2889136823da461ce56bc4407f5bbd988538b25a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/06.html",
+      "path": "web/postgres-internals/pg/pgsql05/06.html",
+      "bytes": 39272,
+      "sha256": "ca854f45cfe540c5625fb60210e85ac99499614a6b152b65680178af5956cba9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/07.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/07.html",
+      "path": "web/postgres-internals/pg/pgsql05/07.html",
+      "bytes": 45669,
+      "sha256": "4593dbef6901bb6cb5f45f833bbf002fd28a514fdde68cc945f6d99a3fdd4536",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/08.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/08.html",
+      "path": "web/postgres-internals/pg/pgsql05/08.html",
+      "bytes": 53772,
+      "sha256": "87e395d808fdb0893e7c220a78009ebab901bea3e325c9d9df1742acf4c2a4d0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql05/10.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql05/10.html",
+      "path": "web/postgres-internals/pg/pgsql05/10.html",
+      "bytes": 29280,
+      "sha256": "fa4d92cd44efbb09923b70c240b91826f2defac18f57a75a540f0aef15619b46",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/02.html",
+      "path": "web/postgres-internals/pg/pgsql06/02.html",
+      "bytes": 28295,
+      "sha256": "8a643611539b644091052e277b5cdca8d96d4276ff86c8b55a23c9a92c04dccc",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/03.html",
+      "path": "web/postgres-internals/pg/pgsql06/03.html",
+      "bytes": 41244,
+      "sha256": "0a1d2c46b99fd39153c6bc8135f63122229814572b4cc854f5333fb0979ffa66",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql06/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql06/04.html",
+      "path": "web/postgres-internals/pg/pgsql06/04.html",
+      "bytes": 29283,
+      "sha256": "013abf45f7a65d3269ba8cd8029f3ea60ed2aa94b49c20df30854d0520ff3867",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql07/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql07/01.html",
+      "path": "web/postgres-internals/pg/pgsql07/01.html",
+      "bytes": 34740,
+      "sha256": "130d1ec08a29f50fc8d991f939dc9391ef7c12bd6cb471c42acab7c23ac45080",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql07/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql07/02.html",
+      "path": "web/postgres-internals/pg/pgsql07/02.html",
+      "bytes": 30778,
+      "sha256": "7bf413170aec8961ba7067293a490555ac3d6415be84a32dc6a08553b9b172d5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/02.html",
+      "path": "web/postgres-internals/pg/pgsql08/02.html",
+      "bytes": 46820,
+      "sha256": "af6844348f57d274ddbf402e0a9ebfc3da9e8351ec227c5eb092134b7ea19ed0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql08/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql08/03.html",
+      "path": "web/postgres-internals/pg/pgsql08/03.html",
+      "bytes": 30291,
+      "sha256": "2209429126c9e8648b3614b34668606539195e7c3c4378f6f19bfcdfa6bd1c70",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/03.html",
+      "path": "web/postgres-internals/pg/pgsql09/03.html",
+      "bytes": 32082,
+      "sha256": "0d6ee922e789d1f34bedcdf0376827d098c5a9184ac159165af58cb1cc36fc40",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/04.html",
+      "path": "web/postgres-internals/pg/pgsql09/04.html",
+      "bytes": 68214,
+      "sha256": "2ba277cc0ca1b02f1eb9138b5887aaf7cdf1c6d663a11f1704c712fb3a413cb4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql09/08.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql09/08.html",
+      "path": "web/postgres-internals/pg/pgsql09/08.html",
+      "bytes": 30539,
+      "sha256": "1d47fa8c85244fad09a7132d59dfeb50c24be80ae40536f95099e02b9ef111bc",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql10/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql10/03.html",
+      "path": "web/postgres-internals/pg/pgsql10/03.html",
+      "bytes": 37412,
+      "sha256": "75b6e3404ea0bfffa76f121d9a9c8b471088647fff61e606c300e5b9663cc4f3",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql11/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql11/01.html",
+      "path": "web/postgres-internals/pg/pgsql11/01.html",
+      "bytes": 31401,
+      "sha256": "a36479d8f66622331d17fcda3b6b5b808d7b646b7da865a876a7e40ce7292aea",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/01.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/01.html",
+      "path": "web/postgres-internals/pg/pgsql12/01.html",
+      "bytes": 60528,
+      "sha256": "fd72b79577724fddb4a44327a2935257bb399da5b7fe70652f494c6ba9e6c861",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/02.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/02.html",
+      "path": "web/postgres-internals/pg/pgsql12/02.html",
+      "bytes": 52145,
+      "sha256": "8a8fce886f159c61898fde90b14ca46d8d55ca5a3a55600e4bc049176455fa3f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/03.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/03.html",
+      "path": "web/postgres-internals/pg/pgsql12/03.html",
+      "bytes": 44416,
+      "sha256": "07a454e9ba8fe04d82ac919e4944eb6f0bd1df4dd171b9ff4d4426dd8ed67c36",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/04.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/04.html",
+      "path": "web/postgres-internals/pg/pgsql12/04.html",
+      "bytes": 57356,
+      "sha256": "28711305f308270a6b3fd2df74417ea5dff86b2748248e6ced8f18522a533244",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/05.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/05.html",
+      "path": "web/postgres-internals/pg/pgsql12/05.html",
+      "bytes": 54366,
+      "sha256": "86c343ca382f2b91b2abeffdc69304f25a9eafdca21bf994f43c7e57793c13d5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/06.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/06.html",
+      "path": "web/postgres-internals/pg/pgsql12/06.html",
+      "bytes": 47611,
+      "sha256": "5d685358b6cfde6bd6efa2a166ba5902bbd9635c4b0fb59b663db2b1817353c2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://www.interdb.jp/pg/pgsql12/08.html",
+      "final_url": "https://www.interdb.jp/pg/pgsql12/08.html",
+      "path": "web/postgres-internals/pg/pgsql12/08.html",
+      "bytes": 35444,
+      "sha256": "8c734ded8b3e817266b75aad96793866fc196bc6b1c8c550e0a4c45264868c80",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 76
+}

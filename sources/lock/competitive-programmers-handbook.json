@@ -1,0 +1,23 @@
+{
+  "id": "competitive-programmers-handbook",
+  "kind": "file",
+  "title": "Competitive Programmer's Handbook (Antti Laaksonen)",
+  "domain": "algorithms",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:28.132Z",
+  "urls": [
+    "https://cses.fi/book/book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://cses.fi/book/book.pdf",
+      "final_url": "https://cses.fi/book/book.pdf",
+      "path": "files/competitive-programmers-handbook/book.pdf",
+      "bytes": 1099959,
+      "sha256": "3a04509c7cc2bde6717907d52821c7dd159f92c3a73199f5f6664bf0218a947e",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

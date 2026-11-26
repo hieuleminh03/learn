@@ -1,0 +1,33 @@
+{
+  "id": "hf-smol-course",
+  "kind": "git",
+  "title": "Hugging Face smol course",
+  "domain": "llm",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:15:55.434Z",
+  "urls": [
+    "https://github.com/huggingface/smol-course.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/huggingface/smol-course.git",
+      "final_url": null,
+      "path": "git/hf-smol-course",
+      "bytes": 37879860,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/huggingface/smol-course.git",
+  "git": {
+    "commit": "b712705327d1204353a1209e991334d441b4de7e",
+    "commit_date": "2026-10-06T11:38:49+02:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCT"
+  }
+}

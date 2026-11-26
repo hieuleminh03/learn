@@ -1,0 +1,23 @@
+{
+  "id": "paper-dropout-2014",
+  "kind": "file",
+  "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
+  "domain": "papers/ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:19.655Z",
+  "urls": [
+    "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf",
+      "final_url": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf",
+      "path": "files/paper-dropout-2014/srivastava14a.pdf",
+      "bytes": 2869095,
+      "sha256": "9c196ccbe6c6a595a1adba6cd030d35f7c2e548bbf5e7f1278b0109d8dd9ebaa",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

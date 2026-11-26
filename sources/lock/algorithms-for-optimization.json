@@ -1,0 +1,23 @@
+{
+  "id": "algorithms-for-optimization",
+  "kind": "file",
+  "title": "Algorithms for Optimization (Kochenderfer & Wheeler)",
+  "domain": "math/optimization",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:42.057Z",
+  "urls": [
+    "https://drive.usercontent.google.com/download?id=1Rx7MAekKZbyNVc5B2MNfR0HXXIEJCksp&export=download&confirm=t"
+  ],
+  "items": [
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1Rx7MAekKZbyNVc5B2MNfR0HXXIEJCksp&export=download&confirm=t",
+      "final_url": "https://drive.usercontent.google.com/download?id=1Rx7MAekKZbyNVc5B2MNfR0HXXIEJCksp&export=download&confirm=t",
+      "path": "files/algorithms-for-optimization/optimization.pdf",
+      "bytes": 18967454,
+      "sha256": "874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}

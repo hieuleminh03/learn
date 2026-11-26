@@ -1,0 +1,30 @@
+{
+  "id": "distsys-class",
+  "kind": "git",
+  "title": "An introduction to distributed systems (Kyle Kingsbury)",
+  "domain": "distributed-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:16.244Z",
+  "urls": [
+    "https://github.com/aphyr/distsys-class.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/aphyr/distsys-class.git",
+      "final_url": null,
+      "path": "git/distsys-class",
+      "bytes": 144636,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/aphyr/distsys-class.git",
+  "git": {
+    "commit": "a32c879536c1595b3ea61044fef1350c56a13349",
+    "commit_date": "2025-03-18T11:48:56-05:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

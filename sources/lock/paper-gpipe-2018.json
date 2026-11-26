@@ -1,0 +1,23 @@
+{
+  "id": "paper-gpipe-2018",
+  "kind": "file",
+  "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:21:29.423Z",
+  "urls": [
+    "https://arxiv.org/pdf/1811.06965"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1811.06965",
+      "final_url": "https://arxiv.org/pdf/1811.06965",
+      "path": "files/paper-gpipe-2018/1811.06965.pdf",
+      "bytes": 539195,
+      "sha256": "697f257e85667829053707594800447f3a75482226ddb6eb24374905c5af6d44",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

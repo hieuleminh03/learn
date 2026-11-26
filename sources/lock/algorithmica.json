@@ -1,0 +1,30 @@
+{
+  "id": "algorithmica",
+  "kind": "git",
+  "title": "Algorithms for Modern Hardware",
+  "domain": "algorithms",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:27:50.264Z",
+  "urls": [
+    "https://github.com/algorithmica-org/algorithmica.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/algorithmica-org/algorithmica.git",
+      "final_url": null,
+      "path": "git/algorithmica",
+      "bytes": 18205579,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/algorithmica-org/algorithmica.git",
+  "git": {
+    "commit": "ed1945c3d2de8548b1c744d3161eb668703db808",
+    "commit_date": "2022-12-11T11:40:56+03:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

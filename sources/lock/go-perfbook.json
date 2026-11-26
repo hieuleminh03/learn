@@ -1,0 +1,30 @@
+{
+  "id": "go-perfbook",
+  "kind": "git",
+  "title": "Performance Optimization in Go",
+  "domain": "programming",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:56:14.677Z",
+  "urls": [
+    "https://github.com/dgryski/go-perfbook.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/dgryski/go-perfbook.git",
+      "final_url": null,
+      "path": "git/go-perfbook",
+      "bytes": 365518,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/dgryski/go-perfbook.git",
+  "git": {
+    "commit": "648834a9bd8a0ffe8202efaf40b6edd57cc17026",
+    "commit_date": "2022-01-05T06:13:12-08:00",
+    "branch": "master"
+  },
+  "license_detected": null
+}

@@ -1,0 +1,33 @@
+{
+  "id": "awesome-system-design-resources",
+  "kind": "git",
+  "title": "Awesome System Design Resources",
+  "domain": "system-design",
+  "license": "GPL-3.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:14.843Z",
+  "urls": [
+    "https://github.com/ashishps1/awesome-system-design-resources.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/ashishps1/awesome-system-design-resources.git",
+      "final_url": null,
+      "path": "git/awesome-system-design-resources",
+      "bytes": 3424946,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/ashishps1/awesome-system-design-resources.git",
+  "git": {
+    "commit": "58bf0b48badf1e6d62d1e3d024e9578ff809c95f",
+    "commit_date": "2026-11-01T15:06:11+05:30",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n Everyone is permitted to copy and "
+  }
+}

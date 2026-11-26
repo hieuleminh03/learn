@@ -1,0 +1,33 @@
+{
+  "id": "sicp",
+  "kind": "git",
+  "title": "Structure and Interpretation of Computer Programs (HTML5 edition)",
+  "domain": "programming",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:49.266Z",
+  "urls": [
+    "https://github.com/sarabander/sicp.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/sarabander/sicp.git",
+      "final_url": null,
+      "path": "git/sicp",
+      "bytes": 13696466,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/sarabander/sicp.git",
+  "git": {
+    "commit": "bda03f79d6e2e8899ac2b5ca6a3732210e290a79",
+    "commit_date": "2018-07-18T21:32:55+03:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "LICENSING TERMS\n\nThe HTML files of the book and illustrations in\ndirectory 'html/fig' are licensed under Creative Commons\nAttribution-ShareAlike 4.0 International License\n(http://creativecommons.org/l"
+  }
+}

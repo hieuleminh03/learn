@@ -1,0 +1,266 @@
+{
+  "id": "fowler-distributed-patterns",
+  "kind": "index",
+  "title": "Patterns of Distributed Systems",
+  "domain": "distributed-systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:02:35.838Z",
+  "urls": [
+    "https://martinfowler.com/articles/patterns-of-distributed-systems/"
+  ],
+  "items": [
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/",
+      "path": "web/fowler-distributed-patterns/_index.html",
+      "bytes": 26785,
+      "sha256": "b7febd9321607fbc149fa9eecda1c05bbe0f52468a54814bff79ddc6de9daf23",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/clock-bound-wait.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/clock-bound-wait.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/clock-bound-wait.html",
+      "bytes": 16584,
+      "sha256": "1adac5369a1eca394f7637e95ac1eebabdbab822858f6331470f2285edb05434",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/consistent-core.html",
+      "bytes": 14076,
+      "sha256": "1fb4cc32b48b3a3684d650098c7cd80c26ea990b776c216a36ab5512522f19e9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/emergent-leader.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/emergent-leader.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/emergent-leader.html",
+      "bytes": 13971,
+      "sha256": "ae0a996433a97ad9ee1ebd3723a9dda79925e3f34489cf94a9c06aecbf11fae4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/fixed-partitions.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/fixed-partitions.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/fixed-partitions.html",
+      "bytes": 15745,
+      "sha256": "51c70d02eb481d540a47abaa9c410a390f2d05c6953cd01e09e761c50d1c4101",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/follower-reads.html",
+      "bytes": 13277,
+      "sha256": "787f78b464274687345f24a44adb9f7924b0b217ec6435ef1090981cd92e60f9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/generation-clock.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/generation-clock.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/generation-clock.html",
+      "bytes": 14334,
+      "sha256": "5d039ead166f2f363786f33727e09889160f1a52444b57dce727db097c68effd",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/gossip-dissemination.html",
+      "bytes": 13475,
+      "sha256": "697cc5428b2de730fc87da20a6e2938f0ba14e0711c68de3ecaabbb0244e5c86",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/heartbeat.html",
+      "bytes": 13442,
+      "sha256": "935ff419a07df4ec29a34aae410ecde86afaf9392ac84ecc573a3d1ff56b641b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/high-watermark.html",
+      "bytes": 14352,
+      "sha256": "a3364aa5e11f16e585c38901bb7c19e199f3a4fffce4504bb59de37e0ce7788a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/hybrid-clock.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/hybrid-clock.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/hybrid-clock.html",
+      "bytes": 15290,
+      "sha256": "e1f18d9cf08f781514b88101f0a977321d1a1ed7ee38f2c04c0e5551a662688f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/idempotent-receiver.html",
+      "bytes": 13502,
+      "sha256": "d6ad2f51dcaac9733617d185959480cbb9c7d5982bf7e903efd21269836387ad",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/key-range-partitions.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/key-range-partitions.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/key-range-partitions.html",
+      "bytes": 14445,
+      "sha256": "1ad47e1bcc1c566eddba98cfbcb728a8c4311ace1accd80d553925be7bb79646",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lamport-clock.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lamport-clock.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/lamport-clock.html",
+      "bytes": 14620,
+      "sha256": "eea0ce2c2d0c69562069139012b6607161542bb865b88bcf3794cdaa51fffa06",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/leader-follower.html",
+      "bytes": 13658,
+      "sha256": "0dc4b95bd7138be7bbc14682d0a024b3366634d3130bf5fe79a44fc933a01c2e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/lease.html",
+      "bytes": 13561,
+      "sha256": "e83ec47370ccee9027e6b8f0d763a5a0a3a6dd2d60cbbdadab7e35f74c10ea45",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/low-watermark.html",
+      "bytes": 13138,
+      "sha256": "e870ee379f9e0e44ab8ce51085f504f096c03febabff928b31adcd8c5d23d861",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/majority-quorum.html",
+      "bytes": 14490,
+      "sha256": "06d93adc248d9f8b69769bb2f9f9257985ddee337493723365a2854bdb2b76e6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/paxos.html",
+      "bytes": 14399,
+      "sha256": "42136c48bfa5633ce86f2fd89e70d5bc4703692cb651f6314379073f3716f8e8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/replicated-log.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/replicated-log.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/replicated-log.html",
+      "bytes": 13873,
+      "sha256": "1b4f4ead8fc952810855a22b6bfdf6961b6469b700177899a86629814d57fe71",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-batch.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-batch.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/request-batch.html",
+      "bytes": 13491,
+      "sha256": "2f2b772663695953233899f9699a1d70f1c67670a9580db7b534a2fef478a293",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-pipeline.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-pipeline.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/request-pipeline.html",
+      "bytes": 13807,
+      "sha256": "f0ee32ee0cd0a282338cf239eda647fa1cc267d88e5d0d24c3a9eaa793f71853",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-waiting-list.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-waiting-list.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/request-waiting-list.html",
+      "bytes": 14412,
+      "sha256": "efdcb87ee1ae9547ee2a7e94d4978c16f9575600824d6c60939de1152146ea1d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/segmented-log.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/segmented-log.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/segmented-log.html",
+      "bytes": 13010,
+      "sha256": "0027d210f47311451179b17eaad34e4326adc49220be0d3d884c5091d570a500",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/single-socket-channel.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/single-socket-channel.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/single-socket-channel.html",
+      "bytes": 13441,
+      "sha256": "9622c8025cb33dc92157d339a292f6f71d4ed196e4401aa9ffe7a42fdcf0f2f1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/singular-update-queue.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/singular-update-queue.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/singular-update-queue.html",
+      "bytes": 13913,
+      "sha256": "43798e66a5d84cb2022b51f5b0dd406fe3a7fcc4f407689b8eed27cf3a4fba7c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/state-watch.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/state-watch.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/state-watch.html",
+      "bytes": 13492,
+      "sha256": "95411c7708d64dbf8dad50786b908d4a81bda9463875f17a59837e3f7ea5759c",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/two-phase-commit.html",
+      "bytes": 14252,
+      "sha256": "ce3cf14a28365389be67317079f9ca1db54d7ef960c55d527c4827334e965b1a",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/version-vector.html",
+      "bytes": 13489,
+      "sha256": "cd4dd9041e73b4c1d4f5c9bae73d93f01098b554d5524b3443ffc19f73777709",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/versioned-value.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/versioned-value.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/versioned-value.html",
+      "bytes": 13152,
+      "sha256": "4de272ad8b21d12351701b7b7dad6e724fc29bdb1c33409a4d1fd1e970eeaded",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/write-ahead-log.html",
+      "final_url": "https://martinfowler.com/articles/patterns-of-distributed-systems/write-ahead-log.html",
+      "path": "web/fowler-distributed-patterns/articles/patterns-of-distributed-systems/write-ahead-log.html",
+      "bytes": 13298,
+      "sha256": "7195b75918c1d8ddea5cecdc8b3567c966eae69e2daa414e62f86e538cd79d73",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 30
+}

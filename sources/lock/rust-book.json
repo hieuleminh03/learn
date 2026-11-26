@@ -1,0 +1,33 @@
+{
+  "id": "rust-book",
+  "kind": "git",
+  "title": "The Rust Programming Language",
+  "domain": "programming",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:47.181Z",
+  "urls": [
+    "https://github.com/rust-lang/book.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/rust-lang/book.git",
+      "final_url": null,
+      "path": "git/rust-book",
+      "bytes": 16554331,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/rust-lang/book.git",
+  "git": {
+    "commit": "5c23042f85595490ad9f7412c4c6f57fe0b330d5",
+    "commit_date": "2026-11-19T14:46:12-05:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE-APACHE",
+    "text": "                              Apache License\n                        Version 2.0, January 2004\n                     http://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DIS"
+  }
+}

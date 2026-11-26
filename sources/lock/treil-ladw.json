@@ -1,0 +1,23 @@
+{
+  "id": "treil-ladw",
+  "kind": "file",
+  "title": "Linear Algebra Done Wrong (Sergei Treil)",
+  "domain": "math/linear-algebra",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:49.014Z",
+  "urls": [
+    "https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf",
+      "final_url": "https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf",
+      "path": "files/treil-ladw/LADW_2017-09-04.pdf",
+      "bytes": 1328389,
+      "sha256": "d4659dd7b1c1f9d6a8f78cda7a636354d191eb8a8cbd40f12042d59e83c4074f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

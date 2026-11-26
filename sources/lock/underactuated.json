@@ -1,0 +1,33 @@
+{
+  "id": "underactuated",
+  "kind": "git",
+  "title": "Underactuated Robotics (Russ Tedrake)",
+  "domain": "robotics",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:23.141Z",
+  "urls": [
+    "https://github.com/RussTedrake/underactuated.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/RussTedrake/underactuated.git",
+      "final_url": null,
+      "path": "git/underactuated",
+      "bytes": 46482758,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/RussTedrake/underactuated.git",
+  "git": {
+    "commit": "7c7f605ae9a80865428eb81890eccfd0fbf4a1c2",
+    "commit_date": "2026-11-23T21:15:31-05:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE.TXT",
+    "text": "All included code is licensed under the BSD 3-Clause License\r\nshown below. Where noted in the source code, some portions may \r\nbe subject to other permissive, non-viral licenses.\r\n\r\nCopyright 2018 Rus"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-internet-scale-services-2007",
+  "kind": "file",
+  "title": "On Designing and Deploying Internet-Scale Services (James Hamilton)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:26.670Z",
+  "urls": [
+    "https://www.usenix.org/legacy/event/lisa07/tech/full_papers/hamilton/hamilton.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/legacy/event/lisa07/tech/full_papers/hamilton/hamilton.pdf",
+      "final_url": "https://www.usenix.org/legacy/event/lisa07/tech/full_papers/hamilton/hamilton.pdf",
+      "path": "files/paper-internet-scale-services-2007/hamilton.pdf",
+      "bytes": 98347,
+      "sha256": "5544abdd55c15346d1103d28b31f16bbd7f683fd9fb89ed1554aac6b378d31d9",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

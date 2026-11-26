@@ -1,0 +1,23 @@
+{
+  "id": "paper-borg-2015",
+  "kind": "file",
+  "title": "Large-scale cluster management at Google with Borg",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:04.120Z",
+  "urls": [
+    "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43438.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43438.pdf",
+      "final_url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/43438.pdf",
+      "path": "files/paper-borg-2015/43438.pdf",
+      "bytes": 856540,
+      "sha256": "2fdacd3b69f8af91477412fc91d1d858a43e764929a4edb646bd517ededdad94",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

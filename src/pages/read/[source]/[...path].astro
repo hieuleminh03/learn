@@ -1,0 +1,551 @@
+---
+import 'katex/dist/katex.min.css';
+import AppShell from '../../../layouts/AppShell.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Count from '../../../components/Count.astro';
+import Icon from '../../../components/Icon.astro';
+import Kbd from '../../../components/Kbd.astro';
+import ProgressBar from '../../../components/ProgressBar.astro';
+import TocTree from '../../../components/TocTree.astro';
+import CardComposer from '../../../islands/CardComposer';
+import HighlightsLayer from '../../../islands/HighlightsLayer';
+import NotesPanel from '../../../islands/NotesPanel';
+import PdfViewer from '../../../islands/pdf/PdfViewer';
+import { docHref, getDoc, getDocs, getToc, getTocSlice, pathFromUrl, rawHref, splitDocPath } from '../../../lib/docs';
+import { problemForDoc } from '../../../lib/problems';
+import { getSource } from '../../../lib/registry';
+import { renderDoc } from '../../../lib/render';
+import { docKey, getQueueItem, listBookmarks, listNotes, sourceProgress } from '../../../lib/userdb';
+import { domainLabel, tally, tocCounts } from '../../../components/view';
+
+const src = getSource(Astro.params.source ?? '');
+if (!src) return new Response('Not found', { status: 404 });
+const docPath = pathFromUrl(Astro.url.pathname, `/read/${encodeURIComponent(src.id)}/`);
+if (!docPath) return Astro.redirect(`/s/${src.id}`);
+const doc = await renderDoc(src.id, docPath);
+if (!doc) return new Response('Not found', { status: 404 });
+
+const key = docKey(src.id, docPath);
+const ref = getDoc(src.id, docPath);
+const parentDoc = ref?.parent ? getDoc(src.id, ref.parent) : undefined;
+const toc = getTocSlice(src.id, docPath);
+const docs = getDocs(src.id);
+const rows = sourceProgress(src.id);
+const progress = new Map(rows.map((p) => [p.docKey.slice(src.id.length + 1), p]));
+const mine = progress.get(docPath);
+const counts = tocCounts(getToc(src.id), progress);
+const t = tally(
+  docs.map((d) => d.path),
+  progress,
+);
+const bookmarks = listBookmarks(key);
+const bookmarked = bookmarks.length > 0;
+const bookmarkId = bookmarks[0]?.id ?? '';
+const isQueued = Boolean(getQueueItem(key));
+const hasNote = listNotes({ docKey: key }).some((n) => n.body.trim().length > 0);
+const practiceProblem = problemForDoc(src.id, docPath);
+const render = doc.meta.render;
+const file = splitDocPath(docPath).file;
+const raw = rawHref(src.id, file);
+const isCode = render === 'ok' && (doc.meta.format === 'code' || doc.meta.format === 'text');
+const html = render === 'ok' ? doc.html : '';
+const srcTitle = src.title;
+const section = parentDoc && parentDoc.title !== srcTitle && parentDoc.title !== doc.title ? parentDoc : undefined;
+const meta = [
+  ...(doc.words > 0 ? [`~${Math.max(1, Math.round(doc.words / 230))} min read`, `${doc.words.toLocaleString('en')} words`] : []),
+  ...(docs.length > 1 && ref ? [`${ref.order + 1} / ${docs.length}`] : []),
+];
+const onPage = doc.headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const prevHref = doc.prev ? docHref(src.id, doc.prev.path) : undefined;
+const nextHref = doc.next ? docHref(src.id, doc.next.path) : undefined;
+const done = mine?.status === 'done';
+const isPdf = render === 'pdf';
+const single = docs.length === 1;
+const qPage = Number(Astro.url.searchParams.get('page'));
+const initialPage = Number.isInteger(qPage) && qPage >= 1 ? qPage : (mine?.position.page ?? 1);
+const FORMAT_NAME: Record<string, string> = { html: 'saved web page', asciidoc: 'AsciiDoc', rst: 'reStructuredText', pdf: 'PDF' };
+---
+
+<AppShell title={single ? doc.title : `${doc.title} · ${srcTitle}`} variant="reader">
+  <button slot="bar-start" type="button" class="icon-btn nav-toggle" data-nav-toggle aria-label="Contents (t)" title="Contents (t)">
+    <Icon name="sidebar" size={18} />
+  </button>
+  <div slot="bar" class="reader-bar">
+    <Breadcrumbs
+      items={[
+        { label: 'Library', href: '/library' },
+        ...(single ? [] : [{ label: srcTitle, href: `/s/${src.id}` }]),
+        ...(section ? [{ label: section.title, href: docHref(src.id, section.path) }] : []),
+        { label: doc.title },
+      ]}
+    />
+    <a class="icon-btn bar-back" href={`/s/${src.id}`} aria-label={`Back to ${srcTitle}`} title={srcTitle}>
+      <Icon name="caret-left" size={18} />
+    </a>
+    <span class="bar-title" aria-hidden="true">{doc.title}</span>
+  </div>
+  {!isPdf && <div slot="bar-bottom" class="read-progress" id="appReadBar" aria-hidden="true" />}
+
+  <div slot="actions" class="reader-actions">
+    <button
+      type="button"
+      class="icon-btn hide-sm"
+      data-act="done"
+      data-state={done ? 'done' : 'open'}
+      aria-pressed={done ? 'true' : 'false'}
+      aria-label={done ? 'Done (m to undo)' : 'Mark done (m)'}
+      title={done ? 'Done (m to undo)' : 'Mark done (m)'}
+    >
+      <Icon name="check-circle" size={18} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn hide-sm"
+      data-act="bookmark"
+      data-bookmark-id={String(bookmarkId)}
+      aria-pressed={bookmarked ? 'true' : 'false'}
+      aria-label={bookmarked ? 'Remove bookmark (b)' : 'Bookmark (b)'}
+      title={bookmarked ? 'Remove bookmark (b)' : 'Bookmark (b)'}
+    >
+      <Icon name="bookmark" size={18} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn hide-sm"
+      data-act="queue"
+      data-queued={isQueued ? 'true' : 'false'}
+      aria-pressed={isQueued ? 'true' : 'false'}
+      aria-label={isQueued ? 'Remove from Up Next queue (q)' : 'Pin to Up Next queue (q)'}
+      title={isQueued ? 'Remove from Up Next queue (q)' : 'Pin to Up Next queue (q)'}
+    >
+      <Icon name="pin" size={18} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn hide-sm"
+      data-act="offline"
+      data-offline="none"
+      aria-pressed="false"
+      aria-label="Save chapter offline"
+      title="Save chapter offline"
+    >
+      <Icon name="cloud-down" size={18} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      data-act="notes"
+      data-has-note={hasNote ? 'true' : undefined}
+      aria-label="Notes (n)"
+      title="Notes (n)"
+    >
+      <Icon name="note-pencil" size={18} />
+    </button>
+    <button type="button" class="icon-btn hide-sm" data-act="card" aria-label="New flashcard (c)" title="New flashcard (c)">
+      <Icon name="cards" size={18} />
+    </button>
+    {
+      !isPdf && (
+        <div class="prefs-wrap">
+          <button
+            type="button"
+            class="icon-btn"
+            data-prefs-toggle
+            aria-label="Reading settings"
+            aria-expanded="false"
+            aria-controls="appReaderPrefs"
+            title="Reading settings"
+          >
+            <Icon name="text-aa" size={18} />
+          </button>
+          <div class="popover overlay prefs-pop" id="appReaderPrefs" role="group" aria-label="Reading settings" hidden>
+            <div class="prefs-row">
+              <span class="label">Font</span>
+              <div class="tabs">
+                <button type="button" data-pref="readerFont" data-val="sans" aria-pressed="true">Sans</button>
+                <button type="button" data-pref="readerFont" data-val="serif" aria-pressed="false">Serif</button>
+              </div>
+            </div>
+            <div class="prefs-row">
+              <span class="label">Size</span>
+              <div class="tabs">
+                <button type="button" data-pref="readerSize" data-val="sm" aria-pressed="false">Compact</button>
+                <button type="button" data-pref="readerSize" data-val="md" aria-pressed="true">Default</button>
+                <button type="button" data-pref="readerSize" data-val="lg" aria-pressed="false">Relaxed</button>
+              </div>
+            </div>
+            <div class="prefs-row">
+              <span class="label">Width</span>
+              <div class="tabs">
+                <button type="button" data-pref="readerWidth" data-val="narrow" aria-pressed="false">68ch</button>
+                <button type="button" data-pref="readerWidth" data-val="normal" aria-pressed="true">76ch</button>
+                <button type="button" data-pref="readerWidth" data-val="wide" aria-pressed="false">Wide</button>
+              </div>
+            </div>
+            <div class="prefs-row">
+              <span class="label">Surface</span>
+              <div class="tabs">
+                <button type="button" data-pref="readingTheme" data-val="match" aria-pressed="true">Match theme</button>
+                <button type="button" data-pref="readingTheme" data-val="sepia" aria-pressed="false">Warm paper</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+    <button type="button" class="icon-btn hide-sm" data-act="focus" aria-pressed="false" aria-label="Focus mode (f)" title="Focus mode (f)">
+      <Icon name="corners-out" size={18} />
+    </button>
+    <span class="vsep hide-sm" aria-hidden="true"></span>
+    {
+      prevHref ? (
+        <a class="icon-btn hide-sm" href={prevHref} rel="prev" aria-label={`Previous: ${doc.prev!.title} ([)`} title={`Previous: ${doc.prev!.title} ([)`}>
+          <Icon name="arrow-left" size={18} />
+        </a>
+      ) : (
+        <span class="icon-btn hide-sm is-disabled" aria-hidden="true">
+          <Icon name="arrow-left" size={18} />
+        </span>
+      )
+    }
+    {
+      nextHref ? (
+        <a class="icon-btn hide-sm" href={nextHref} rel="next" aria-label={`Next: ${doc.next!.title} (])`} title={`Next: ${doc.next!.title} (])`}>
+          <Icon name="arrow-right" size={18} />
+        </a>
+      ) : (
+        <span class="icon-btn hide-sm is-disabled" aria-hidden="true">
+          <Icon name="arrow-right" size={18} />
+        </span>
+      )
+    }
+    {
+      onPage.length > 0 && (
+        <button type="button" class="icon-btn aside-toggle" data-aside-toggle aria-label="On this page" title="On this page">
+          <Icon name="list-bullets" size={18} />
+        </button>
+      )
+    }
+    <span class="vsep hide-sm" aria-hidden="true"></span>
+  </div>
+
+  <div
+    class={`reader${isPdf ? ' reader-pdf' : ''}${isPdf && docs.length <= 1 ? ' reader-solo' : ''}`}
+    id="appReader"
+    data-pdf={isPdf ? '' : undefined}
+    data-source-id={src.id}
+    data-source-title={srcTitle}
+    data-doc-key={key}
+    data-status={mine?.status ?? 'none'}
+    data-queued={isQueued ? '1' : '0'}
+    data-scroll={mine?.position.scroll ?? 0}
+    data-heading={mine?.position.heading ?? ''}
+    data-prev={prevHref}
+    data-next={nextHref}
+    data-title={doc.title}
+  >
+    <nav class="reader-nav" aria-label="Contents">
+      <div class="reader-nav-head">
+        <a class="src-title" href={`/s/${src.id}`}>{srcTitle}</a>
+        {
+          docs.length > 1 && (
+            <div class="nav-prog">
+              <Count done={t.done} total={t.total} />
+              <ProgressBar value={t.done} max={t.total} label="Docs done in this source" />
+            </div>
+          )
+        }
+      </div>
+      {
+        docs.length > 10 && (
+          <div class="nav-filter-wrap">
+            <input class="field nav-filter" type="search" placeholder="Filter contents…" aria-label="Filter contents" data-toc-filter autocomplete="off" />
+          </div>
+        )
+      }
+      <p class="label">Contents</p>
+      <div id="appNavTree">
+        {toc.length > 0 && <TocTree nodes={toc} sourceId={src.id} current={docPath} progress={progress} counts={counts} openAll={docs.length <= 24} />}
+      </div>
+      <ul class="tree" id="appNavSearch" role="list" hidden />
+    </nav>
+
+    {
+      isPdf ? (
+        <main class="pdf-stage">
+          <PdfViewer client:only="preact" src={raw} docKey={key} title={doc.title} initialPage={initialPage} />
+          <div class="pdf-more">
+            <button type="button" class="icon-btn pdf-more-btn" data-pdf-more aria-label="More PDF controls" aria-expanded="false" aria-controls="appPdfMorePop" title="Zoom, fit width, dark pages">
+              <Icon name="dots-three" size={18} />
+            </button>
+            <div class="pdf-more-pop overlay" id="appPdfMorePop" role="group" aria-label="PDF view" hidden>
+              <div class="pdf-more-zoom">
+                <span class="label">Zoom</span>
+                <button type="button" class="icon-btn bordered" data-proxy=".pdfv-zoom-out" aria-label="Zoom out">−</button>
+                <span class="mono pdf-more-level" data-zoom-level>—</span>
+                <button type="button" class="icon-btn bordered" data-proxy=".pdfv-zoom-in" aria-label="Zoom in">+</button>
+              </div>
+              <button type="button" class="btn btn-sm" data-proxy=".pdfv-fit">Fit width</button>
+              <button type="button" class="btn btn-sm" data-proxy=".pdfv-dark-toggle" data-mirror-pressed aria-pressed="false">Dark pages</button>
+              <button type="button" class="btn btn-sm" data-act="done">{done ? 'Marked done' : 'Mark done'}</button>
+              <button type="button" class="btn btn-sm" data-act="offline">Save PDF offline</button>
+            </div>
+          </div>
+        </main>
+      ) : (
+        <main class="reader-main">
+          <div class="reader-col">
+            <article class="doc-panel" data-format={doc.meta.format} data-render={render} data-doc-key={key}>
+              <header class="doc-head">
+                <p class="kicker">
+                  {single ? (
+                    <a href={`/s/${src.id}`}>
+                      {domainLabel(src.domain)} · {src.format}
+                    </a>
+                  ) : (
+                    <a href={`/s/${src.id}`}>{srcTitle}</a>
+                  )}
+                  {section && <> · {section.title}</>}
+                </p>
+                <h1 class="doc-title">{doc.title}</h1>
+                {meta.length > 0 && <p class="meta doc-meta">{meta.map((m) => <span>{m}</span>)}</p>}
+                {
+                  practiceProblem && (
+                    <div class="doc-practice">
+                      <a class="btn btn-sm" href={`/problems/${practiceProblem.id}`}>
+                        Practice problem <Icon name="arrow-right" />
+                      </a>
+                    </div>
+                  )
+                }
+                {
+                  onPage.length > 0 && (
+                    <details class="toc-dropdown">
+                      <summary>
+                        On this page <Icon name="caret-down" />
+                      </summary>
+                      <nav class="onpage" aria-label="On this page">
+                        <ul>
+                          {onPage.map((h) => (
+                            <li class={`d${h.depth}`}>
+                              <a href={`#${h.id}`}>{h.text}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    </details>
+                  )
+                }
+              </header>
+
+              {render === 'ok' && !isCode && <div class="prose" id="appDocBody" set:html={html} />}
+              {render === 'ok' && isCode && <div class="doc-code" id="appDocBody" set:html={html} />}
+              {
+                render === 'unsupported' && (
+                  <div class="state">
+                    <Icon name="file-text" size={18} />
+                    <div>
+                      <p class="state-title">This {FORMAT_NAME[doc.meta.format] ?? doc.meta.format} is not rendered in the reader yet.</p>
+                      <p>Open the stored file directly.</p>
+                      <div class="state-actions">
+                        <a class="btn" href={raw}>
+                          Open stored file
+                        </a>
+                      </div>
+                      <p class="meta state-path">sources/…/{file}</p>
+                    </div>
+                  </div>
+                )
+              }
+              {
+                render === 'error' && (
+                  <div class="notice notice-danger">
+                    <div>
+                      <strong>This document could not be rendered.</strong> The parser reported:
+                      <Fragment set:html={doc.html} />
+                      <p class="state-actions">
+                        <a class="btn btn-sm" href={raw}>
+                          Open raw file
+                        </a>
+                      </p>
+                    </div>
+                  </div>
+                )
+              }
+            </article>
+
+            <footer class="doc-foot">
+              {
+                doc.prev && (
+                  <a class="pager pager-prev" href={prevHref} rel="prev">
+                    <span class="kicker">
+                      <Icon name="arrow-left" /> Previous <Kbd k="[" />
+                    </span>
+                    <span class="pager-title">{doc.prev.title}</span>
+                  </a>
+                )
+              }
+              {
+                doc.next && (
+                  <a class="pager pager-next" href={nextHref} rel="next">
+                    <span class="kicker">
+                      <Kbd k="]" /> Next <Icon name="arrow-right" />
+                    </span>
+                    <span class="pager-title">{doc.next.title}</span>
+                  </a>
+                )
+              }
+              <div class="doc-foot-actions">
+                <a class="btn" href={raw}>
+                  Raw
+                </a>
+                {
+                  doc.next ? (
+                    <button type="button" class="btn btn-primary" data-act="done-next">
+                      Mark done &amp; next <Icon name="arrow-right" />
+                    </button>
+                  ) : (
+                    <button type="button" class="btn btn-primary" data-act="done-only">
+                      {done ? 'Done' : 'Mark done'}
+                    </button>
+                  )
+                }
+              </div>
+            </footer>
+          </div>
+        </main>
+      )
+    }
+
+    {!isPdf && (
+      <aside class="reader-aside" aria-label="On this page">
+        {
+          onPage.length > 0 && (
+            <>
+              <p class="label">On this page</p>
+              <nav class="onpage" id="appOnPage">
+                <ul>
+                  {onPage.map((h) => (
+                    <li class={`d${h.depth}`}>
+                      <a href={`#${h.id}`} data-id={h.id}>
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )
+        }
+      </aside>
+    )}
+  </div>
+
+  {/* Clean Mobile Bottom Reader Bar (<= 768px, non-PDF): single-thumb ergonomic chapter nav & study controls */}
+  {!isPdf && (
+    <div class="mobile-reader-bar" role="toolbar" aria-label="Reader actions">
+      <div class="mrb-group">
+        {
+          prevHref ? (
+            <a class="icon-btn" href={prevHref} rel="prev" aria-label="Previous chapter">
+              <Icon name="arrow-left" size={18} />
+            </a>
+          ) : (
+            <span class="icon-btn is-disabled" aria-hidden="true">
+              <Icon name="arrow-left" size={18} />
+            </span>
+          )
+        }
+        {
+          nextHref ? (
+            <a class="icon-btn" href={nextHref} rel="next" aria-label="Next chapter">
+              <Icon name="arrow-right" size={18} />
+            </a>
+          ) : (
+            <span class="icon-btn is-disabled" aria-hidden="true">
+              <Icon name="arrow-right" size={18} />
+            </span>
+          )
+        }
+        <span class="mrb-pct" id="appMobilePct">0%</span>
+      </div>
+      <div class="mrb-group">
+        <button type="button" class="icon-btn" data-act="done" data-state={done ? 'done' : 'open'} aria-pressed={done ? 'true' : 'false'} aria-label="Mark done">
+          <Icon name="check-circle" size={18} />
+        </button>
+        <button type="button" class="icon-btn" data-act="bookmark" data-bookmark-id={String(bookmarkId)} aria-pressed={bookmarked ? 'true' : 'false'} aria-label="Bookmark">
+          <Icon name="bookmark" size={18} />
+        </button>
+        <button type="button" class="icon-btn" data-act="queue" data-queued={isQueued ? 'true' : 'false'} aria-pressed={isQueued ? 'true' : 'false'} aria-label="Pin to queue">
+          <Icon name="pin" size={18} />
+        </button>
+        <button type="button" class="icon-btn" data-act="offline" data-offline="none" aria-pressed="false" aria-label="Save offline">
+          <Icon name="cloud-down" size={18} />
+        </button>
+        <button type="button" class="icon-btn" data-act="card" aria-label="Add flashcard">
+          <Icon name="cards" size={18} />
+        </button>
+      </div>
+    </div>
+  )}
+
+  <div class="scrim" id="appReaderScrim"></div>
+  <NotesPanel client:idle docKey={key} docTitle={doc.title} sourceTitle={srcTitle} paged={isPdf} initialPage={isPdf ? initialPage : undefined} />
+  <CardComposer client:idle defaultDocKey={key} defaultDocLabel={`${srcTitle} · ${doc.title}`} />
+  {!isPdf && render === 'ok' && !isCode && <HighlightsLayer client:idle docKey={key} docTitle={doc.title} sourceTitle={srcTitle} />}
+</AppShell>
+
+<style>
+  .doc-practice {
+    margin-top: 14px;
+  }
+  .state {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-panel);
+    color: var(--fg-2);
+    font-size: 15px;
+    max-width: 72ch;
+  }
+  .state > :global(.icon) {
+    margin-top: 2px;
+    color: var(--fg-3);
+  }
+  .state-title {
+    color: var(--fg);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .state-path {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--fg-3);
+    overflow-wrap: anywhere;
+  }
+  .notice :global(.render-error) {
+    margin-top: 8px;
+    white-space: pre-wrap;
+  }
+  .is-disabled {
+    opacity: 0.32;
+    pointer-events: none;
+  }
+  .reader-actions .vsep {
+    margin: 0 5px;
+  }
+</style>
+
+<script>
+  import '../../../islands/client/reader';
+  import '../../../islands/client/toc-lazy';
+  import '../../../islands/client/pdf-more';
+</script>

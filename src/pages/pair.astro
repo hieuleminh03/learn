@@ -1,0 +1,302 @@
+---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/geist/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+const nextRaw = Astro.url.searchParams.get('next') ?? '/';
+const safeNext = nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/';
+const tokenParam = Astro.url.searchParams.get('token') ?? '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0e0f11" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Pair device · learn</title>
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body>
+    <main class="pair-wrap" data-next={safeNext} data-token={tokenParam}>
+      <section class="pair-card" aria-labelledby="pair-title">
+        <header class="pair-head">
+          <span class="pair-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div>
+            <p class="pair-kicker">learn · sync</p>
+            <h1 id="pair-title" class="pair-title">Pair this device</h1>
+          </div>
+        </header>
+
+        <p class="pair-desc" id="pairStatus">
+          {
+            tokenParam
+              ? 'Verifying pairing link…'
+              : 'Enter the 6-character code shown on your PC under Sync → Pair phone.'
+          }
+        </p>
+
+        <form id="pairForm" class="pair-form" hidden={Boolean(tokenParam)} novalidate>
+          <label class="pair-field">
+            <span class="pair-label">Pairing code</span>
+            <input
+              id="pairCode"
+              name="code"
+              type="text"
+              inputmode="text"
+              autocomplete="one-time-code"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="7"
+              placeholder="A7K9X2"
+              required
+            />
+          </label>
+
+          <label class="pair-field">
+            <span class="pair-label">Device name</span>
+            <input id="pairName" name="deviceName" type="text" maxlength="80" placeholder="Galaxy A14 5G" />
+          </label>
+
+          <button id="pairSubmit" type="submit" class="pair-btn">Pair device</button>
+        </form>
+
+        <p id="pairError" class="pair-error" role="alert" hidden></p>
+
+        <footer class="pair-foot">
+          <span>Private LAN &amp; Tailscale only · session stored in an HttpOnly cookie.</span>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      const wrap = document.querySelector<HTMLElement>('.pair-wrap');
+      const form = document.getElementById('pairForm') as HTMLFormElement | null;
+      const codeInput = document.getElementById('pairCode') as HTMLInputElement | null;
+      const nameInput = document.getElementById('pairName') as HTMLInputElement | null;
+      const submitBtn = document.getElementById('pairSubmit') as HTMLButtonElement | null;
+      const statusEl = document.getElementById('pairStatus');
+      const errorEl = document.getElementById('pairError');
+
+      const nextUrl = wrap?.dataset.next || '/';
+      const urlToken = wrap?.dataset.token || '';
+
+      function guessDeviceName(): string {
+        const ua = navigator.userAgent || '';
+        const model = ua.match(/Android [^;]+;\s*([^)]+?)\s*(?:Build\/|\))/i)?.[1]?.trim();
+        if (model) return model.slice(0, 60);
+        if (/Android/i.test(ua)) return 'Android Phone';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/Windows/i.test(ua)) return 'Windows Browser';
+        if (/Mac/i.test(ua)) return 'Mac Browser';
+        return 'Mobile Device';
+      }
+
+      if (nameInput && !nameInput.value) {
+        nameInput.value = guessDeviceName();
+      }
+
+      function showError(msg: string) {
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.hidden = false;
+        }
+        if (form) form.hidden = false;
+      }
+
+      async function claim(payload: { token?: string; code?: string; deviceName?: string }) {
+        if (errorEl) errorEl.hidden = true;
+        if (submitBtn) submitBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Pairing…';
+        try {
+          const res = await fetch('/api/sync/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload),
+          });
+          const data = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string; error?: string };
+          if (!res.ok || !data.ok) {
+            showError(data.error || `Pairing failed (HTTP ${res.status})`);
+            if (statusEl) statusEl.textContent = 'Enter a fresh 6-character code from Sync on your PC.';
+            return;
+          }
+          if (statusEl) statusEl.textContent = 'Paired. Opening learn…';
+          window.location.replace(nextUrl);
+        } catch {
+          showError('Could not reach the learn server. Check Wi-Fi or Tailscale and try again.');
+          if (statusEl) statusEl.textContent = 'Connection error.';
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      if (urlToken) {
+        void claim({ token: urlToken, deviceName: guessDeviceName() });
+      } else {
+        codeInput?.focus();
+      }
+
+      codeInput?.addEventListener('input', () => {
+        codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = (codeInput?.value ?? '').trim().toUpperCase();
+        if (code.length < 6) {
+          showError('Enter all 6 characters of the pairing code.');
+          codeInput?.focus();
+          return;
+        }
+        const deviceName = (nameInput?.value ?? '').trim() || guessDeviceName();
+        void claim({ code, deviceName });
+      });
+    </script>
+
+    <style>
+      .pair-wrap {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .pair-card {
+        width: 100%;
+        max-width: 396px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-panel);
+        padding: 24px;
+        display: grid;
+        gap: 18px;
+      }
+      .pair-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .pair-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        background: #0d0e10;
+        border: 1px solid #2a2d34;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 3px;
+        flex-shrink: 0;
+      }
+      .pair-mark i {
+        display: block;
+        border-radius: 1.5px;
+        background: #f2f4f7;
+      }
+      .pair-mark i:last-child {
+        background: #6ea1ff;
+      }
+      .pair-kicker {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--fg-3);
+      }
+      .pair-title {
+        margin: 2px 0 0;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .pair-desc {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--fg-2);
+      }
+      .pair-form {
+        display: grid;
+        gap: 14px;
+      }
+      .pair-field {
+        display: grid;
+        gap: 6px;
+      }
+      .pair-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--fg-3);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .pair-field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-control);
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 15px;
+        font-family: var(--font-sans);
+        outline: none;
+      }
+      .pair-field input#pairCode {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: 0.28em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .pair-field input:focus {
+        border-color: var(--accent);
+      }
+      .pair-btn {
+        min-height: 44px;
+        border: 1px solid transparent;
+        border-radius: var(--r-control);
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: opacity var(--t-fast) var(--ease);
+      }
+      .pair-btn:hover {
+        opacity: 0.92;
+      }
+      .pair-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pair-error {
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+        border-radius: var(--r-control);
+        background: color-mix(in srgb, var(--danger) 10%, transparent);
+        color: var(--danger);
+        font-size: 13px;
+      }
+      .pair-foot {
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+        font-size: 12px;
+        color: var(--fg-3);
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "id": "judson-abstract-algebra",
+  "kind": "index",
+  "title": "Abstract Algebra: Theory and Applications (Thomas Judson)",
+  "domain": "math/algebra",
+  "license": "GFDL",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T19:10:32.929Z",
+  "urls": [
+    "https://judsonbooks.org/abstract-algebra-theory-and-applications/"
+  ],
+  "items": [
+    {
+      "url": "https://judsonbooks.org/abstract-algebra-theory-and-applications/",
+      "final_url": "https://judsonbooks.org/abstract-algebra-theory-and-applications/",
+      "path": "web/judson-abstract-algebra/_index.html",
+      "bytes": 170429,
+      "sha256": "868d9680f9f67f95af4735bace348bef3f8dce732f2c4738af6381e2e9c3c475",
+      "content_type": "text/html; charset=UTF-8"
+    },
+    {
+      "url": "https://judsonbooks.org/aata-files/aata-20260811.pdf",
+      "final_url": "https://judsonbooks.org/aata-files/aata-20260811.pdf",
+      "path": "files/judson-abstract-algebra/aata-20260811.pdf",
+      "bytes": 1685417,
+      "sha256": "4b194f97f95ed6d0a1f3f8ec5938ca37f9dfeb73f26469658fba187d8d6104aa",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 1
+}

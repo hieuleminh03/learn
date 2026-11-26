@@ -1,0 +1,33 @@
+{
+  "id": "hf-llm-course",
+  "kind": "git",
+  "title": "Hugging Face LLM Course",
+  "domain": "llm",
+  "license": "Apache-2.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:55.978Z",
+  "urls": [
+    "https://github.com/huggingface/course.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/huggingface/course.git",
+      "final_url": null,
+      "path": "git/hf-llm-course",
+      "bytes": 25748243,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/huggingface/course.git",
+  "git": {
+    "commit": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+    "commit_date": "2026-10-06T11:20:11+02:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCT"
+  }
+}

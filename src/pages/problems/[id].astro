@@ -1,0 +1,210 @@
+---
+import 'katex/dist/katex.min.css';
+import AppShell from '../../layouts/AppShell.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Practice from '../../islands/Practice';
+import { CATEGORY_LABEL } from '../../components/view';
+import { docHref } from '../../lib/docs';
+import { getPractice } from '../../lib/practice';
+import { getProblem } from '../../lib/problems';
+
+const problem = await getProblem(Astro.params.id ?? '');
+if (!problem) return new Response('Not found', { status: 404 });
+const state = getPractice(problem.id);
+const sections = problem.sections.map((s) => ({ heading: s.heading, html: s.html }));
+---
+
+<AppShell title={`${problem.title} · Problems`} nav="problems">
+  <main class="page practice-page">
+    <Breadcrumbs items={[{ label: 'Problems', href: '/problems' }, { label: problem.title }]} />
+    <header class="practice-head">
+      <p class="kicker">
+        {CATEGORY_LABEL[problem.category]} · {sections.length} steps
+      </p>
+      <h1 class="page-title">{problem.title}</h1>
+      <p class="meta">
+        <a href={docHref(problem.sourceId, problem.docPath)}>Reference chapter →</a> · status {state.status}
+      </p>
+    </header>
+    <Practice client:load id={problem.id} promptHtml={problem.promptHtml} sections={sections} initial={state} />
+  </main>
+</AppShell>
+
+<style is:global>
+  .practice-page {
+    max-width: 1440px;
+  }
+  .practice-head {
+    margin: 20px 0 24px;
+  }
+  .practice-head .kicker {
+    margin-bottom: 10px;
+  }
+  .practice-head .meta a {
+    color: var(--accent);
+  }
+  .practice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .practice-tabs {
+    display: none;
+  }
+  .pane-problem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+  }
+  .pane-card {
+    padding: 24px 28px 28px;
+  }
+  .pane-card .prose {
+    font-size: 16px;
+    max-width: none;
+  }
+  .reveal-h {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .reveal-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .reveal-bar .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+    height: auto;
+    min-height: 36px;
+    padding: 8px 14px;
+    line-height: 1.3;
+  }
+  .grade {
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+  }
+  .grade-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .grade-btns .btn {
+    justify-content: center;
+  }
+  .grade-btns .btn[aria-pressed='true'] {
+    border-color: var(--fg);
+    background: var(--surface-2);
+  }
+  .grade-next {
+    margin-top: 12px;
+  }
+  .pane-answer {
+    position: sticky;
+    top: calc(var(--topbar-h) + 16px);
+    min-width: 0;
+  }
+  .answer {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--topbar-h) - 32px);
+    overflow: hidden;
+  }
+  .answer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 8px 0 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .answer-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .answer-head h2 {
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .practice-preview {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    font-size: 15.5px;
+    max-width: none;
+  }
+  .answer-timer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .timer {
+    font-size: 14px;
+    padding: 0 6px;
+    color: var(--fg);
+  }
+  .timer.is-over {
+    color: var(--danger);
+  }
+  .answer textarea {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    border: 0;
+    padding: 16px;
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .answer textarea:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  @media (max-width: 1199px) {
+    .practice {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .practice-tabs {
+      display: inline-flex;
+      justify-self: start;
+      position: sticky;
+      top: calc(var(--topbar-h) + 8px);
+      z-index: 5;
+    }
+    .practice[data-tab='problem'] .pane-answer,
+    .practice[data-tab='answer'] .pane-problem {
+      display: none;
+    }
+    .pane-answer {
+      position: static;
+    }
+    .answer {
+      height: calc(100vh - var(--topbar-h) - 96px);
+    }
+  }
+  @media (max-width: 640px) {
+    .pane-card {
+      padding: 18px 16px 20px;
+    }
+    .grade-btns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

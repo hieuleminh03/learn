@@ -1,0 +1,23 @@
+{
+  "id": "foundations-of-llms",
+  "kind": "file",
+  "title": "Foundations of Large Language Models (Tong Xiao, Jingbo Zhu)",
+  "domain": "llm",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:25.231Z",
+  "urls": [
+    "https://arxiv.org/pdf/2501.09223"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2501.09223",
+      "final_url": "https://arxiv.org/pdf/2501.09223",
+      "path": "files/foundations-of-llms/2501.09223.pdf",
+      "bytes": 2260055,
+      "sha256": "427b44ea2acbdefe7b31f29f99ddc9a48620e1deae8793de6044cf778ed6154a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-zookeeper-2010",
+  "kind": "file",
+  "title": "ZooKeeper: Wait-free coordination for Internet-scale systems",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:51.284Z",
+  "urls": [
+    "https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf",
+      "final_url": "https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf",
+      "path": "files/paper-zookeeper-2010/Hunt.pdf",
+      "bytes": 2368431,
+      "sha256": "743d56888f7b698cf4d0a86a4538793bbbf3c94c8e21d5c27dc34369d56102a0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

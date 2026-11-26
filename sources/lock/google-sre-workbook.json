@@ -1,0 +1,306 @@
+{
+  "id": "google-sre-workbook",
+  "kind": "index",
+  "title": "The Site Reliability Workbook (Google)",
+  "domain": "system-design",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:18.001Z",
+  "urls": [
+    "https://sre.google/workbook/table-of-contents/"
+  ],
+  "items": [
+    {
+      "url": "https://sre.google/workbook/table-of-contents/",
+      "final_url": "https://sre.google/workbook/table-of-contents/",
+      "path": "web/google-sre-workbook/_index.html",
+      "bytes": 47725,
+      "sha256": "fdf9803aaede4579065b606b33c8cc7163d952c5c7dc6f4cd73ba76f628ebf45",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/table-of-contents/",
+      "final_url": "https://sre.google/workbook/table-of-contents/",
+      "path": "web/google-sre-workbook/workbook/table-of-contents/index.html",
+      "bytes": 47725,
+      "sha256": "fdf9803aaede4579065b606b33c8cc7163d952c5c7dc6f4cd73ba76f628ebf45",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/foreword-I/",
+      "final_url": "https://sre.google/workbook/foreword-I/",
+      "path": "web/google-sre-workbook/workbook/foreword-I/index.html",
+      "bytes": 35932,
+      "sha256": "10b3a970aa596af7ea30c2c2abc839a89917d525c43d7b0d8adac7905e28d3c4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/foreword-II/",
+      "final_url": "https://sre.google/workbook/foreword-II/",
+      "path": "web/google-sre-workbook/workbook/foreword-II/index.html",
+      "bytes": 45663,
+      "sha256": "50f640fed4bec385667056eda02991fa0aad68c390bdd9890f3df0f0dafce09b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/preface/",
+      "final_url": "https://sre.google/workbook/preface/",
+      "path": "web/google-sre-workbook/workbook/preface/index.html",
+      "bytes": 56646,
+      "sha256": "e66400665990654f5d596042b342d66801225cf10abe49f500eee56693aa54a8",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/how-sre-relates/",
+      "final_url": "https://sre.google/workbook/how-sre-relates/",
+      "path": "web/google-sre-workbook/workbook/how-sre-relates/index.html",
+      "bytes": 78096,
+      "sha256": "df84fcd1320f7d56655f034a4ccff408511c4f8beb9f11ef77321fce8f67b5d0",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/part-I-foundations/",
+      "final_url": "https://sre.google/workbook/part-I-foundations/",
+      "path": "web/google-sre-workbook/workbook/part-I-foundations/index.html",
+      "bytes": 34588,
+      "sha256": "3df0e9da5c77d1addcc838786e0f481214b41ca8c341069900841f015219ff27",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/implementing-slos/",
+      "final_url": "https://sre.google/workbook/implementing-slos/",
+      "path": "web/google-sre-workbook/workbook/implementing-slos/index.html",
+      "bytes": 104090,
+      "sha256": "1b02c7f3f640d92ca4357ba3e088fdbd6766274118afac934bede95ea9ea23e9",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/slo-engineering-case-studies/",
+      "final_url": "https://sre.google/workbook/slo-engineering-case-studies/",
+      "path": "web/google-sre-workbook/workbook/slo-engineering-case-studies/index.html",
+      "bytes": 79422,
+      "sha256": "239b784698c71e06a421f0c28c4315577b6f4a0e6e3489f0c8a3671462763174",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/monitoring/",
+      "final_url": "https://sre.google/workbook/monitoring/",
+      "path": "web/google-sre-workbook/workbook/monitoring/index.html",
+      "bytes": 70976,
+      "sha256": "59b5a725916658fd26a0e7feff813f4854be46e878e0bf19ec7f040a71314143",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "final_url": "https://sre.google/workbook/alerting-on-slos/",
+      "path": "web/google-sre-workbook/workbook/alerting-on-slos/index.html",
+      "bytes": 88545,
+      "sha256": "340f148f65a7a92596c65f0a44828cbc1bcf165291cccf2c33a2b57673dd30b3",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/eliminating-toil/",
+      "final_url": "https://sre.google/workbook/eliminating-toil/",
+      "path": "web/google-sre-workbook/workbook/eliminating-toil/index.html",
+      "bytes": 121156,
+      "sha256": "6e18e4acb95ef0680ba107a4ea22707bdb36057f045cb3e4cd5604b2ac480b07",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/simplicity/",
+      "final_url": "https://sre.google/workbook/simplicity/",
+      "path": "web/google-sre-workbook/workbook/simplicity/index.html",
+      "bytes": 62684,
+      "sha256": "91d2a313482f9e38d3f459974b57fcdbd971414818186ae0e87e0be5461a96de",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/part-II-practices/",
+      "final_url": "https://sre.google/workbook/part-II-practices/",
+      "path": "web/google-sre-workbook/workbook/part-II-practices/index.html",
+      "bytes": 42244,
+      "sha256": "b2afdd19e94ca3ee2343238f83ee5c451e4894cd719607be491945371c4fdf46",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/on-call/",
+      "final_url": "https://sre.google/workbook/on-call/",
+      "path": "web/google-sre-workbook/workbook/on-call/index.html",
+      "bytes": 112280,
+      "sha256": "b335139e053f006e383d305ed6e65efb60f56bbe4910f40874a7769945c9467e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/incident-response/",
+      "final_url": "https://sre.google/workbook/incident-response/",
+      "path": "web/google-sre-workbook/workbook/incident-response/index.html",
+      "bytes": 90037,
+      "sha256": "11894e848cfccc52f073e998815027e7ea56915ca3e16d53df20eb7d28ab7184",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/postmortem-culture/",
+      "final_url": "https://sre.google/workbook/postmortem-culture/",
+      "path": "web/google-sre-workbook/workbook/postmortem-culture/index.html",
+      "bytes": 103251,
+      "sha256": "25b55c64c87976e77272f1ef8ee48f619e77cf3de3e6eb85398907d7e2f0bd22",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/managing-load/",
+      "final_url": "https://sre.google/workbook/managing-load/",
+      "path": "web/google-sre-workbook/workbook/managing-load/index.html",
+      "bytes": 80060,
+      "sha256": "f021b7a85e26a9ee23ba05534a3430167fa4093c408886d13eff6b7c61f156a2",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/non-abstract-design/",
+      "final_url": "https://sre.google/workbook/non-abstract-design/",
+      "path": "web/google-sre-workbook/workbook/non-abstract-design/index.html",
+      "bytes": 74482,
+      "sha256": "7e47cdde583602dd3fb363a199be71bfc45681f4aacb9995811dd029400ed805",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/data-processing/",
+      "final_url": "https://sre.google/workbook/data-processing/",
+      "path": "web/google-sre-workbook/workbook/data-processing/index.html",
+      "bytes": 137636,
+      "sha256": "cbe67d2245b98686d36e5939a151df037d01d163d864348105723f1e0fd5aa89",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/configuration-design/",
+      "final_url": "https://sre.google/workbook/configuration-design/",
+      "path": "web/google-sre-workbook/workbook/configuration-design/index.html",
+      "bytes": 72218,
+      "sha256": "3bac6f8ae464aca72f7be463ddc433d6a3abc2f53c6181368a626f51b50aa458",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/configuration-specifics/",
+      "final_url": "https://sre.google/workbook/configuration-specifics/",
+      "path": "web/google-sre-workbook/workbook/configuration-specifics/index.html",
+      "bytes": 86957,
+      "sha256": "cfb60da1dbdc990ca66f3c05fbd1c1cf830510e3027c679f34f1b589e818f29e",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "final_url": "https://sre.google/workbook/canarying-releases/",
+      "path": "web/google-sre-workbook/workbook/canarying-releases/index.html",
+      "bytes": 80800,
+      "sha256": "2129ec6fefdb7807073a7877344e7f0409c27e4fde1021d30114a38338fd039f",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/part-III-processes/",
+      "final_url": "https://sre.google/workbook/part-III-processes/",
+      "path": "web/google-sre-workbook/workbook/part-III-processes/index.html",
+      "bytes": 34913,
+      "sha256": "f23280ba6d20190932df969684e093296f067c6c6ed235032b04aa0d16eb4ae4",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/overload/",
+      "final_url": "https://sre.google/workbook/overload/",
+      "path": "web/google-sre-workbook/workbook/overload/index.html",
+      "bytes": 78271,
+      "sha256": "a9ef230b2bc1534fb9998741e280f6a9e28b05445bcb02c33bdf6d149f504c4b",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/engagement-model/",
+      "final_url": "https://sre.google/workbook/engagement-model/",
+      "path": "web/google-sre-workbook/workbook/engagement-model/index.html",
+      "bytes": 84874,
+      "sha256": "45cc912c786c3f0ac68f2e4f26d1b30a10bbbb6c7079c3bd3bdc28ddf61e3550",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/reaching-beyond/",
+      "final_url": "https://sre.google/workbook/reaching-beyond/",
+      "path": "web/google-sre-workbook/workbook/reaching-beyond/index.html",
+      "bytes": 55528,
+      "sha256": "f3ee918c3aa3978d1086ff82259595cef2828c64ee4c00860fbc34edc5f556c7",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/team-lifecycles/",
+      "final_url": "https://sre.google/workbook/team-lifecycles/",
+      "path": "web/google-sre-workbook/workbook/team-lifecycles/index.html",
+      "bytes": 96260,
+      "sha256": "f46f9ed0d136b4f1631fd713ef22fe0dd51afdbc3e1d62ada693195297df19b5",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/organizational-change/",
+      "final_url": "https://sre.google/workbook/organizational-change/",
+      "path": "web/google-sre-workbook/workbook/organizational-change/index.html",
+      "bytes": 81701,
+      "sha256": "85ad38f1ba63fd7aa4789f7e478ca7f4757d9fd46f27b8ee4f7305091f00f331",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/conclusion/",
+      "final_url": "https://sre.google/workbook/conclusion/",
+      "path": "web/google-sre-workbook/workbook/conclusion/index.html",
+      "bytes": 40722,
+      "sha256": "ce0f2ec6a3c4464099c4405e11168906a1424417a4531a7b01d535237e60e547",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/slo-document/",
+      "final_url": "https://sre.google/workbook/slo-document/",
+      "path": "web/google-sre-workbook/workbook/slo-document/index.html",
+      "bytes": 43406,
+      "sha256": "38695a9cf04f2f2241242e809f7e3a1a3bb3ab5fad94485362591ac66e050ae6",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/error-budget-policy/",
+      "final_url": "https://sre.google/workbook/error-budget-policy/",
+      "path": "web/google-sre-workbook/workbook/error-budget-policy/index.html",
+      "bytes": 39946,
+      "sha256": "6127d2a77904a4f4627ee0067de4f291d0cf6188cadea427f29afb1b91ac95df",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/postmortem-analysis/",
+      "final_url": "https://sre.google/workbook/postmortem-analysis/",
+      "path": "web/google-sre-workbook/workbook/postmortem-analysis/index.html",
+      "bytes": 36583,
+      "sha256": "dab1f1b861e1361aef44b1f638787758bbd3ad60e35808014a3f1a518149566d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/index/",
+      "final_url": "https://sre.google/workbook/index/",
+      "path": "web/google-sre-workbook/workbook/index/index.html",
+      "bytes": 239158,
+      "sha256": "cce11c7869a0c267200b7c01de47445b99950ca8c5d32f5a0e4bbfc13aa41d3d",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/editors/",
+      "final_url": "https://sre.google/workbook/editors/",
+      "path": "web/google-sre-workbook/workbook/editors/index.html",
+      "bytes": 35962,
+      "sha256": "24286dfce654f42fe9346fffd02c869c5df79b35f570648711f50ff784f0cbe1",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://sre.google/workbook/colophon/",
+      "final_url": "https://sre.google/workbook/colophon/",
+      "path": "web/google-sre-workbook/workbook/colophon/index.html",
+      "bytes": 35094,
+      "sha256": "aa96d590330279c37e3986fc694bd2f6003aa90c1f39e123195ee3159a02752b",
+      "content_type": "text/html"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 35
+}

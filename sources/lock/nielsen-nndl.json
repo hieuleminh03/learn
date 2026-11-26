@@ -1,0 +1,74 @@
+{
+  "id": "nielsen-nndl",
+  "kind": "index",
+  "title": "Neural Networks and Deep Learning (Michael Nielsen)",
+  "domain": "deep-learning",
+  "license": "CC-BY-NC-3.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:03.611Z",
+  "urls": [
+    "http://neuralnetworksanddeeplearning.com/"
+  ],
+  "items": [
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/",
+      "final_url": "http://neuralnetworksanddeeplearning.com/",
+      "path": "web/nielsen-nndl/_index.html",
+      "bytes": 22282,
+      "sha256": "bb6cf5f21be56ede782b81e3dd09eeedae200e8fb1bb77b80ca89f62af5cda0c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap1.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap1.html",
+      "path": "web/nielsen-nndl/chap1.html",
+      "bytes": 191023,
+      "sha256": "4e82185cbeff0011095db70fcd7e15a15d52ac9dd5d41d88abd2f2a519589a8c",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap2.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap2.html",
+      "path": "web/nielsen-nndl/chap2.html",
+      "bytes": 121437,
+      "sha256": "8d5b6e376631f298c575cd8b322832d45666ad51f678bd84e08421ca10d4366d",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap3.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap3.html",
+      "path": "web/nielsen-nndl/chap3.html",
+      "bytes": 337380,
+      "sha256": "cf9a6dbdc54ca49231bc8b38093390cbc8cf46cabbcb6c34ddff4d42f4cda2b7",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap4.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap4.html",
+      "path": "web/nielsen-nndl/chap4.html",
+      "bytes": 70048,
+      "sha256": "66eb4ff538150e189267c1ad652b97a79335a01b08fefc764df00220e7ae09c9",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap5.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap5.html",
+      "path": "web/nielsen-nndl/chap5.html",
+      "bytes": 67145,
+      "sha256": "be922e6a4516d7bb6957c30d75711f5f11c87a6400c2128760d998c2c7ceafaa",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://neuralnetworksanddeeplearning.com/chap6.html",
+      "final_url": "http://neuralnetworksanddeeplearning.com/chap6.html",
+      "path": "web/nielsen-nndl/chap6.html",
+      "bytes": 267598,
+      "sha256": "4c9bfaf2ca333425398ef3f3d2e89b186a26d5002885a60ee2017fff4a944702",
+      "content_type": "text/html; charset=utf-8"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 6
+}

@@ -1,0 +1,803 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import Count from '../components/Count.astro';
+import Icon from '../components/Icon.astro';
+import ProgressBar from '../components/ProgressBar.astro';
+import StatusTick from '../components/StatusTick.astro';
+import Tag from '../components/Tag.astro';
+import { CATEGORY_LABEL, dueLabel, fmtMinutes, pad2, paperDomain, plural, relTime } from '../components/view';
+import { getDesk } from '../lib/aggregate';
+import { getSource } from '../lib/registry';
+import { today } from '../lib/userdb';
+
+const desk = getDesk();
+const firstRun = desk.continue.length === 0;
+const paths = desk.paths.map((p) => {
+  const next = p.steps.find((s) => s.status !== 'done');
+  return { ...p, href: next?.href ?? `/paths/${p.id}` };
+});
+const paper = desk.paperOfDay;
+const kickerOf = (sourceId: string, sourceTitle: string, title: string) => {
+  const src = getSource(sourceId);
+  return src && (sourceTitle === title || sourceTitle.startsWith(title) || title.startsWith(sourceTitle))
+    ? `${paperDomain(src.domain)} · ${src.format}`
+    : sourceTitle;
+};
+const SIDE_PATHS = 6;
+const sidePaths = [...paths].sort((a, b) => Number(b.steps.some((s) => s.status !== 'none')) - Number(a.steps.some((s) => s.status !== 'none'))).slice(0, SIDE_PATHS);
+
+const todayMin = Math.round(desk.todaySeconds / 60);
+const goalMin = desk.dailyGoalMinutes;
+const goalPct = goalMin > 0 ? Math.min(100, Math.round((todayMin / goalMin) * 100)) : 0;
+const totalDue = desk.dueCardsCount + desk.reviewDue.length;
+
+// Heatmap: 26 week columns (Monday first) ending with current week.
+const WEEKS = 26;
+const minutes = new Map(desk.activity.map((a) => [a.date, a.seconds / 60]));
+const now = new Date();
+const todayKey = today(now);
+const start = new Date(now);
+start.setDate(now.getDate() - ((now.getDay() + 6) % 7) - (WEEKS - 1) * 7);
+const cells: { date: string; min: number; future: boolean }[] = [];
+for (let i = 0; i < WEEKS * 7; i++) {
+  const d = new Date(start);
+  d.setDate(start.getDate() + i);
+  const key = today(d);
+  cells.push({ date: key, min: minutes.get(key) ?? 0, future: key > todayKey });
+}
+const level = (m: number) => (m <= 0 ? 0 : m < 15 ? 1 : m < 30 ? 2 : m < 60 ? 3 : 4);
+const totalMin = Math.round(cells.reduce((n, c) => n + c.min, 0));
+const activeDays = cells.filter((c) => c.min > 0).length;
+const months = cells
+  .filter((_, i) => i % 7 === 0)
+  .map((c, w, all) => (w === 0 || c.date.slice(5, 7) !== all[w - 1]!.date.slice(5, 7) ? new Date(`${c.date}T00:00`).toLocaleString('en', { month: 'short' }) : ''));
+
+const headingHint = (h?: string) => (h ? h.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 42) : '');
+---
+
+<AppShell title="Desk" nav="desk">
+  <main class="page">
+    <header class="page-head desk-head">
+      <div class="desk-title-row">
+        <div>
+          <p class="kicker">Desk · {todayKey}</p>
+          <h1 class="page-title">Desk</h1>
+        </div>
+      </div>
+
+      {/* Compact single-language mono telemetry strip (ZERO flashy stat cards) */}
+      <div class="desk-telemetry" role="region" aria-label="Daily study telemetry">
+        <div class="tel-goal-wrap">
+          <button
+            type="button"
+            class="tel-item tel-goal-btn"
+            id="desk-goal-btn"
+            data-goal={goalMin}
+            data-today={todayMin}
+            aria-expanded="false"
+            aria-controls="desk-goal-pop"
+            title="Click to adjust daily reading goal"
+          >
+            <Icon name="clock" />
+            <span class="mono" id="desk-goal-text">
+              {todayMin}/{goalMin}m
+            </span>
+            <span class={`bar tel-bar${goalPct >= 100 ? ' is-ok' : ''}`} aria-hidden="true">
+              <span id="desk-goal-fill" style={`width:${goalPct}%`}></span>
+            </span>
+          </button>
+          <form class="popover overlay goal-pop" id="desk-goal-pop" hidden>
+            <p class="label" style="margin:0">Daily reading goal</p>
+            <div class="goal-presets">
+              {[15, 30, 45, 60, 90].map((m) => (
+                <button type="button" class="btn btn-sm" data-goal-preset={m} aria-pressed={m === goalMin ? 'true' : 'false'}>
+                  {m}m
+                </button>
+              ))}
+            </div>
+            <div class="goal-custom">
+              <input class="field mono" type="number" id="desk-goal-input" min="5" max="600" step="5" value={goalMin} aria-label="Minutes per day" />
+              <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            </div>
+          </form>
+        </div>
+
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <span class="tel-item mono" title={`Longest streak: ${desk.longestStreak}d`}>
+          <Icon name="flame" class={desk.streakDays > 0 ? 'tel-ok' : undefined} />
+          <span>{desk.streakDays}d streak</span>
+        </span>
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <a class={`tel-item mono${totalDue > 0 ? ' tel-accent' : ''}`} href="/review">
+          <Icon name="cards" />
+          <span>{totalDue} due</span>
+        </a>
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <a class="tel-item mono" href="#queue-h">
+          <Icon name="pin" />
+          <span id="desk-queue-count">{desk.queue.length} queued</span>
+        </a>
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <span class="tel-item mono">{desk.doneDocs} done</span>
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <span class="tel-item mono">{desk.solidProblems} solid</span>
+        <span class="tel-sep" aria-hidden="true">·</span>
+        <span class="tel-item mono">{desk.readPapers} papers</span>
+      </div>
+    </header>
+
+    <div class="desk-grid">
+      <div class="desk-main">
+        {/* Up Next Queue (pinned chapters for today) */}
+        {
+          desk.queue.length > 0 && (
+            <section class="desk-section" aria-labelledby="queue-h" id="desk-queue-sec">
+              <h2 class="label" id="queue-h">
+                <span>Up next · today’s queue</span>
+                <a href="/sync">Cache offline →</a>
+              </h2>
+              <ol class="rows" id="desk-queue-list" role="list">
+                {desk.queue.map((q) => (
+                  <li data-queue-key={q.docKey}>
+                    <div class="row q-row">
+                      <StatusTick status={q.status} />
+                      <a class="q-main" href={q.href}>
+                        <span class="kicker cont-src">{kickerOf(q.sourceId, q.sourceTitle, q.title)}</span>
+                        <span class="row-title">{q.title}</span>
+                      </a>
+                      <span class="q-acts">
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          data-q-offline={q.docKey}
+                          data-q-title={`${q.sourceTitle} · ${q.title}`}
+                          aria-label="Save offline"
+                          title="Save offline"
+                        >
+                          <Icon name="cloud-down" />
+                        </button>
+                        <button type="button" class="icon-btn" data-q-remove={q.docKey} aria-label="Remove from queue" title="Remove from queue">
+                          <Icon name="x" />
+                        </button>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+
+        {/* Continue Reading or First-run Paths */}
+        {
+          firstRun ? (
+            <section class="desk-section" aria-labelledby="start-h">
+              <h2 class="label" id="start-h">
+                <span>Nothing read yet · pick a path</span>
+                <a href="/library">Library →</a>
+              </h2>
+              <ol class="rows" role="list">
+                {paths.map((p, i) => (
+                  <li>
+                    <div class="row desk-path-row">
+                      <span class="num">{pad2(i + 1)}</span>
+                      <a class="row-title" href={`/paths/${p.id}`}>
+                        {p.title}
+                      </a>
+                      <span class="kicker desk-n">{p.total} sources</span>
+                      <a class="btn btn-sm" href={p.href}>
+                        Start <Icon name="arrow-right" />
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : (
+            <section class="desk-section" aria-labelledby="cont-h">
+              <h2 class="label" id="cont-h">
+                <span>Continue reading</span>
+                <a href="/library?sort=last&group=flat">All recent →</a>
+              </h2>
+              <ol class="rows" id="desk-cont-list" role="list">
+                {desk.continue.map((c, idx) => {
+                  const pctNum = Math.round(c.progress * 100);
+                  const hint = c.position.page ? `p. ${c.position.page}` : c.position.heading ? headingHint(c.position.heading) : '';
+                  const effectiveTick = c.status === 'done' ? 'done' : 'reading';
+                  return (
+                    <li class={idx >= 4 ? 'cont-extra' : undefined}>
+                      <a class="row cont-row" href={c.href}>
+                        <StatusTick status={effectiveTick} />
+                        <span class="cont-main">
+                          <span class="kicker cont-src">
+                            {kickerOf(c.sourceId, c.sourceTitle, c.title)}
+                            {hint && ` · ${hint}`}
+                          </span>
+                          <span class="row-title">{c.title}</span>
+                          {pctNum > 0 && <ProgressBar value={pctNum} max={100} label="Position in doc" />}
+                        </span>
+                        <span class="cont-side">
+                          <span class="count">{c.position.page ? `p. ${c.position.page}` : pctNum > 0 ? `${pctNum}%` : 'started'}</span>
+                          <span class="count">{relTime(c.updatedAt)}</span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+              {desk.continue.length > 4 && (
+                <button type="button" class="btn btn-ghost btn-sm cont-more-btn" id="desk-cont-more" data-total={desk.continue.length}>
+                  Show all {desk.continue.length} recent
+                </button>
+              )}
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="desk-side">
+        {/* Due Today (Unified Flashcards + Problems -> /review) */}
+        <section class="panel desk-block" aria-labelledby="due-h">
+          <h2 class="label" id="due-h">
+            <span>Due today</span>
+            <a href="/review">Drill ({totalDue}) →</a>
+          </h2>
+          {
+            totalDue > 0 ? (
+              <div class="desk-due-box">
+                <div class="desk-due-counts mono">
+                  <span>{desk.dueCardsCount} {desk.dueCardsCount === 1 ? 'card' : 'cards'}</span>
+                  <span class="faint">·</span>
+                  <span>{desk.reviewDue.length} {desk.reviewDue.length === 1 ? 'problem' : 'problems'}</span>
+                </div>
+                {desk.reviewDue.length > 0 && (
+                  <ul class="desk-due" role="list">
+                    {desk.reviewDue.slice(0, 4).map((d) => (
+                      <li>
+                        <a href={`/problems/${d.id}`}>
+                          <span class="desk-due-title">{d.title}</span>
+                          <span class="count">
+                            {CATEGORY_LABEL[d.category]} · {dueLabel(d.nextReviewAt)}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <a class="btn btn-primary btn-sm" href="/review">
+                  Start review <Icon name="arrow-right" />
+                </a>
+              </div>
+            ) : (
+              <p class="desk-empty">
+                All caught up. Add flashcards from any chapter or the <a href="/review">Review</a> screen, or practice a <a href="/problems">design problem →</a>
+              </p>
+            )
+          }
+        </section>
+
+        {
+          !firstRun && (
+            <section class="panel desk-block" aria-labelledby="paths-h">
+              <h2 class="label" id="paths-h">
+                <span>Paths</span>
+                <a href="/paths">All {paths.length} →</a>
+              </h2>
+              <ul class="desk-paths" role="list">
+                {sidePaths.map((p) => (
+                  <li>
+                    <a href={`/paths/${p.id}`}>
+                      <span class="desk-path-top">
+                        <span class="desk-path-title">{p.title}</span>
+                        <Count done={p.done} total={p.total} />
+                      </span>
+                      <ProgressBar value={p.done} max={p.total} label={`${p.title}: steps done`} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          desk.bookmarks.length > 0 && (
+            <section class="panel desk-block" aria-labelledby="bm-h">
+              <h2 class="label" id="bm-h">
+                <span>Bookmarks</span>
+                <a href="/notes?tab=bookmarks">All →</a>
+              </h2>
+              <ul class="desk-due" role="list">
+                {desk.bookmarks.slice(0, 5).map((b) => (
+                  <li>
+                    <a href={b.href}>
+                      <span class="desk-due-title">{b.label || b.docTitle}</span>
+                      <span class="count">
+                        {b.sourceTitle}
+                        {b.page ? ` · p. ${b.page}` : ''}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section class="panel desk-block" aria-labelledby="pod-h">
+          <h2 class="label" id="pod-h">
+            <span>Paper of the day</span>
+            <a href="/papers">Timeline →</a>
+          </h2>
+          {
+            paper ? (
+              <div class="pod">
+                <a class="pod-title serif" href={paper.href}>
+                  {paper.title}
+                </a>
+                <p class="pod-meta">
+                  <span class="mono">{paper.year ?? 'n.d.'}</span>
+                  <Tag domain={paper.domain} label={paperDomain(paper.domain)} />
+                  {paper.pages && <span class="count">{paper.pages} pp.</span>}
+                </p>
+                <a class="btn btn-sm" href={paper.href}>
+                  {paper.status === 'reading' ? `Continue${paper.page ? ` at p. ${paper.page}` : ''}` : 'Open PDF'} <Icon name="arrow-right" />
+                </a>
+              </div>
+            ) : (
+              <p class="desk-empty">
+                No unread downloaded papers. <a href="/papers">Papers →</a>
+              </p>
+            )
+          }
+        </section>
+      </aside>
+    </div>
+
+    <section class="section" aria-labelledby="heat-h">
+      <h2 class="label" id="heat-h">
+        <span>Reading time · last 26 weeks</span>
+        <span class="count">{plural(activeDays, 'day')} · {fmtMinutes(totalMin)}</span>
+      </h2>
+      <div class="panel heat-panel">
+        <div class="heat-wrap">
+          <div class="heat-days count" aria-hidden="true">
+            <span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span>
+          </div>
+          <div>
+            <div class="heat-months count" aria-hidden="true">{months.map((m) => <span>{m}</span>)}</div>
+            <div class="heat" role="img" aria-label={`Reading time per day, last 26 weeks: ${fmtMinutes(totalMin)} on ${plural(activeDays, 'day')}`}>
+              {cells.map((c) => <i data-l={level(c.min)} class={c.future ? 'is-future' : undefined} title={`${c.date}: ${Math.round(c.min)} min`} />)}
+            </div>
+          </div>
+        </div>
+        <div class="heat-legend count">
+          <span>less</span>
+          <span class="heat">{[0, 1, 2, 3, 4].map((l) => <i data-l={l} />)}</span>
+          <span>more · 15 / 30 / 60 min</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</AppShell>
+
+<style>
+  .desk-head {
+    margin-bottom: 24px;
+  }
+  .desk-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--fg-2);
+  }
+  .tel-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  a.tel-item:hover {
+    color: var(--fg);
+  }
+  .tel-accent {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .tel-ok {
+    color: var(--ok);
+  }
+  .tel-sep {
+    color: var(--border-strong);
+    user-select: none;
+  }
+  .tel-goal-wrap {
+    position: relative;
+  }
+  .tel-goal-btn {
+    border: 0;
+    background: transparent;
+    padding: 2px 6px 2px 0;
+    border-radius: var(--r-control);
+    color: var(--fg);
+  }
+  .tel-goal-btn:hover {
+    color: var(--accent);
+  }
+  .tel-bar {
+    width: 56px;
+    height: 3px;
+  }
+  .goal-pop {
+    left: 0;
+    top: calc(100% + 8px);
+    width: 246px;
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+  }
+  .goal-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .goal-presets button[aria-pressed='true'] {
+    border-color: var(--fg);
+    background: var(--surface-2);
+  }
+  .goal-custom {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .goal-custom input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .desk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 336px;
+    gap: 28px;
+    align-items: start;
+  }
+  .desk-main {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+  }
+  .desk-section {
+    min-width: 0;
+  }
+  .q-row {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    padding: 10px 10px;
+    column-gap: 12px;
+  }
+  .q-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .q-main:hover .row-title {
+    color: var(--accent);
+  }
+  .q-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .cont-row {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    padding: 11px 10px;
+    column-gap: 12px;
+  }
+  .cont-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .cont-src {
+    font-size: 11px;
+    color: var(--fg-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cont-main :global(.bar) {
+    margin-top: 5px;
+    max-width: 340px;
+  }
+  .cont-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex: none;
+  }
+  .cont-more-btn {
+    display: none;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .desk-side {
+    display: grid;
+    gap: 14px;
+  }
+  .desk-block {
+    padding: 16px 18px 18px;
+  }
+  .desk-due-box {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .desk-due-counts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--fg-2);
+  }
+  .desk-due {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+  }
+  .desk-due a {
+    display: grid;
+    gap: 2px;
+  }
+  .desk-due-title {
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+  .desk-due a:hover .desk-due-title {
+    color: var(--accent);
+  }
+  .desk-empty {
+    font-size: 13px;
+    color: var(--fg-2);
+    line-height: 1.5;
+  }
+  .desk-empty a {
+    color: var(--accent);
+  }
+  .desk-paths {
+    display: grid;
+    gap: 12px;
+  }
+  .desk-paths a {
+    display: grid;
+    gap: 6px;
+  }
+  .desk-path-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .desk-path-title {
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+  .desk-paths a:hover .desk-path-title {
+    color: var(--accent);
+  }
+  .desk-path-row {
+    grid-template-columns: 32px minmax(0, 1fr) auto auto;
+    min-height: 54px;
+  }
+  .desk-path-row .row-title:hover {
+    color: var(--accent);
+  }
+  .desk-n {
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+  .pod {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .pod-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+  }
+  .pod-title:hover {
+    color: var(--accent);
+  }
+  .pod-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--fg-2);
+  }
+  .heat-panel {
+    padding: 18px;
+    overflow-x: auto;
+  }
+  .heat-wrap {
+    display: flex;
+    gap: 8px;
+  }
+  .heat-days {
+    display: grid;
+    grid-template-rows: repeat(7, 11px);
+    gap: 3px;
+    margin-top: 19px;
+    font-size: 10px;
+    line-height: 11px;
+  }
+  .heat-months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+    gap: 3px;
+    height: 16px;
+    margin-bottom: 3px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .heat-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .heat-legend .heat {
+    grid-template-rows: 11px;
+  }
+  @media (max-width: 960px) {
+    .desk-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+  @media (max-width: 640px) {
+    .desk-telemetry {
+      gap: 8px 14px;
+      font-size: 12px;
+    }
+    .tel-sep {
+      display: none;
+    }
+    .desk-cont-collapsed .cont-extra {
+      display: none;
+    }
+    .cont-more-btn {
+      display: inline-flex;
+    }
+    .desk-path-row {
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+    }
+    .desk-n {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { toast } from '../islands/client/toast';
+
+  const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
+    window.learnSync ? window.learnSync.apiFetch(input, init) : fetch(input, init);
+
+  // Mobile Continue collapse (keep 4 rows above fold on 412x915, 1-tap expand)
+  const contList = document.getElementById('desk-cont-list');
+  const contMore = document.getElementById('desk-cont-more') as HTMLButtonElement | null;
+  if (contList && contMore) {
+    contList.classList.add('desk-cont-collapsed');
+    contMore.addEventListener('click', () => {
+      const collapsed = contList.classList.toggle('desk-cont-collapsed');
+      contMore.textContent = collapsed ? `Show all ${contMore.dataset.total} recent` : 'Show fewer';
+    });
+  }
+
+  // Daily goal popover
+  const goalBtn = document.getElementById('desk-goal-btn') as HTMLButtonElement | null;
+  const goalPop = document.getElementById('desk-goal-pop') as HTMLFormElement | null;
+  const goalInput = document.getElementById('desk-goal-input') as HTMLInputElement | null;
+  const goalText = document.getElementById('desk-goal-text');
+  const goalFill = document.getElementById('desk-goal-fill') as HTMLElement | null;
+
+  async function saveGoal(minutes: number) {
+    const val = Math.max(5, Math.min(600, Math.round(minutes)));
+    try {
+      const r = await apiFetch('/api/goals', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dailyGoalMinutes: val }),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const todayMin = Number(goalBtn?.dataset.today ?? 0);
+      if (goalBtn) goalBtn.dataset.goal = String(val);
+      if (goalInput) goalInput.value = String(val);
+      if (goalText) goalText.textContent = `${todayMin}/${val}m`;
+      if (goalFill) goalFill.style.width = `${Math.min(100, Math.round((todayMin / val) * 100))}%`;
+      goalPop?.querySelectorAll<HTMLButtonElement>('[data-goal-preset]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.goalPreset) === val));
+      });
+      if (goalPop) goalPop.hidden = true;
+      goalBtn?.setAttribute('aria-expanded', 'false');
+      toast(`Daily goal set to ${val}m`);
+    } catch {
+      toast('Could not update goal', 'error');
+    }
+  }
+
+  if (goalBtn && goalPop) {
+    goalBtn.addEventListener('click', () => {
+      const open = goalPop.hidden;
+      goalPop.hidden = !open;
+      goalBtn.setAttribute('aria-expanded', String(open));
+    });
+    goalPop.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (goalInput) void saveGoal(Number(goalInput.value));
+    });
+    goalPop.querySelectorAll<HTMLButtonElement>('[data-goal-preset]').forEach((b) =>
+      b.addEventListener('click', () => void saveGoal(Number(b.dataset.goalPreset))),
+    );
+    document.addEventListener('click', (e) => {
+      if (!goalPop.hidden && !(e.target as HTMLElement).closest('.tel-goal-wrap')) {
+        goalPop.hidden = true;
+        goalBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Up Next Queue actions (remove + save offline)
+  document.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const rem = t.closest<HTMLButtonElement>('[data-q-remove]');
+    if (rem) {
+      const docKey = rem.dataset.qRemove!;
+      try {
+        const r = await apiFetch(`/api/queue?docKey=${encodeURIComponent(docKey)}`, { method: 'DELETE' });
+        if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
+        rem.closest('li')?.remove();
+        const list = document.getElementById('desk-queue-list');
+        const left = list?.querySelectorAll('li').length ?? 0;
+        const cnt = document.getElementById('desk-queue-count');
+        if (cnt) cnt.textContent = `${left} queued`;
+        if (left === 0) document.getElementById('desk-queue-sec')?.remove();
+        toast('Removed from queue');
+      } catch {
+        toast('Could not update queue', 'error');
+      }
+      return;
+    }
+
+    const off = t.closest<HTMLButtonElement>('[data-q-offline]');
+    if (off) {
+      const docKey = off.dataset.qOffline!;
+      const title = off.dataset.qTitle;
+      if (!window.learnSync?.saveOffline) {
+        toast('Offline cache unavailable in this browser', 'error');
+        return;
+      }
+      toast('Caching offline…');
+      try {
+        await window.learnSync.saveOffline({ docKey, title });
+        off.dataset.offline = 'saved';
+        off.style.color = 'var(--ok)';
+        toast('Saved for offline reading');
+      } catch {
+        toast('Could not save offline', 'error');
+      }
+    }
+  });
+</script>

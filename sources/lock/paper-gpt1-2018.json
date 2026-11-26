@@ -1,0 +1,23 @@
+{
+  "id": "paper-gpt1-2018",
+  "kind": "file",
+  "title": "Improving Language Understanding by Generative Pre-Training (GPT-1)",
+  "domain": "papers/ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:22.436Z",
+  "urls": [
+    "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+      "final_url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+      "path": "files/paper-gpt1-2018/language_understanding_paper.pdf",
+      "bytes": 541036,
+      "sha256": "eb81a65e0856bd38e855e1f1de6ee12e7c3eb92ae05c8270d345a475beb631d0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

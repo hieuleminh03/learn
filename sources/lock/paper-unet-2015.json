@@ -1,0 +1,23 @@
+{
+  "id": "paper-unet-2015",
+  "kind": "file",
+  "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:19:56.235Z",
+  "urls": [
+    "https://arxiv.org/pdf/1505.04597"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1505.04597",
+      "final_url": "https://arxiv.org/pdf/1505.04597",
+      "path": "files/paper-unet-2015/1505.04597.pdf",
+      "bytes": 1648684,
+      "sha256": "a3172b2124f38e260dc2c7ed968d87c31bc94dbc19a42a7ab3dcbd7534319c44",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

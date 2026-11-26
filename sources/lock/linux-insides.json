@@ -1,0 +1,33 @@
+{
+  "id": "linux-insides",
+  "kind": "git",
+  "title": "Linux Kernel Internals",
+  "domain": "cs-fundamentals",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-26T07:58:32.957Z",
+  "urls": [
+    "https://github.com/0xAX/linux-insides.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/0xAX/linux-insides.git",
+      "final_url": null,
+      "path": "git/linux-insides",
+      "bytes": 21032788,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/0xAX/linux-insides.git",
+  "git": {
+    "commit": "cdb5f981bc9cfd7ac3c6f68027bba4594da9a798",
+    "commit_date": "2026-11-24T13:15:29+05:00",
+    "branch": "master"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "Attribution-NonCommercial-ShareAlike 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "hf-agents-course",
+  "kind": "git",
+  "title": "Hugging Face Agents Course",
+  "domain": "llm",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:00.277Z",
+  "urls": [
+    "https://github.com/huggingface/agents-course.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/huggingface/agents-course.git",
+      "final_url": null,
+      "path": "git/hf-agents-course",
+      "bytes": 4102402,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/huggingface/agents-course.git",
+  "git": {
+    "commit": "9b3d6b3887bc489510da0239d4c1bc1ee23fd40f",
+    "commit_date": "2026-11-03T19:32:56+01:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE",
+    "text": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCT"
+  }
+}

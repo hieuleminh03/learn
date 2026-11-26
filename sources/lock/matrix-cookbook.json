@@ -1,0 +1,23 @@
+{
+  "id": "matrix-cookbook",
+  "kind": "file",
+  "title": "The Matrix Cookbook (Petersen & Pedersen)",
+  "domain": "math/linear-algebra",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:16:05.732Z",
+  "urls": [
+    "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+      "final_url": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+      "path": "files/matrix-cookbook/matrixcookbook.pdf",
+      "bytes": 692685,
+      "sha256": "93da5e376fbc106ec92fbb9c59174298b6c3be8f6ad0295d805e94b8d5e76667",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

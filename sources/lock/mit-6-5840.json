@@ -1,0 +1,170 @@
+{
+  "id": "mit-6-5840",
+  "kind": "index",
+  "title": "Distributed Systems Engineering Notes",
+  "domain": "distributed-systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-26T08:07:02.226Z",
+  "urls": [
+    "https://pdos.csail.mit.edu/6.824/schedule.html"
+  ],
+  "items": [
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/schedule.html",
+      "final_url": "https://pdos.csail.mit.edu/6.824/schedule.html",
+      "path": "web/mit-6-5840/_index.html",
+      "bytes": 17414,
+      "sha256": "907861ca7e9d06d8c84051805a28308e391bb069684f166b0d74e07e48ac9e31",
+      "content_type": "text/html"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-rpc.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-rpc.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-rpc.txt",
+      "bytes": 11984,
+      "sha256": "2e5edcf0c52eec3d665066193485e9a73362a236d6461af9e6dfb95445289b1e",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-gfs.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-gfs.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-gfs.txt",
+      "bytes": 14912,
+      "sha256": "9d0b8dcf7320d37c7013eee5264bda1aaa28d735149efc5d304d496105fee2af",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-paxos.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-paxos.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-paxos.txt",
+      "bytes": 12136,
+      "sha256": "9a8a203febfb4febf5a9d00e227df62ea5798341716277308498115b36093ee4",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-raft.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-raft.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-raft.txt",
+      "bytes": 8935,
+      "sha256": "8bc18871653e77cfc84e76a470946890acffea8040d84dc5d1e163ae1a54bef8",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-raft2.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-raft2.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-raft2.txt",
+      "bytes": 15520,
+      "sha256": "7ce04209e2215957af34137dc2d5fc507781a74f4ea44e2b89c428cbf52e3566",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-linearizability.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-linearizability.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-linearizability.txt",
+      "bytes": 12612,
+      "sha256": "45901e8bc6833ddea0f1c6c47897a0c05b2347d92485047305f2281e3c27f7d6",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-zookeeper.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-zookeeper.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-zookeeper.txt",
+      "bytes": 11686,
+      "sha256": "405de0b1739dbb67e433649bd3764c9342706e6447d36f6e6e3aa4623f2a60fe",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-raft-QA.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-raft-QA.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-raft-QA.txt",
+      "bytes": 2190,
+      "sha256": "c4301e66a85554d6680c0dc1dbd2b6f7e494ad61109f788991c924bcbf653b4e",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-2pc.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-2pc.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-2pc.txt",
+      "bytes": 13653,
+      "sha256": "134bdfed5265fce4ec37f7688fee7315fdcfab35c9fb87400df617008058c81c",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-spanner.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-spanner.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-spanner.txt",
+      "bytes": 13500,
+      "sha256": "22d1fdf3c5ea538607beac1d6a3b5c44947495d972811711508711f5d3795ffc",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-cr.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-cr.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-cr.txt",
+      "bytes": 15557,
+      "sha256": "12b6186c829185f6dfa6af9095c50466a4704bf0db5aa2f626eb7c813a95857b",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-farm.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-farm.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-farm.txt",
+      "bytes": 12423,
+      "sha256": "c204742cf9eb062f873f0b340a152b8a3c2495dc0f9a865fc2d9d77d191fd6fd",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-ironfleet.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-ironfleet.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-ironfleet.txt",
+      "bytes": 5270,
+      "sha256": "ad9f5d2a8115fe7f1dabcfce4ba788516c215a05763ed8427a6f5007a25f7342",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-memcached.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-memcached.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-memcached.txt",
+      "bytes": 11735,
+      "sha256": "0d477e2e74b3b2b1873cf779dac2c78d0eedca7064c251365eb2b556cab64bba",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-ray.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-ray.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-ray.txt",
+      "bytes": 6926,
+      "sha256": "024a34c98686cb20f9b67bd59f0c145980f02f984ed8eb7a9de63c3ed9c9d419",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-sundr.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-sundr.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-sundr.txt",
+      "bytes": 11200,
+      "sha256": "f726d6f33440dee51a441a7d954e3768c0abfe0ae7107a0cc5dae3d904604a6a",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-bitcoin.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-bitcoin.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-bitcoin.txt",
+      "bytes": 11510,
+      "sha256": "0f3473baaca96f472eb8f78e9260760d92500c3b321d5b22518ad8f88994f13b",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/notes/l-bft.txt",
+      "final_url": "https://pdos.csail.mit.edu/6.824/notes/l-bft.txt",
+      "path": "web/mit-6-5840/6.824/notes/l-bft.txt",
+      "bytes": 13785,
+      "sha256": "8ba9633dffa0e8a64277d97e45b9f2e436720f9715fa6e10c1f1401eee4d7767",
+      "content_type": "text/plain"
+    }
+  ],
+  "error": null,
+  "failed_items": [],
+  "robots_disallowed": [],
+  "item_count": 18
+}

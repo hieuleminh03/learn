@@ -1,0 +1,23 @@
+{
+  "id": "cs229-notes",
+  "kind": "file",
+  "title": "CS229 Machine Learning lecture notes (Stanford)",
+  "domain": "ml",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:41.096Z",
+  "urls": [
+    "https://cs229.stanford.edu/main_notes.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://cs229.stanford.edu/main_notes.pdf",
+      "final_url": "https://cs229.stanford.edu/main_notes.pdf",
+      "path": "files/cs229-notes/main_notes.pdf",
+      "bytes": 5355993,
+      "sha256": "87176d102dbeb431dc61f99f8e13a39b02209a01298eeafccf7ed69f7d69e1f8",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

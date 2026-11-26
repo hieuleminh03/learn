@@ -1,0 +1,23 @@
+{
+  "id": "paper-percolator-2010",
+  "kind": "file",
+  "title": "Large-scale Incremental Processing Using Distributed Transactions and Notifications (Percolator)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:02.989Z",
+  "urls": [
+    "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Peng.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Peng.pdf",
+      "final_url": "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Peng.pdf",
+      "path": "files/paper-percolator-2010/Peng.pdf",
+      "bytes": 223798,
+      "sha256": "7a9e42fc3e58da94339eec8cba0468871815808fca5eef9158d46313331cea06",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

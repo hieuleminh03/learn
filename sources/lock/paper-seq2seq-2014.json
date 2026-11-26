@@ -1,0 +1,23 @@
+{
+  "id": "paper-seq2seq-2014",
+  "kind": "file",
+  "title": "Sequence to Sequence Learning with Neural Networks",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:53.723Z",
+  "urls": [
+    "https://arxiv.org/pdf/1409.3215"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/1409.3215",
+      "final_url": "https://arxiv.org/pdf/1409.3215",
+      "path": "files/paper-seq2seq-2014/1409.3215.pdf",
+      "bytes": 112084,
+      "sha256": "5c74e1db863e2d61b869c9b0603494b34c41fb05db1a4fa7f9a83d5a42b7350f",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

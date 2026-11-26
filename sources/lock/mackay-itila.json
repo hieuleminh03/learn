@@ -1,0 +1,23 @@
+{
+  "id": "mackay-itila",
+  "kind": "file",
+  "title": "Information Theory, Inference, and Learning Algorithms (David MacKay)",
+  "domain": "math/information-theory",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:44.429Z",
+  "urls": [
+    "https://www.inference.org.uk/itprnn/book.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.inference.org.uk/itprnn/book.pdf",
+      "final_url": "https://www.inference.org.uk/itprnn/book.pdf",
+      "path": "files/mackay-itila/book.pdf",
+      "bytes": 11675219,
+      "sha256": "868adc5f0ef6630366b122d88d691acfbe8339978b4ec3f38fca5e231f135791",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

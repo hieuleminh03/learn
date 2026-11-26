@@ -1,0 +1,33 @@
+{
+  "id": "coding-interview-university",
+  "kind": "git",
+  "title": "Coding Interview University",
+  "domain": "interview",
+  "license": "CC-BY-SA-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:22.261Z",
+  "urls": [
+    "https://github.com/jwasham/coding-interview-university.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/jwasham/coding-interview-university.git",
+      "final_url": null,
+      "path": "git/coding-interview-university",
+      "bytes": 9361545,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/jwasham/coding-interview-university.git",
+  "git": {
+    "commit": "2399df2f688ba9fafe11c399cc067d7270921bb1",
+    "commit_date": "2026-11-07T21:03:00+05:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.txt",
+    "text": "Attribution-ShareAlike 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and\ndoes not prov"
+  }
+}

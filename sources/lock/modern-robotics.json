@@ -1,0 +1,23 @@
+{
+  "id": "modern-robotics",
+  "kind": "file",
+  "title": "Modern Robotics (Lynch & Park)",
+  "domain": "robotics",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:18:01.014Z",
+  "urls": [
+    "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf",
+      "final_url": "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf",
+      "path": "files/modern-robotics/MR.pdf",
+      "bytes": 7211126,
+      "sha256": "ba8b441e970173d0e0e017ad62861d6b453aa3ba75d8672822a4bfe5f02eefce",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

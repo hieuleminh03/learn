@@ -1,0 +1,23 @@
+{
+  "id": "paper-flashattention2-2023",
+  "kind": "file",
+  "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+  "domain": "papers/ml",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:27:44.330Z",
+  "urls": [
+    "https://arxiv.org/pdf/2307.08691"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2307.08691",
+      "final_url": "https://arxiv.org/pdf/2307.08691",
+      "path": "files/paper-flashattention2-2023/2307.08691.pdf",
+      "bytes": 1660578,
+      "sha256": "4aa8935dfacaf6ae8c68f772ca92f730154a0dd0e1bceeb59c7bc56c512d5868",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

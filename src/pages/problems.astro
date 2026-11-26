@@ -1,0 +1,243 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import StatusTick from '../components/StatusTick.astro';
+import { CATEGORY_LABEL, dueLabel, pad2 } from '../components/view';
+import { practiceStates } from '../lib/practice';
+import { getProblems, PROBLEM_CATEGORIES } from '../lib/problems';
+
+const problems = getProblems();
+const states = practiceStates();
+const groups = PROBLEM_CATEGORIES.map((c) => ({ c, rows: problems.filter((p) => p.category === c) })).filter((g) => g.rows.length);
+const TICK = { new: 'none', attempted: 'reading', solid: 'done' } as const;
+const now = Date.now();
+const dueItems = problems.filter((p) => {
+  const s = states.get(p.id);
+  return s?.nextReviewAt && Date.parse(s.nextReviewAt) <= now;
+});
+const nextDue = dueItems.sort((a, b) => Date.parse(states.get(a.id)!.nextReviewAt!) - Date.parse(states.get(b.id)!.nextReviewAt!))[0];
+const unstartedIds = problems.filter((p) => (states.get(p.id)?.status ?? 'new') === 'new').map((p) => p.id);
+const practiced = [...states.values()].filter((s) => s.status !== 'new').length;
+---
+
+<AppShell title="Problems" nav="problems">
+  <main class="page">
+    <header class="page-head">
+      <p class="kicker">Problems</p>
+      <h1 class="page-title">Design problems</h1>
+      <p class="meta page-sub">{problems.length} problems · {practiced} practiced · {dueItems.length} due for review</p>
+    </header>
+    {
+      problems.length === 0 ? (
+        <EmptyState title="No problems listed.">
+          <p>
+            Generate <code>curation/problems.yaml</code> with <code>npm run problems</code>, then reload.
+          </p>
+        </EmptyState>
+      ) : (
+        <>
+          <div class="prob-tools" id="prob-tools">
+            <label class="prob-q">
+              <Icon name="search" />
+              <span class="sr-only">Filter problems</span>
+              <input class="field" type="search" id="prob-filter" placeholder="Filter problems…" autocomplete="off" />
+            </label>
+            <div class="tabs" role="group" aria-label="Status">
+              <button type="button" data-prob-status="" aria-pressed="true">All</button>
+              <button type="button" data-prob-status="due" aria-pressed="false">Due</button>
+              <button type="button" data-prob-status="attempted" aria-pressed="false">In progress</button>
+              <button type="button" data-prob-status="new" aria-pressed="false">New</button>
+              <button type="button" data-prob-status="solid" aria-pressed="false">Solid</button>
+            </div>
+            <span class="prob-gap" />
+            {nextDue ? (
+              <a class="btn btn-primary btn-sm" href={`/problems/${nextDue.id}`}>
+                Practice next due <Icon name="arrow-right" />
+              </a>
+            ) : (
+              unstartedIds.length > 0 && (
+                <button type="button" class="btn btn-sm" id="prob-random" data-ids={JSON.stringify(unstartedIds)}>
+                  <Icon name="shuffle" /> Random unstarted
+                </button>
+              )
+            )}
+          </div>
+          <p class="meta prob-count" id="prob-count" aria-live="polite">{problems.length} of {problems.length}</p>
+
+          <div id="prob-groups">
+            {groups.map((g) => (
+              <section class="section prob-group" aria-labelledby={`cat-${g.c}`}>
+                <h2 class="label" id={`cat-${g.c}`}>
+                  <span>{CATEGORY_LABEL[g.c]}</span>
+                  <span class="count" data-cat-count>{g.rows.length}</span>
+                </h2>
+                <ol class="rows" role="list">
+                  {g.rows.map((p, i) => {
+                    const s = states.get(p.id);
+                    const status = s?.status ?? 'new';
+                    const isDue = !!(s?.nextReviewAt && Date.parse(s.nextReviewAt) <= now);
+                    return (
+                      <li
+                        class="prob-item"
+                        data-title={p.title.toLowerCase()}
+                        data-status={status}
+                        data-due={isDue ? '1' : '0'}
+                      >
+                        <a class="row prob-row" href={`/problems/${p.id}`}>
+                          <span class="num">{pad2(i + 1)}</span>
+                          <span class="prob-main">
+                            <span class="row-title">{p.title}</span>
+                            <span class="row-sub">{p.sections} steps</span>
+                          </span>
+                          <span class={`count prob-status s-${status}`}>{status}</span>
+                          <span class={`count prob-next${isDue ? ' is-due' : ''}`}>{s?.nextReviewAt ? dueLabel(s.nextReviewAt) : '—'}</span>
+                          <StatusTick status={TICK[status]} label={status} />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+          <div id="prob-empty" hidden>
+            <div class="empty">
+              <p class="empty-title">No problems match these filters.</p>
+              <div class="empty-actions"><button type="button" class="btn" id="prob-clear">Clear filters</button></div>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </main>
+</AppShell>
+
+<style>
+  .prob-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .prob-q {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 260px;
+    color: var(--fg-3);
+  }
+  .prob-q :global(.icon) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .prob-q input {
+    width: 100%;
+    padding-left: 32px;
+  }
+  .prob-gap {
+    flex: 1;
+  }
+  .prob-count {
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: var(--fg-3);
+  }
+  .prob-row {
+    grid-template-columns: 32px minmax(0, 1fr) 80px 120px 14px;
+    min-height: 56px;
+  }
+  .prob-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .prob-row:hover .row-title {
+    color: var(--accent);
+  }
+  .prob-status,
+  .prob-next {
+    text-align: right;
+  }
+  .s-attempted {
+    color: var(--accent);
+  }
+  .s-solid {
+    color: var(--ok);
+  }
+  .is-due {
+    color: var(--warn);
+  }
+  @media (max-width: 640px) {
+    .prob-q {
+      flex: 1 1 100%;
+    }
+    .prob-gap {
+      display: none;
+    }
+    .prob-row {
+      grid-template-columns: 28px minmax(0, 1fr) auto 14px;
+    }
+    .prob-status {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const filter = document.getElementById('prob-filter') as HTMLInputElement | null;
+  const statusBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-prob-status]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.prob-group')];
+  const countEl = document.getElementById('prob-count');
+  const empty = document.getElementById('prob-empty');
+  const total = document.querySelectorAll('li.prob-item').length;
+  let status = '';
+
+  function apply() {
+    const q = (filter?.value ?? '').trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const g of groups) {
+      const items = [...g.querySelectorAll<HTMLLIElement>('li.prob-item')];
+      let gShown = 0;
+      for (const li of items) {
+        const d = li.dataset;
+        const matchQ = !terms.length || terms.every((t) => d.title!.includes(t));
+        const matchS = !status || (status === 'due' ? d.due === '1' : d.status === status);
+        const ok = matchQ && matchS;
+        li.hidden = !ok;
+        if (ok) {
+          gShown++;
+          shown++;
+        }
+      }
+      g.hidden = gShown === 0;
+      const c = g.querySelector('[data-cat-count]');
+      if (c) c.textContent = String(gShown);
+    }
+    if (countEl) countEl.textContent = `${shown} of ${total}`;
+    if (empty) empty.hidden = shown > 0;
+    for (const b of statusBtns) b.setAttribute('aria-pressed', String(b.dataset.probStatus === status));
+  }
+
+  filter?.addEventListener('input', apply);
+  statusBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      status = b.dataset.probStatus!;
+      apply();
+    }),
+  );
+  document.getElementById('prob-clear')?.addEventListener('click', () => {
+    if (filter) filter.value = '';
+    status = '';
+    apply();
+  });
+  const rand = document.getElementById('prob-random') as HTMLButtonElement | null;
+  rand?.addEventListener('click', () => {
+    const ids = JSON.parse(rand.dataset.ids ?? '[]') as string[];
+    if (ids.length) location.href = `/problems/${ids[Math.floor(Math.random() * ids.length)]}`;
+  });
+</script>

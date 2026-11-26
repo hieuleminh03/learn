@@ -1,0 +1,23 @@
+{
+  "id": "sutton-barto-rl",
+  "kind": "file",
+  "title": "Reinforcement Learning: An Introduction, 2nd ed. (Sutton & Barto)",
+  "domain": "rl",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:17:12.767Z",
+  "urls": [
+    "http://incompleteideas.net/book/RLbook2020.pdf"
+  ],
+  "items": [
+    {
+      "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+      "final_url": "http://incompleteideas.net/book/RLbook2020.pdf",
+      "path": "files/sutton-barto-rl/RLbook2020.pdf",
+      "bytes": 73129769,
+      "sha256": "2dd0d71d9ee883fbeb99f9b888c65ac3255fae2512203d11b18e838befffe9a6",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

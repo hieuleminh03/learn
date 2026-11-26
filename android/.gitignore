@@ -1,0 +1,7 @@
+# Build intermediates & generated R.java / DEX / unsigned APKs
+build/
+
+# Signing keystores & v4 idsig sidecars (never commit private keys!)
+*.jks
+*.keystore
+*.idsig

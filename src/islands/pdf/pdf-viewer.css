@@ -1,0 +1,124 @@
+/* PdfViewer: layout and the pdf.js text layer only. Visual design belongs to the UI layer (pdfv-* classes). */
+.pdfv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* The viewer keeps its anchor page in place itself; browser scroll anchoring would fight it. */
+  overflow-anchor: none;
+}
+.pdfv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.pdfv-pagenav,
+.pdfv-find {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.pdfv-page-input {
+  width: 4em;
+  text-align: right;
+}
+.pdfv-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.pdfv-side {
+  width: 240px;
+  flex: none;
+  overflow: auto;
+}
+.pdfv-outline-list,
+.pdfv-pagelist {
+  list-style: none;
+  margin: 0;
+  padding-left: 12px;
+}
+.pdfv-outline-link,
+.pdfv-pagelist-link {
+  all: unset;
+  cursor: pointer;
+}
+.pdfv-scroller {
+  flex: 1;
+  overflow: auto;
+  overflow-anchor: none;
+  position: relative;
+  padding: 12px;
+}
+.pdfv-page {
+  position: relative;
+  margin: 0 auto 12px;
+  background: #fff;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.pdfv-canvas {
+  display: block;
+}
+/* Dark pages: the whole page container (canvas, text layer, highlights) is inverted together, so
+   pages rendered later while scrolling are dark too and highlights stay on their words. */
+.pdfv-dark .pdfv-page {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* pdf.js text layer (from pdfjs-dist/web/pdf_viewer.css), selectable and transparent over the canvas. */
+.pdfv-text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.pdfv-text :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+.pdfv-text > :not(.markedContent),
+.pdfv-text .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.pdfv-text .markedContent {
+  display: contents;
+}
+/* Highlights sit inline inside a text span: they must not get the span's own positioning and scaling. */
+.pdfv-text span.pdfv-hit,
+.pdfv-text .markedContent span.pdfv-hit {
+  position: static;
+  transform: none;
+  font-size: inherit;
+  z-index: auto;
+  background: rgb(255 200 0 / 0.4);
+}
+.pdfv-text span.pdfv-hit-current {
+  background: rgb(255 120 0 / 0.6);
+}
+.pdfv-text ::selection {
+  background: rgb(0 0 255 / 0.25);
+  color: transparent;
+}

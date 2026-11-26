@@ -1,0 +1,33 @@
+{
+  "id": "bytebytego-system-design-101",
+  "kind": "git",
+  "title": "System Design 101 (ByteByteGo)",
+  "domain": "system-design",
+  "license": "CC-BY-NC-ND-4.0",
+  "status": "ok",
+  "retrieved_at": "2026-11-25T18:14:13.194Z",
+  "urls": [
+    "https://github.com/ByteByteGoHq/system-design-101.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/ByteByteGoHq/system-design-101.git",
+      "final_url": null,
+      "path": "git/bytebytego-system-design-101",
+      "bytes": 3190192,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/ByteByteGoHq/system-design-101.git",
+  "git": {
+    "commit": "b28380a4710c5ec9638ec037d4168e288f334cba",
+    "commit_date": "2025-04-04T10:30:30-07:00",
+    "branch": "main"
+  },
+  "license_detected": {
+    "file": "LICENSE.md",
+    "text": "## License\n\n<p xmlns:cc=\"http://creativecommons.org/ns#\" >This work is licensed under <a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/?ref=chooser-v1\" target=\"_blank\" rel=\"license noopener n"
+  }
+}
