@@ -27,6 +27,13 @@
 *.keystore
 *.idsig
 
+# Cloudflare Workers local build, R2 export staging & secrets
+/cloud/out/
+/cloud/dist/
+/cloud/node_modules/
+/cloud/.wrangler/
+/cloud/.passcode
+
 # Local env & OS noise
 .env
 .env.*
