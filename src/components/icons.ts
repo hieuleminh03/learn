@@ -51,6 +51,7 @@ import sidebar from '@phosphor-icons/core/regular/sidebar-simple.svg?raw';
 import sliders from '@phosphor-icons/core/regular/sliders-horizontal.svg?raw';
 import sun from '@phosphor-icons/core/regular/sun.svg?raw';
 import textAa from '@phosphor-icons/core/regular/text-aa.svg?raw';
+import translate from '@phosphor-icons/core/regular/translate.svg?raw';
 import trash from '@phosphor-icons/core/regular/trash.svg?raw';
 import uploadSimple from '@phosphor-icons/core/regular/upload-simple.svg?raw';
 import warning from '@phosphor-icons/core/regular/warning.svg?raw';
@@ -110,6 +111,7 @@ const RAW = {
   sliders,
   sun,
   'text-aa': textAa,
+  translate,
   trash,
   upload: uploadSimple,
   warning,

@@ -2167,6 +2167,7 @@ export interface ProblemGradeRow {
 let dsaTablesReady = false;
 
 export async function ensureDsaAndGradeTables(env: Env): Promise<void> {
+  if ((env.USER_DB as unknown as { __isGuestStub?: boolean }).__isGuestStub) return;
   if (dsaTablesReady) return;
   await env.USER_DB.batch([
     env.USER_DB.prepare(
@@ -2442,6 +2443,7 @@ export interface BugleEditionDbRow {
 let bugleTablesReady = false;
 
 export async function ensureBugleTables(env: Env): Promise<void> {
+  if ((env.USER_DB as unknown as { __isGuestStub?: boolean }).__isGuestStub) return;
   if (bugleTablesReady) return;
   await env.USER_DB.batch([
     env.USER_DB.prepare(

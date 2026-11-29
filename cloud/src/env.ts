@@ -95,7 +95,8 @@ export interface CloudSyncDevice extends SyncDevice {
 export interface AuthContext {
   authenticated: boolean;
   isOwner: boolean;
-  via: 'cf-access' | 'cookie' | 'bearer' | 'none';
+  isGuest?: boolean;
+  via: 'cf-access' | 'cookie' | 'bearer' | 'guest' | 'none';
   device: CloudSyncDevice | null;
   email: string | null;
 }

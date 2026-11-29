@@ -220,6 +220,38 @@ export function sanitizeDiagramSvg(rawSvg: string): string {
   const endMatch = /<\/svg\s*>/i.exec(rawSvg.slice(startIdx));
   let src = endMatch ? rawSvg.slice(startIdx, startIdx + endMatch.index + endMatch[0].length) : rawSvg.slice(startIdx);
 
+  // Extract simple class/tag presentation rules from any <style> block before stripping <style>
+  // so LLM SVGs that styled `.box` or `.arrow` via CSS never collapse to solid-black SVG defaults.
+  const styleClassRules = new Map<string, Map<string, string>>();
+  const styleMatchRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  let sm: RegExpExecArray | null;
+  while ((sm = styleMatchRe.exec(src)) !== null) {
+    const cssText = (sm[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+    const ruleRe = /([^{}]+)\{([^{}]+)\}/g;
+    let rm: RegExpExecArray | null;
+    while ((rm = ruleRe.exec(cssText)) !== null) {
+      const selectors = rm[1]!.split(',').map((s) => s.trim());
+      const decls = rm[2]!.split(';').map((d) => d.trim()).filter(Boolean);
+      for (const sel of selectors) {
+        if (!/^(\.[A-Za-z0-9_-]+|[a-z]+)$/i.test(sel)) continue;
+        const key = sel.toLowerCase();
+        const propMap = styleClassRules.get(key) ?? new Map<string, string>();
+        for (const decl of decls) {
+          const colon = decl.indexOf(':');
+          if (colon <= 0) continue;
+          const pName = decl.slice(0, colon).trim().toLowerCase();
+          const pVal = decl.slice(colon + 1).replace(/!important/gi, '').trim();
+          const canon = ALLOWED_SVG_ATTRS[pName];
+          if (canon && pVal && !/var\s*\(/i.test(pVal)) {
+            const safeV = sanitizeSvgAttrValue(canon, pVal);
+            if (safeV !== null) propMap.set(canon, safeV);
+          }
+        }
+        if (propMap.size > 0) styleClassRules.set(key, propMap);
+      }
+    }
+  }
+
   // Strip comments, processing instructions, DOCTYPE, and CDATA
   src = src
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -286,17 +318,104 @@ export function sanitizeDiagramSvg(rawSvg: string): string {
     }
 
     const attrs = new Map<string, string>();
+    const tagStyle = styleClassRules.get(lowerTag);
+    if (tagStyle) {
+      for (const [k, v] of tagStyle) attrs.set(k, v);
+    }
+
+    let inlineStyleRaw = '';
     const attrRe = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
     let am: RegExpExecArray | null;
     while ((am = attrRe.exec(rawAttrStr ?? '')) !== null) {
       const attrLower = am[1]!.toLowerCase();
       if (attrLower.startsWith('on')) continue;
+      const rawVal = am[2] ?? am[3] ?? am[4] ?? '';
+      if (attrLower === 'style') {
+        inlineStyleRaw = rawVal;
+        continue;
+      }
       const canonicalAttr = ALLOWED_SVG_ATTRS[attrLower];
       if (!canonicalAttr) continue;
-      const rawVal = am[2] ?? am[3] ?? am[4] ?? '';
       const safeVal = sanitizeSvgAttrValue(canonicalAttr, rawVal);
       if (safeVal === null) continue;
       attrs.set(canonicalAttr, safeVal);
+    }
+
+    const clsAttr = attrs.get('class');
+    if (clsAttr) {
+      for (const clsName of clsAttr.split(/\s+/).filter(Boolean)) {
+        const clsStyle = styleClassRules.get(`.${clsName.toLowerCase()}`);
+        if (clsStyle) {
+          for (const [k, v] of clsStyle) {
+            if (!attrs.has(k)) attrs.set(k, v);
+          }
+        }
+      }
+    }
+
+    if (inlineStyleRaw) {
+      for (const decl of inlineStyleRaw.split(';')) {
+        const colon = decl.indexOf(':');
+        if (colon <= 0) continue;
+        const pName = decl.slice(0, colon).trim().toLowerCase();
+        const pVal = decl.slice(colon + 1).replace(/!important/gi, '').trim();
+        const canon = ALLOWED_SVG_ATTRS[pName];
+        if (canon && pVal && !/var\s*\(/i.test(pVal)) {
+          const safeV = sanitizeSvgAttrValue(canon, pVal);
+          if (safeV !== null && !attrs.has(canon)) attrs.set(canon, safeV);
+        }
+      }
+    }
+
+    const insideMarker = openStack.includes('marker');
+
+    if ((canonicalTag === 'path' || canonicalTag === 'polyline') && !insideMarker && !attrs.has('fill')) {
+      if (attrs.has('stroke') || attrs.has('marker-end') || attrs.has('marker-start')) {
+        attrs.set('fill', 'none');
+      }
+    }
+
+    if ((canonicalTag === 'text' || canonicalTag === 'tspan') && !insideMarker) {
+      const f = (attrs.get('fill') || '').toLowerCase();
+      if (
+        !f ||
+        f === '#000' ||
+        f === '#000000' ||
+        f === 'black' ||
+        f === '#fff' ||
+        f === '#ffffff' ||
+        f === 'white' ||
+        f === '#111' ||
+        f === '#111827' ||
+        f === '#1e293b' ||
+        f === '#0f172a' ||
+        f === '#f8fafc' ||
+        f === '#f1f5f9' ||
+        f === '#e2e8f0'
+      ) {
+        attrs.set('fill', 'currentColor');
+      }
+      if (!attrs.has('font-family')) {
+        attrs.set('font-family', 'system-ui, -apple-system, sans-serif');
+      }
+    }
+
+    if (
+      canonicalTag === 'rect' &&
+      openStack.length === 1 &&
+      (attrs.get('x') === '0' || !attrs.has('x')) &&
+      (attrs.get('y') === '0' || !attrs.has('y'))
+    ) {
+      const rw = attrs.get('width') || '';
+      const rh = attrs.get('height') || '';
+      const f = (attrs.get('fill') || '').toLowerCase();
+      if (
+        (rw === '100%' || Number(rw) >= 500) &&
+        (rh === '100%' || Number(rh) >= 220) &&
+        (f.startsWith('#f') || f.startsWith('#0') || f.startsWith('#1') || f === 'white' || f === 'black')
+      ) {
+        attrs.set('fill', 'none');
+      }
     }
 
     if (canonicalTag === 'svg') {

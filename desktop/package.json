@@ -1,6 +1,6 @@
 {
   "name": "learn-desktop",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "private": true,
   "description": "Native Windows Desktop App for Learn",
   "type": "module",

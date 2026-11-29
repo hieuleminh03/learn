@@ -189,6 +189,7 @@ export default function CommandPalette() {
 
   const term = q.trim().toLowerCase();
   const isReader = typeof document !== 'undefined' && document.body.classList.contains('is-reader');
+  const isGuest = typeof document !== 'undefined' && document.documentElement.dataset.guest === '1';
 
   const actions: Item[] = useMemo(() => {
     if (kind !== 'all') return [];
@@ -223,32 +224,41 @@ export default function CommandPalette() {
           toast(L(lang, `Theme: ${nextLabel}`, `Giao diện: ${nextLabel}`));
         },
       },
-      {
-        key: 'a:sync',
-        href: '',
-        title: L(lang, 'Sync Now', 'Đồng bộ ngay'),
-        path: L(lang, 'sync', 'đồng bộ'),
-        searchTerms: 'sync now dong bo ngay',
-        icon: 'arrows-clockwise',
-        variant: 'action',
-        run: () => {
-          if (window.learnSync?.syncNow) {
-            void window.learnSync.syncNow().then(
-              () => toast(L(lang, 'Synced', 'Đã đồng bộ')),
-              () => toast(L(lang, 'Sync failed', 'Lỗi đồng bộ'), 'error'),
-            );
-          } else {
-            location.href = '/sync';
-          }
-        },
-      },
+      ...(isGuest
+        ? []
+        : [
+            {
+              key: 'a:sync',
+              href: '',
+              title: L(lang, 'Sync Now', 'Đồng bộ ngay'),
+              path: L(lang, 'sync', 'đồng bộ'),
+              searchTerms: 'sync now dong bo ngay',
+              icon: 'arrows-clockwise' as IconName,
+              variant: 'action' as const,
+              run: () => {
+                if (window.learnSync?.syncNow) {
+                  void window.learnSync.syncNow().then(
+                    () => toast(L(lang, 'Synced', 'Đã đồng bộ')),
+                    () => toast(L(lang, 'Sync failed', 'Lỗi đồng bộ'), 'error'),
+                  );
+                } else {
+                  location.href = '/sync';
+                }
+              },
+            },
+          ]),
     ];
     return term ? base.filter((a) => `${a.title} ${a.path} ${a.searchTerms ?? ''}`.toLowerCase().includes(term)) : base;
-  }, [term, kind, isReader, lang]);
+  }, [term, kind, isReader, isGuest, lang]);
 
   const pages: Item[] = useMemo(() => {
     if (kind !== 'all') return [];
-    return PAGE_DEFS.map((p) => ({
+    const defs = isGuest
+      ? PAGE_DEFS.filter((p) => p.key !== 'p:ask' && p.key !== 'p:sync').concat([
+          { key: 'p:signin', href: '/pair?signin=1', en: 'Sign in', vi: 'Đăng nhập', path: '', extraSearch: 'login auth owner', icon: 'arrows-clockwise' },
+        ])
+      : PAGE_DEFS;
+    return defs.map((p) => ({
       key: p.key,
       href: p.href,
       title: L(lang, p.en, p.vi),
@@ -256,7 +266,7 @@ export default function CommandPalette() {
       searchTerms: `${p.en} ${p.vi} ${p.extraSearch ?? ''}`,
       icon: p.icon,
     })).filter((p) => !term || `${p.title} ${p.path} ${p.searchTerms ?? ''}`.toLowerCase().includes(term));
-  }, [term, kind, lang]);
+  }, [term, kind, isGuest, lang]);
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   useEffect(() => setExpanded(new Set()), [res]);

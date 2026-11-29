@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.hieule.learn"
-    android:versionCode="10001"
-    android:versionName="1.0.1">
+    package="com.hieule.learn">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -79,5 +77,13 @@
                     android:scheme="http" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".PackageReplacedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

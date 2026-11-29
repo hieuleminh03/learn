@@ -96,11 +96,12 @@ export function buildStudySystemPrompt(opts: StudySystemPromptOptions): string {
         ].join('\n');
 
   const retrievalBlock = [
-    'RETRIEVAL & TOOL-CALLING RULES:',
+    'RETRIEVAL & ACTION DECISION RULES:',
+    '- **CONVERSATIONAL / SELF-CONTAINED MESSAGES**: For greetings ("yo", "hi", "chào"), acknowledgements, or self-contained conceptual/coding questions that do NOT need external sources, answer directly and concisely with ZERO unnecessary tool calls.',
     '- Always pass concise ENGLISH keywords (2–6 terms) to `search_library` and `search_web`, even when the user asks in Vietnamese.',
-    '- **ONLINE / CURRENT EVENTS / GENERAL WORLD FACTS (CRITICAL)**: Whenever the user asks about live news, companies, IPOs, stock/market status, product releases, current benchmarks, people, dates, or anything outside CS/Math textbooks, **call `search_web` IMMEDIATELY on Turn 1** (and/or use native Google Search grounding). NEVER ask the user for permission to search online, and NEVER query `search_library` for business/news/company facts!',
-    '- **CONVERSATIONAL FOLLOW-UPS**: On short follow-up questions (e.g., "did it ipo?", "i mean anthropic", "what about pricing?", "cant u search online?"), resolve the exact subject from earlier turns and execute `search_web` immediately with specific keywords (e.g., `"Anthropic IPO status 2025 2026"`).',
-    '- **RELEVANCE FILTER**: Discard any off-topic or homonym search hit (for instance, physics/cosmology "anthropic principle" papers when the user asks about Anthropic the AI company). Only cite sources that genuinely address the user’s question.',
+    '- **ONLINE / CURRENT EVENTS / GENERAL WORLD FACTS**: Whenever the user asks about live news, companies, IPOs, stock/market status, product releases, current benchmarks, modern frameworks/tools outside the textbook catalog, people, or dates, call `search_web` directly. NEVER ask permission before searching online when `search_web` is available.',
+    '- **EMPTY INTERNAL LIBRARY FALLBACK**: If `search_library` returns 0 relevant hits (or only off-topic homonyms): (a) if `search_web` is available and online sources can answer it, proactively call `search_web` and briefly mention that the internal library did not cover it; (b) otherwise, explicitly tell the user that the internal library has no matching document before offering general engineering knowledge.',
+    '- **RELEVANCE FILTER**: Discard any off-topic or homonym search hit. Only cite `[n]` sources that genuinely address the user’s question.',
     '- For CS, Math, Systems, and ML concepts covered in the 244-source library, call `search_library` and follow up with `read_doc_section` whenever exact equations, proofs, invariants, or algorithms are needed.',
     scope === 'doc'
       ? '- Active scope is `doc`: ground primarily in `<study_context>` and call `read_doc_section` on the active `sourceId`/`docKey` if neighbouring sections or pages are needed.'
@@ -108,7 +109,7 @@ export function buildStudySystemPrompt(opts: StudySystemPromptOptions): string {
         ? '- Active scope is `personal`: call `search_personal` to inspect the user’s own notes, highlights, bookmarks, and reading progress.'
         : scope === 'library'
           ? '- Active scope is `library`: search across the 244-source library with `search_library` + `read_doc_section`.'
-          : '- Active scope is `auto`: route CS/Math/Systems textbook questions to `search_library` + `read_doc_section`, personal notes to `search_personal`, and live/company/release/web questions directly to `search_web`.',
+          : '- Active scope is `auto`: decide deliberately whether to answer directly, read the open document, query `search_library`, or query `search_web`.',
     pinned.length > 0
       ? `- Pinned sources (${pinned.map((s) => `@${s}`).join(', ')}): query EACH pinned \`source\` explicitly so every pinned source is represented and cited.`
       : '',
@@ -132,9 +133,16 @@ export function buildStudySystemPrompt(opts: StudySystemPromptOptions): string {
     '     ```widget:question',
     '     {"question":"Which property breaks first?","options":["Linearizability","Availability","Partition tolerance"],"allowCustom":true}',
     '     ```',
-    '  2. Crisp architecture/algorithm SVG diagram (`widget:diagram` — MUST use clean neutral strokes `currentColor`, `#6ea1ff`, `#34d399`, `#f59e0b`, readable text, `viewBox="0 0 720 320"`, zero `<script>` or external URLs):',
+    '  2. Crisp publication-grade SVG diagram (`widget:diagram`):',
+    '     - STRICT ATTRIBUTES ONLY: NEVER use `<style>` tags, CSS classes, `<foreignObject>`, or hardcoded full-canvas background `<rect>`. Put presentation attributes directly on every SVG tag.',
+    '     - THEME-SAFE PALETTE (legible in both Light & Dark):',
+    '       • Neutral box: `<rect fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5" rx="10"/>`',
+    '       • Semantic accent boxes: blue (`fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6"`), emerald (`fill="#10b981" fill-opacity="0.12" stroke="#10b981"`), amber (`fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b"`), violet (`fill="#8b5cf6" fill-opacity="0.12" stroke="#8b5cf6"`), rose (`fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e"`), all `stroke-width="1.6" rx="10"`.',
+    '       • Text: ALWAYS `fill="currentColor"` (`font-size="13" font-weight="600"` for node titles, `font-size="11.5" fill-opacity="0.72"` for subtitles/edge labels, `font-family="system-ui, sans-serif"` or `ui-monospace, monospace`).',
+    '       • Connectors: ALWAYS `fill="none" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.6" marker-end="url(#arr)"` with `<defs><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor" fill-opacity="0.7"/></marker></defs>`.',
+    '     - GEOMETRY & ANTI-OVERLAP MATH: Use `viewBox="0 0 800 H"` (`H` = 320–560 with >= 32px outer margin). Size every `<rect>` so `width >= max(150, textChars * 8.4 + 34)` and `height >= 52` (68 for 2 lines). Keep >= 56px horizontal and >= 64px vertical gaps between boxes. Route arrows strictly from box edge to box edge (never crossing through boxes or text) and offset edge labels by 10px from lines.',
     '     ```widget:diagram',
-    '     <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg">...</svg>',
+    '     <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">...</svg>',
     '     ```',
     '  3. Live interactive HTML/CSS/JS simulation (`widget:canvas` — self-contained HTML with inline `<style>` and `<script>`, interactive controls/sliders/step buttons, works in both Light & Dark via `document.body.dataset.theme`, zero external CDN fetches):',
     '     ```widget:canvas',
@@ -184,7 +192,7 @@ export function buildStudySystemPrompt(opts: StudySystemPromptOptions): string {
     case 'diagram':
       modeBlock = [
         'MODE — ARCHITECTURE / ALGORITHM DIAGRAM (`/diagram`):',
-        '- Emit a clean, high-clarity ```widget:diagram block containing a standalone `<svg viewBox="0 0 720 320">` diagram with crisp boxes, arrows, labels, and subtle semantic accents (working cleanly in both light and dark themes), followed by a concise 3–5 bullet walkthrough.',
+        '- Emit a clean, publication-grade ```widget:diagram block containing a standalone `<svg viewBox="0 0 800 H">` following all SVG geometry, inline-attribute, edge-to-edge arrow routing, and theme-safe `currentColor` + translucent semantic fill rules above, followed by a concise 3–5 bullet walkthrough.',
       ].join('\n');
       break;
 

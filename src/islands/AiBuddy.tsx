@@ -233,6 +233,8 @@ const SLASH_COMMANDS: SlashCommandDef[] = [
 ];
 
 const THREAD_STORAGE_KEY = 'aiActiveThread';
+const DRAWER_SESSION_KEY = 'aiDrawerThreadV2';
+const DRAWER_SESSION_TTL_MS = 20 * 60 * 1000;
 const WIDTH_STORAGE_KEY = 'aiPaneWidth';
 const MODEL_STORAGE_KEY = 'aiModel';
 const EFFORT_STORAGE_KEY = 'aiEffort';
@@ -242,22 +244,37 @@ const MAX_PANE_W = 620;
 const DEFAULT_PANE_W = 420;
 const DESKTOP_BP = 1024;
 
-function readSavedThreadId(): string | null {
+function readSavedDrawerThreadId(): string | null {
   try {
-    return sessionStorage.getItem(THREAD_STORAGE_KEY) || localStorage.getItem(THREAD_STORAGE_KEY) || null;
+    // Purge legacy global localStorage key so reopening /ask or drawer never forces a stale old session
+    localStorage.removeItem(THREAD_STORAGE_KEY);
+    sessionStorage.removeItem(THREAD_STORAGE_KEY);
+    const raw = sessionStorage.getItem(DRAWER_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { id?: string; path?: string; at?: number };
+    if (!parsed?.id || typeof parsed.at !== 'number') return null;
+    if (Date.now() - parsed.at > DRAWER_SESSION_TTL_MS) {
+      sessionStorage.removeItem(DRAWER_SESSION_KEY);
+      return null;
+    }
+    if (parsed.path && parsed.path !== location.pathname) {
+      return null;
+    }
+    return parsed.id;
   } catch {
     return null;
   }
 }
 
-function persistThreadId(id: string | null): void {
+function persistThreadId(id: string | null, isPage = false): void {
   try {
+    localStorage.removeItem(THREAD_STORAGE_KEY);
+    sessionStorage.removeItem(THREAD_STORAGE_KEY);
+    if (isPage) return;
     if (id) {
-      sessionStorage.setItem(THREAD_STORAGE_KEY, id);
-      localStorage.setItem(THREAD_STORAGE_KEY, id);
+      sessionStorage.setItem(DRAWER_SESSION_KEY, JSON.stringify({ id, path: location.pathname, at: Date.now() }));
     } else {
-      sessionStorage.removeItem(THREAD_STORAGE_KEY);
-      localStorage.removeItem(THREAD_STORAGE_KEY);
+      sessionStorage.removeItem(DRAWER_SESSION_KEY);
     }
   } catch {}
 }
@@ -599,6 +616,43 @@ function QuestionWidget({
 function DiagramWidget({ svg, rawSvg, lang }: { svg: string; rawSvg: string; lang: Lang }) {
   const [zoomed, setZoomed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto-fit SVG viewBox to rendered bounding box (`getBBox`) so labels & arrowheads never clip
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const svgEl = stage.querySelector('svg');
+    if (!svgEl) return;
+    const fit = () => {
+      try {
+        const bbox = svgEl.getBBox();
+        if (!bbox || !Number.isFinite(bbox.width) || !Number.isFinite(bbox.height) || bbox.width <= 4 || bbox.height <= 4) {
+          return;
+        }
+        const pad = 20;
+        const curVb = (svgEl.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        if (curVb.length === 4 && curVb.every((n) => Number.isFinite(n))) {
+          const [vx, vy, vw, vh] = curVb as [number, number, number, number];
+          const minX = Math.min(vx, Math.floor(bbox.x - pad));
+          const minY = Math.min(vy, Math.floor(bbox.y - pad));
+          const maxX = Math.max(vx + vw, Math.ceil(bbox.x + bbox.width + pad));
+          const maxY = Math.max(vy + vh, Math.ceil(bbox.y + bbox.height + pad));
+          if (minX !== vx || minY !== vy || maxX - minX !== vw || maxY - minY !== vh) {
+            svgEl.setAttribute('viewBox', `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
+          }
+        } else {
+          svgEl.setAttribute(
+            'viewBox',
+            `${Math.floor(bbox.x - pad)} ${Math.floor(bbox.y - pad)} ${Math.ceil(bbox.width + pad * 2)} ${Math.ceil(bbox.height + pad * 2)}`,
+          );
+        }
+      } catch {}
+    };
+    fit();
+    const raf = requestAnimationFrame(fit);
+    return () => cancelAnimationFrame(raf);
+  }, [svg]);
 
   const copySvg = () => {
     void navigator.clipboard.writeText(rawSvg || svg).then(
@@ -628,7 +682,7 @@ function DiagramWidget({ svg, rawSvg, lang }: { svg: string; rawSvg: string; lan
           </button>
         </div>
       </div>
-      <div class={`ai-wd-stage${zoomed ? ' is-zoomed' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
+      <div ref={stageRef} class={`ai-wd-stage${zoomed ? ' is-zoomed' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
     </div>
   );
 }
@@ -833,7 +887,12 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
     if (typeof window !== 'undefined') {
       const fromUrl = new URLSearchParams(location.search).get('thread');
       if (fromUrl) return fromUrl;
-      return readSavedThreadId();
+      // On /ask page without ?thread=, ALWAYS start a clean New Session!
+      if (isPage) {
+        persistThreadId(null, true);
+        return null;
+      }
+      return readSavedDrawerThreadId();
     }
     return null;
   });
@@ -978,7 +1037,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
         loadedThreadRef.current = id;
         setThreadId(id);
         setThreadTitle(data.thread?.title || '');
-        persistThreadId(id);
+        persistThreadId(id, isPage);
         if (isPage) {
           const u = new URL(location.href);
           u.searchParams.set('thread', id);
@@ -998,8 +1057,9 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
         setTaskFiles(files);
         setActiveFileId(null);
         setFileRunOutputs({});
-        if (files.length > 0) setTaskMode(true);
+        setTaskMode(data.thread?.scopeType === 'task' || files.length > 0);
         stickBottomRef.current = true;
+        setShowJump(false);
       } catch {}
     },
     [isPage],
@@ -1095,6 +1155,12 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
 
   // Smart stick-to-bottom scrolling
   useEffect(() => {
+    if (turns.length === 0) {
+      stickBottomRef.current = true;
+      setShowJump(false);
+      if (bodyRef.current) bodyRef.current.scrollTop = 0;
+      return;
+    }
     const el = bodyRef.current;
     if (!el) return;
     if (stickBottomRef.current) {
@@ -1191,6 +1257,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
     setThreadId(null);
     setThreadTitle('');
     setTurns([]);
+    setTaskMode(false);
     setTaskFiles([]);
     setActiveFileId(null);
     setFileRunOutputs({});
@@ -1201,7 +1268,10 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
     setWebSearch(false);
     setDirective('');
     setPinnedSources([]);
-    persistThreadId(null);
+    stickBottomRef.current = true;
+    setShowJump(false);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    persistThreadId(null, isPage);
     if (isPage) {
       const u = new URL(location.href);
       u.searchParams.delete('thread');
@@ -1459,6 +1529,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
         setDirective('translate');
         return { mode: 'chat', directive: 'translate' };
       case 'task':
+        if (turns.length > 0 || threadId) return {};
         setTaskMode(true);
         return { task: true };
       default:
@@ -1677,7 +1748,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
               activeTid = ev.threadId;
               loadedThreadRef.current = ev.threadId;
               setThreadId(ev.threadId);
-              persistThreadId(ev.threadId);
+              persistThreadId(ev.threadId, isPage);
               if (ev.title) setThreadTitle(ev.title);
               if (isPage) {
                 const u = new URL(location.href);
@@ -1697,7 +1768,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
                 activeTid = ev.threadId;
                 loadedThreadRef.current = ev.threadId;
                 setThreadId(ev.threadId);
-                persistThreadId(ev.threadId);
+                persistThreadId(ev.threadId, isPage);
                 if (!syncedPending) {
                   syncedPending = true;
                   void syncPendingFilesForThread(ev.threadId);
@@ -1940,15 +2011,18 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
     return list.slice(0, 8);
   }, [status?.sources, pinnedSources, atQuery]);
 
+  const isNewSession = turns.length === 0 && !threadId;
+
   // Filterable /slash commands
   const slashMatches = useMemo(() => {
     const q = slashQuery.trim().toLowerCase();
     return SLASH_COMMANDS.filter((c) => {
       if (c.cmd === 'doc' && !hasDocContext) return false;
+      if (c.cmd === 'task' && !isNewSession) return false;
       if (!q) return true;
       return c.cmd.includes(q) || c.en.toLowerCase().includes(q) || c.vi.toLowerCase().includes(q);
     });
-  }, [slashQuery, hasDocContext]);
+  }, [slashQuery, hasDocContext, isNewSession]);
 
   function pinSource(src: SourceSummary) {
     if (pinnedSources.length >= 4) {
@@ -2244,26 +2318,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
           )}
           <svg class="icon ai-brand-ico" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHAT_ICON_PATH }} />
           <strong class="ai-head-name">{threadTitle || (taskMode ? L(lang, 'Task', 'Tác vụ') : t('ai.title', 'Ask'))}</strong>
-          <div class="tabs ai-mode-seg" role="tablist" aria-label={L(lang, 'Workspace mode', 'Chế độ làm việc')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!taskMode ? 'true' : 'false'}
-              class={!taskMode ? 'is-active' : ''}
-              onClick={() => setTaskMode(false)}
-            >
-              {L(lang, 'Ask', 'Hỏi')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={taskMode ? 'true' : 'false'}
-              class={taskMode ? 'is-active' : ''}
-              onClick={() => setTaskMode(true)}
-            >
-              {L(lang, 'Task', 'Tác vụ')}
-            </button>
-          </div>
+          {!isNewSession && taskMode && <span class="count mono">{L(lang, 'Task', 'Tác vụ')}</span>}
         </div>
 
         <div class="ai-head-acts">
@@ -2648,7 +2703,7 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
           )}
         </div>
 
-        {showJump && (
+        {showJump && turns.length > 0 && (
           <button
             type="button"
             class="ai-jump-btn mono"
@@ -2843,6 +2898,28 @@ export default function AiBuddy({ variant = 'drawer', initialThreadId }: AiBuddy
 
             <div class="ai-composer-bar">
               <div class="ai-composer-left">
+                {isNewSession && (
+                  <div class="ai-composer-mode-seg mono" role="tablist" aria-label={L(lang, 'Session mode', 'Chế độ phiên')}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!taskMode ? 'true' : 'false'}
+                      class={!taskMode ? 'is-active' : ''}
+                      onClick={() => setTaskMode(false)}
+                    >
+                      {L(lang, 'Ask', 'Hỏi')}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={taskMode ? 'true' : 'false'}
+                      class={taskMode ? 'is-active' : ''}
+                      onClick={() => setTaskMode(true)}
+                    >
+                      {L(lang, 'Task', 'Tác vụ')}
+                    </button>
+                  </div>
+                )}
                 <input
                   ref={fileInputRef}
                   type="file"

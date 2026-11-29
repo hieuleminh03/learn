@@ -31,9 +31,12 @@ import android.provider.Settings;
 import android.text.InputType;
 import android.util.Base64;
 import android.util.TypedValue;
+import android.view.ActionMode;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -57,6 +60,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -106,6 +110,7 @@ public final class MainActivity extends Activity {
 
     private volatile String activeEndpoint = EndpointManager.DEFAULT_LAN_URL;
     private volatile boolean offlineMode = false;
+    private volatile boolean editableFieldFocused = false;
     private boolean retriedWithCache = false;
     private boolean isDarkTheme = true;
     private int currentBgColor = 0xFF0D0E10;
@@ -129,6 +134,9 @@ public final class MainActivity extends Activity {
         configureWebView();
         registerBackNavigation();
 
+        if (handlePostUpdateStartup(getIntent())) {
+            return;
+        }
         if (!handleIncomingIntent(getIntent())) {
             connectToBestEndpoint("/", false);
         }
@@ -139,10 +147,51 @@ public final class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (intent != null && AppUpdater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
-            handleInstallSessionResult(intent);
+            handleInstallSessionResult(intent, false);
+            return;
+        }
+        if (intent != null && AppUpdater.ACTION_POST_UPDATE_RELAUNCH.equals(intent.getAction())) {
+            if (AppUpdater.consumePostUpdateToast(this)) {
+                triggerHaptic("confirm");
+                Toast.makeText(this, "Lib v" + AppUpdater.getInstalledVersionName(this), Toast.LENGTH_SHORT).show();
+            }
+            String path = intent.getStringExtra(AppUpdater.EXTRA_RELAUNCH_PATH);
+            if (path != null && !path.isEmpty()) {
+                connectToBestEndpoint(path, false);
+            }
             return;
         }
         handleIncomingIntent(intent);
+    }
+
+    private boolean handlePostUpdateStartup(Intent intent) {
+        if (intent != null && AppUpdater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
+            return handleInstallSessionResult(intent, true);
+        }
+        if (intent != null && AppUpdater.ACTION_POST_UPDATE_RELAUNCH.equals(intent.getAction())) {
+            AppUpdater.cleanupCachedApk(this);
+            AppUpdater.consumePostUpdateToast(this);
+            triggerHaptic("confirm");
+            Toast.makeText(this, "Lib v" + AppUpdater.getInstalledVersionName(this), Toast.LENGTH_SHORT).show();
+            String path = intent.getStringExtra(AppUpdater.EXTRA_RELAUNCH_PATH);
+            connectToBestEndpoint((path != null && !path.isEmpty()) ? path : "/sync", false);
+            return true;
+        }
+        String pendingRelaunch = AppUpdater.consumeSelfUpdateRelaunchPath(this);
+        if (pendingRelaunch != null) {
+            AppUpdater.cleanupCachedApk(this);
+            AppUpdater.consumePostUpdateToast(this);
+            triggerHaptic("confirm");
+            Toast.makeText(this, "Lib v" + AppUpdater.getInstalledVersionName(this), Toast.LENGTH_SHORT).show();
+            connectToBestEndpoint(pendingRelaunch, false);
+            return true;
+        }
+        if (AppUpdater.consumePostUpdateToast(this)) {
+            AppUpdater.cleanupCachedApk(this);
+            triggerHaptic("confirm");
+            Toast.makeText(this, "Lib v" + AppUpdater.getInstalledVersionName(this), Toast.LENGTH_SHORT).show();
+        }
+        return false;
     }
 
     // ---------- Window, 90Hz Display & Android 14/15/16 Edge-to-Edge Insets ----------
@@ -203,7 +252,7 @@ public final class MainActivity extends Activity {
             }
         });
 
-        webView = new WebView(this);
+        webView = new LibWebView(this);
         webView.setBackgroundColor(currentBgColor);
         webView.setHapticFeedbackEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -213,14 +262,9 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Razor-thin 2dp route/probe hairline progress indicator
+        // Keep legacy view hidden (navigation uses WebView cross-document View Transitions + SW warm prefetch)
         topProgressLine = new View(this);
-        topProgressLine.setBackgroundColor(0xFF6EA1FF);
-        topProgressLine.setPivotX(0f);
-        topProgressLine.setScaleX(0.15f);
-        FrameLayout.LayoutParams progLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(2), Gravity.TOP);
-        rootContainer.addView(topProgressLine, progLp);
+        topProgressLine.setVisibility(View.GONE);
 
         // Subtle floating gear button (shown strictly when server is unreachable / in offline mode)
         floatingGearBtn = new ImageButton(this);
@@ -391,14 +435,7 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
-                if (newProgress >= 100) {
-                    topProgressLine.setVisibility(View.GONE);
-                } else {
-                    if (topProgressLine.getVisibility() != View.VISIBLE) {
-                        topProgressLine.setVisibility(View.VISIBLE);
-                    }
-                    topProgressLine.setScaleX(Math.max(0.08f, newProgress / 100f));
-                }
+                // Intentionally silent: navigation uses cross-document View Transitions & SW prefetch instead of a 2G top bar.
             }
 
             @Override
@@ -574,8 +611,6 @@ public final class MainActivity extends Activity {
                 return;
             }
 
-            topProgressLine.setVisibility(View.VISIBLE);
-            topProgressLine.setScaleX(0.35f);
             String rawUri = uri.toString();
 
             endpointManager.getExecutor().execute(() -> {
@@ -621,8 +656,6 @@ public final class MainActivity extends Activity {
     }
 
     private void connectToBestEndpoint(final String targetPath, final boolean notifyResult) {
-        topProgressLine.setVisibility(View.VISIBLE);
-        topProgressLine.setScaleX(0.25f);
         final String cleanPath = (targetPath == null || targetPath.isEmpty()) ? "/"
                 : (targetPath.startsWith("/") ? targetPath : "/" + targetPath);
 
@@ -736,6 +769,11 @@ public final class MainActivity extends Activity {
             final String cleanHex = String.format(Locale.US, "#%06X", (0xFFFFFF & parsed));
             endpointManager.saveThemeState(isDark, cleanHex);
             mainHandler.post(() -> applySystemBarsTheme(isDark, parsed));
+        }
+
+        @JavascriptInterface
+        public void setEditableFocus(final boolean editable) {
+            editableFieldFocused = editable;
         }
 
         @JavascriptInterface
@@ -1531,6 +1569,7 @@ public final class MainActivity extends Activity {
             final String origin = resolveUpdateOrigin();
             final String cookie = CookieManager.getInstance().getCookie(origin);
             final String bearer = endpointManager.getBearerToken();
+            final String relaunchPath = resolveCurrentRoutePath();
 
             endpointManager.getExecutor().execute(() -> {
                 try {
@@ -1538,16 +1577,18 @@ public final class MainActivity extends Activity {
                             MainActivity.this, origin, info, cookie, bearer,
                             pct -> mainHandler.post(() -> updateBtn.setText("Downloading " + pct + "%…")));
                     mainHandler.post(() -> updateBtn.setText("Installing…"));
-                    AppUpdater.commitPackageInstall(MainActivity.this, apkFile);
+                    AppUpdater.commitPackageInstall(MainActivity.this, apkFile, relaunchPath);
                     mainHandler.post(() -> {
                         updateBusy = false;
                         AppUpdater.setDismissedVersionCode(MainActivity.this, 0L);
-                        dialog.dismiss();
+                        safeDismissDialog(dialog);
                     });
                 } catch (Exception e) {
+                    AppUpdater.clearSelfUpdateInFlight(MainActivity.this);
                     final String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
                     mainHandler.post(() -> {
                         updateBusy = false;
+                        if (isFinishing() || isDestroyed()) return;
                         updateBtn.setEnabled(true);
                         laterBtn.setEnabled(true);
                         updateBtn.setText("Retry update");
@@ -1566,7 +1607,7 @@ public final class MainActivity extends Activity {
         laterBtn.setOnClickListener(v -> {
             triggerHaptic("tick");
             AppUpdater.setDismissedVersionCode(this, info.versionCode);
-            dialog.dismiss();
+            safeDismissDialog(dialog);
         });
 
         dialog.setContentView(col);
@@ -1583,30 +1624,79 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private String resolveCurrentRoutePath() {
+        try {
+            if (webView != null) {
+                String currentUrl = webView.getUrl();
+                if (currentUrl != null && (currentUrl.startsWith("http://") || currentUrl.startsWith("https://"))) {
+                    Uri u = Uri.parse(currentUrl);
+                    String p = u.getEncodedPath();
+                    if (p != null && !p.isEmpty()) {
+                        String q = u.getEncodedQuery();
+                        return q != null && !q.isEmpty() ? (p + "?" + q) : p;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "/sync";
+    }
+
+    private void safeDismissDialog(Dialog d) {
+        if (d == null) return;
+        try {
+            if (!isFinishing() && !isDestroyed() && d.isShowing()) {
+                d.dismiss();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     @SuppressWarnings("deprecation")
-    private void handleInstallSessionResult(Intent intent) {
+    private boolean handleInstallSessionResult(Intent intent, boolean fromColdStart) {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        String relaunchPath = intent.getStringExtra(AppUpdater.EXTRA_RELAUNCH_PATH);
+        if (relaunchPath == null || relaunchPath.isEmpty()) {
+            relaunchPath = "/sync";
+        }
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            if (fromColdStart) {
+                connectToBestEndpoint(relaunchPath, false);
+            }
             Intent confirm = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     ? intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
                     : intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
                 try {
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(confirm);
                 } catch (Exception e) {
+                    AppUpdater.clearSelfUpdateInFlight(this);
                     Toast.makeText(this, "Could not launch installer", Toast.LENGTH_SHORT).show();
                 }
             }
-            return;
+            return fromColdStart;
         }
         AppUpdater.cleanupCachedApk(this);
         if (status == PackageInstaller.STATUS_SUCCESS) {
+            String storedPath = AppUpdater.consumeSelfUpdateRelaunchPath(this);
+            AppUpdater.consumePostUpdateToast(this);
             triggerHaptic("confirm");
-            Toast.makeText(this, "Lib updated", Toast.LENGTH_SHORT).show();
-        } else if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+            Toast.makeText(this, "Lib v" + AppUpdater.getInstalledVersionName(this), Toast.LENGTH_SHORT).show();
+            if (fromColdStart) {
+                connectToBestEndpoint(storedPath != null ? storedPath : relaunchPath, false);
+            }
+            return fromColdStart;
+        }
+        AppUpdater.clearSelfUpdateInFlight(this);
+        if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             Toast.makeText(this, "Install failed" + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show();
         }
+        if (fromColdStart) {
+            connectToBestEndpoint(relaunchPath, false);
+        }
+        return fromColdStart;
     }
 
     // ---------- Hardware Back Button & Android 14/15/16 Predictive Back ----------
@@ -1804,6 +1894,173 @@ public final class MainActivity extends Activity {
         @SuppressWarnings("deprecation")
         public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /**
+     * Custom WebView that suppresses Samsung/Android's default floating text-selection toolbar
+     * (`Copy | Share | Web search`) on prose while keeping native draggable selection handles
+     * and preserving native `Cut | Copy | Paste` inside editable inputs/editors.
+     */
+    private final class LibWebView extends WebView {
+
+        LibWebView(Context context) {
+            super(context);
+        }
+
+        private boolean isEditableContext() {
+            if (editableFieldFocused) return true;
+            try {
+                HitTestResult hit = getHitTestResult();
+                if (hit != null && hit.getType() == HitTestResult.EDIT_TEXT_TYPE) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+            return false;
+        }
+
+        @Override
+        public ActionMode startActionMode(ActionMode.Callback callback) {
+            if (callback == null || isEditableContext()) {
+                return super.startActionMode(callback);
+            }
+            return startSilentActionMode(callback, ActionMode.TYPE_PRIMARY);
+        }
+
+        @Override
+        public ActionMode startActionMode(ActionMode.Callback callback, int type) {
+            if (callback == null || isEditableContext()) {
+                return super.startActionMode(callback, type);
+            }
+            return startSilentActionMode(callback, type);
+        }
+
+        private ActionMode startSilentActionMode(ActionMode.Callback callback, int type) {
+            SilentSelectionActionMode mode = new SilentSelectionActionMode(MainActivity.this, this, callback, type);
+            if (!mode.start()) {
+                return super.startActionMode(callback, type);
+            }
+            notifyJsSelectionChanged(false);
+            return mode;
+        }
+    }
+
+    private void notifyJsSelectionChanged(boolean ended) {
+        final WebView wv = webView;
+        if (wv == null || isFinishing()) return;
+        final String ev = ended ? "learn:android-selection-end" : "learn:android-selection";
+        mainHandler.post(() -> {
+            if (webView != null && !isFinishing() && !isDestroyed()) {
+                webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('" + ev + "'));", null);
+            }
+        });
+    }
+
+    private final class SilentSelectionActionMode extends ActionMode {
+        private final ActionMode.Callback callback;
+        private final Menu menu;
+        private final MenuInflater inflater;
+        private CharSequence title;
+        private CharSequence subtitle;
+        private View customView;
+        private boolean finished = false;
+
+        SilentSelectionActionMode(Context context, View anchor, ActionMode.Callback callback, int type) {
+            this.callback = callback;
+            this.menu = new PopupMenu(context, anchor).getMenu();
+            this.inflater = new MenuInflater(context);
+            setType(type);
+        }
+
+        boolean start() {
+            try {
+                if (!callback.onCreateActionMode(this, menu)) {
+                    return false;
+                }
+                callback.onPrepareActionMode(this, menu);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @Override
+        public void setTitle(CharSequence title) {
+            this.title = title;
+        }
+
+        @Override
+        public void setTitle(int resId) {
+            this.title = getResources().getString(resId);
+        }
+
+        @Override
+        public void setSubtitle(CharSequence subtitle) {
+            this.subtitle = subtitle;
+        }
+
+        @Override
+        public void setSubtitle(int resId) {
+            this.subtitle = getResources().getString(resId);
+        }
+
+        @Override
+        public void invalidate() {
+            if (finished) return;
+            try {
+                menu.clear();
+                callback.onPrepareActionMode(this, menu);
+            } catch (Exception ignored) {
+            }
+            notifyJsSelectionChanged(false);
+        }
+
+        @Override
+        public void invalidateContentRect() {
+            if (finished) return;
+            notifyJsSelectionChanged(false);
+        }
+
+        @Override
+        public void finish() {
+            if (finished) return;
+            finished = true;
+            try {
+                callback.onDestroyActionMode(this);
+            } catch (Exception ignored) {
+            }
+            notifyJsSelectionChanged(true);
+        }
+
+        @Override
+        public Menu getMenu() {
+            return menu;
+        }
+
+        @Override
+        public CharSequence getTitle() {
+            return title;
+        }
+
+        @Override
+        public CharSequence getSubtitle() {
+            return subtitle;
+        }
+
+        @Override
+        public View getCustomView() {
+            return customView;
+        }
+
+        @Override
+        public void setCustomView(View view) {
+            this.customView = view;
+        }
+
+        @Override
+        public MenuInflater getMenuInflater() {
+            return inflater;
         }
     }
 }

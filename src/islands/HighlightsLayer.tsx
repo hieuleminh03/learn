@@ -211,8 +211,12 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
       const prefix = idx >= 0 ? fullText.slice(Math.max(0, idx - 32), idx) : '';
       const suffix = idx >= 0 ? fullText.slice(idx + rawQuote.length, idx + rawQuote.length + 32) : '';
 
-      const x = Math.min(window.innerWidth - 160, Math.max(160, rect.left + rect.width / 2));
-      const y = rect.top > 64 ? rect.top - 46 : rect.bottom + 10;
+      const halfW = Math.min(196, Math.floor(window.innerWidth / 2) - 8);
+      const x =
+        window.innerWidth <= 440
+          ? Math.round(window.innerWidth / 2)
+          : Math.min(window.innerWidth - halfW, Math.max(halfW, rect.left + rect.width / 2));
+      const y = rect.top > 72 ? rect.top - 46 : rect.bottom + 28;
       const clonedRange = range.cloneRange();
       setSelDraft({
         quote: rawQuote.trim(),
@@ -233,9 +237,20 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
     };
 
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const onUp = () => {
+    const scheduleRead = (delay = 20) => {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(readSelection, 20);
+      timer = setTimeout(readSelection, delay);
+    };
+    const onUp = () => scheduleRead(20);
+    const onSelectionChange = () => {
+      if (!window.matchMedia('(pointer: fine)').matches || window.learnAndroid) {
+        scheduleRead(120);
+      }
+    };
+    const onAndroidSel = () => scheduleRead(60);
+    const onAndroidSelEnd = () => {
+      if (timer) clearTimeout(timer);
+      setSelDraft(null);
     };
 
     const onClick = (e: MouseEvent) => {
@@ -257,12 +272,18 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
     body.addEventListener('mouseup', onUp);
     body.addEventListener('touchend', onUp);
     body.addEventListener('click', onClick);
+    document.addEventListener('selectionchange', onSelectionChange);
+    window.addEventListener('learn:android-selection', onAndroidSel);
+    window.addEventListener('learn:android-selection-end', onAndroidSelEnd);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       if (timer) clearTimeout(timer);
       body.removeEventListener('mouseup', onUp);
       body.removeEventListener('touchend', onUp);
       body.removeEventListener('click', onClick);
+      document.removeEventListener('selectionchange', onSelectionChange);
+      window.removeEventListener('learn:android-selection', onAndroidSel);
+      window.removeEventListener('learn:android-selection-end', onAndroidSelEnd);
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
@@ -401,6 +422,7 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
           role="toolbar"
           aria-label={L(lang, 'Selection actions', 'Thao tác đoạn bôi đen')}
           style={`left:${selDraft.x}px;top:${selDraft.y}px;transform:translateX(-50%)`}
+          onPointerDown={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
         >
           <button type="button" onClick={() => void createHl('accent')} title={L(lang, 'Highlight', 'Đánh dấu')}>
@@ -426,12 +448,16 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
             <span class="hl-swatch" data-c="green" />
           </button>
           <span class="hl-sep" aria-hidden="true" />
-          <button type="button" onClick={translateSelection}>
-            {L(lang, 'Translate', 'Dịch')}
-          </button>
-          <button type="button" onClick={askAiSelection} style="color:var(--accent);font-weight:500">
-            {L(lang, 'Ask AI', 'Hỏi AI')}
-          </button>
+          {document.documentElement.dataset.guest !== '1' && (
+            <>
+              <button type="button" onClick={translateSelection}>
+                {L(lang, 'Translate', 'Dịch')}
+              </button>
+              <button type="button" onClick={askAiSelection} style="color:var(--accent);font-weight:500">
+                {L(lang, 'Ask AI', 'Hỏi AI')}
+              </button>
+            </>
+          )}
           <button type="button" onClick={() => void createHl('accent', true)}>
             {L(lang, 'Note', 'Ghi chú')}
           </button>

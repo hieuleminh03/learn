@@ -60,6 +60,7 @@ export const ICON_PATHS = {
   sliders: '<path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>',
   sun: '<path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>',
   'text-aa': '<path d="M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z"/>',
+  translate: '<path d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.76,87.76,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"/>',
   trash: '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>',
   upload: '<path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/>',
   warning: '<path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/>',
@@ -160,10 +161,11 @@ export interface TocTreeOpts {
   openAll?: boolean;
   nested?: boolean;
   lang?: Lang;
+  batchTranslate?: boolean;
 }
 
 export function tocTree(o: TocTreeOpts): string {
-  const { nodes, sourceId, current, focus, progress, counts, variant = 'nav', openAll = false, nested = false, lang = 'en' } = o;
+  const { nodes, sourceId, current, focus, progress, counts, variant = 'nav', openAll = false, nested = false, lang = 'en', batchTranslate = false } = o;
   const cls = nested ? '' : ` class="tree${variant === 'lg' ? ' tree-lg' : ''}"`;
   const srcAttr = nested ? '' : ` data-source="${esc(sourceId)}"`;
   const statusOf = (p: string): ProgressStatus => progress?.get(p)?.status ?? 'none';
@@ -182,9 +184,12 @@ export function tocTree(o: TocTreeOpts): string {
         const title = n.path
           ? `<a class="tree-title" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}"${curAttr}>${esc(n.title)}</a>`
           : `<span class="tree-title">${esc(n.title)}</span>`;
+        const trBtn = batchTranslate
+          ? `<button type="button" class="tree-tr-btn mono" data-batch-translate${n.key ? ` data-node-key="${esc(n.key)}"` : ''} ${i18nAria(lang, 'Translate this chapter to Vietnamese', 'Dịch toàn bộ chương này sang tiếng Việt')}>VI</button>`
+          : '';
         const cnt = t ? countHtml(t.done, t.total) : n.count ? `<span class="count">${n.count}</span>` : '';
         const kids = n.collapsed ? '<ul role="list"></ul>' : tocTree({ ...o, nodes: n.children, nested: true });
-        return `<li><details${open ? ' open' : ''}${lazyAttr}><summary class="tree-item"><span class="chev" aria-hidden="true"></span>${num}${title}${cnt}</summary>${kids}</details></li>`;
+        return `<li><details${open ? ' open' : ''}${lazyAttr}><summary class="tree-item"><span class="chev" aria-hidden="true"></span>${num}${title}${trBtn}${cnt}</summary>${kids}</details></li>`;
       }
       if (n.path) {
         const chevSpace = !nested ? '<span class="chev-space"></span>' : '';
@@ -222,6 +227,7 @@ export interface AppShellOpts {
   nav?: NavId;
   variant?: 'index' | 'reader';
   lang?: Lang;
+  isGuest?: boolean;
   dueProblems?: number;
   dueCards?: number;
   barStartHtml?: string;
@@ -237,6 +243,7 @@ export function renderAppShell(o: AppShellOpts): string {
     nav,
     variant = 'index',
     lang = 'en',
+    isGuest = false,
     dueProblems = 0,
     barStartHtml = '',
     barHtml = '',
@@ -245,9 +252,11 @@ export function renderAppShell(o: AppShellOpts): string {
     bodyHtml,
   } = o;
 
+  const visibleNav = isGuest ? NAV.filter((n) => n.id !== 'ask') : NAV;
+
   const navHtml =
     variant === 'index'
-      ? `<nav class="mainnav" ${i18nAria(lang, 'Main navigation', 'Điều hướng chính', false)}>${NAV.map((n) => {
+      ? `<nav class="mainnav" ${i18nAria(lang, 'Main navigation', 'Điều hướng chính', false)}>${visibleNav.map((n) => {
           const cur = n.id === nav ? ' aria-current="page"' : '';
           const badge =
             n.id === 'problems' && dueProblems > 0
@@ -271,9 +280,20 @@ export function renderAppShell(o: AppShellOpts): string {
       : '';
 
   const orSpan = tx(lang, 'or', 'hoặc');
+  const authNavHtml = isGuest
+    ? `<a href="/pair?signin=1" class="sync-nav-btn guest-signin-btn${variant === 'reader' ? ' hide-sm' : ''}" ${i18nAria(lang, 'Sign in', 'Đăng nhập')} data-guest-signin>
+            <span class="sync-nav-label" ${i18nAttrs('Sign in', 'Đăng nhập')}>${esc(L(lang, 'Sign in', 'Đăng nhập'))}</span>
+          </a>`
+    : `<a href="/sync" class="sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}"${nav === 'sync' ? ' aria-current="page"' : ''} ${i18nAria(lang, 'Sync & offline (g s)', 'Đồng bộ & ngoại tuyến (g s)')} data-sync-link>
+            <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>
+            <span class="sync-nav-label" data-sync-label>${esc(L(lang, 'Sync', 'Đồng bộ'))}</span>
+          </a>
+          <button type="button" class="icon-btn ai-top-btn" data-ai-toggle ${i18nAria(lang, 'Ask AI (a)', 'Hỏi đáp AI (a)')}>
+            ${icon('chat-circle-text', 16)}
+          </button>`;
 
   return `<!doctype html>
-<html lang="${lang}" data-lang="${lang}">
+<html lang="${lang}" data-lang="${lang}"${isGuest ? ' data-guest="1"' : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -318,13 +338,7 @@ export function renderAppShell(o: AppShellOpts): string {
             <span data-i18n="nav.search">${esc(tr(lang, 'nav.search', 'Search'))}</span>
             ${kbd('Ctrl K')}
           </button>
-          <a href="/sync" class="sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}"${nav === 'sync' ? ' aria-current="page"' : ''} ${i18nAria(lang, 'Sync & offline (g s)', 'Đồng bộ & ngoại tuyến (g s)')} data-sync-link>
-            <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>
-            <span class="sync-nav-label" data-sync-label>${esc(L(lang, 'Sync', 'Đồng bộ'))}</span>
-          </a>
-          <button type="button" class="icon-btn ai-top-btn" data-ai-toggle ${i18nAria(lang, 'Ask AI (a)', 'Hỏi đáp AI (a)')}>
-            ${icon('chat-circle-text', 16)}
-          </button>
+          ${authNavHtml}
           <button type="button" class="icon-btn lang-btn mono" data-lang-toggle ${i18nAria(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}>
             <span class="l-en">EN</span>
             <span class="l-vi">VI</span>
@@ -359,8 +373,12 @@ export function renderAppShell(o: AppShellOpts): string {
         <dt ${i18nAttrs('Problems', 'Thiết kế')}>${esc(L(lang, 'Problems', 'Thiết kế'))}</dt><dd>${kbd('g')}${kbd('x')}</dd>
         <dt ${i18nAttrs('Papers', 'Bài báo')}>${esc(L(lang, 'Papers', 'Bài báo'))}</dt><dd>${kbd('g')}${kbd('p')}</dd>
         <dt ${i18nAttrs('Notes & highlights', 'Ghi chú & tô sáng')}>${esc(L(lang, 'Notes & highlights', 'Ghi chú & tô sáng'))}</dt><dd>${kbd('g')}${kbd('n')}</dd>
-        <dt ${i18nAttrs('Sync & offline', 'Đồng bộ & ngoại tuyến')}>${esc(L(lang, 'Sync & offline', 'Đồng bộ & ngoại tuyến'))}</dt><dd>${kbd('g')}${kbd('s')}</dd>
-        <dt ${i18nAttrs('Ask AI', 'Hỏi đáp AI')}>${esc(L(lang, 'Ask AI', 'Hỏi đáp AI'))}</dt><dd>${kbd('a')}</dd>
+        ${
+          isGuest
+            ? ''
+            : `<dt ${i18nAttrs('Sync & offline', 'Đồng bộ & ngoại tuyến')}>${esc(L(lang, 'Sync & offline', 'Đồng bộ & ngoại tuyến'))}</dt><dd>${kbd('g')}${kbd('s')}</dd>
+        <dt ${i18nAttrs('Ask AI', 'Hỏi đáp AI')}>${esc(L(lang, 'Ask AI', 'Hỏi đáp AI'))}</dt><dd>${kbd('a')}</dd>`
+        }
         <dt ${i18nAttrs('This sheet', 'Bảng phím tắt này')}>${esc(L(lang, 'This sheet', 'Bảng phím tắt này'))}</dt><dd>${kbd('?')}</dd>
       </dl>
       <p class="label" ${i18nAttrs('Reader', 'Trình đọc')}>${esc(L(lang, 'Reader', 'Trình đọc'))}</p>
@@ -377,7 +395,7 @@ export function renderAppShell(o: AppShellOpts): string {
 
     <div class="toasts" id="appToasts" aria-live="polite"></div>
     ${island('CommandPalette')}
-    ${nav === 'ask' ? '' : island('AiBuddy')}
+    ${nav === 'ask' || isGuest ? '' : island('AiBuddy')}
     <script type="module" src="/assets/app.js"></script>
   </body>
 </html>`;
@@ -448,6 +466,11 @@ export function renderPairPage(opts: { next: string; token: string; defaultMode?
               : i18nAttrs('Pair', 'Ghép thiết bị')
           }>${esc(defaultMode === 'passcode' ? L(lang, 'Sign in', 'Đăng nhập') : L(lang, 'Pair', 'Ghép thiết bị'))}</button>
         </form>
+
+        <div class="pair-guest-block"${token ? ' hidden' : ''}>
+          <div class="pair-divider"><span ${i18nAttrs('or', 'hoặc')}>${esc(L(lang, 'or', 'hoặc'))}</span></div>
+          <button id="pairGuestBtn" type="button" class="pair-guest-btn" ${i18nAttrs('Enter as guest', 'Zô đọc free')}>${esc(L(lang, 'Enter as guest', 'Zô đọc free'))}</button>
+        </div>
 
         <p id="pairError" class="pair-error" role="alert" hidden></p>
       </section>

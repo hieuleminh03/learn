@@ -3,8 +3,13 @@ import { qrToSvg } from '../../src/lib/qr';
 import type { HighlightColor, OfflinePack, Position, ProgressStatus, SyncPushPayload, SyncStatus } from '../../src/lib/types';
 import {
   buildDeviceCookieHeader,
+  buildGuestCookieHeader,
   claimCloudAuth,
+  clearCookieHeader,
   createCloudPairToken,
+  DEVICE_COOKIE,
+  GUEST_COOKIE,
+  guestSafeEnv,
   listCloudSyncDevices,
   revokeCloudSyncDevice,
 } from './auth';
@@ -91,6 +96,7 @@ import {
   handleProblemsGrade,
 } from './dsa';
 import { handleBugleGet, handleBugleRefresh } from './bugle';
+import { handleDocTranslate, handleDocTranslateStatus } from './doc-translate';
 import { handleLinkPreview } from './preview';
 
 const APP_VERSION = '0.1.0';
@@ -352,13 +358,109 @@ export async function handleApiRequest(
       deviceName: typeof b.deviceName === 'string' ? b.deviceName : undefined,
     });
     if ('error' in res) return fail(res.status, res.error);
-    return json({ ok: true, device: res.device, token: res.bearerToken }, 200, {
-      'Set-Cookie': buildDeviceCookieHeader(res.bearerToken, url),
+    const headers = new Headers({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
     });
+    headers.append('Set-Cookie', buildDeviceCookieHeader(res.bearerToken, url));
+    headers.append('Set-Cookie', clearCookieHeader(GUEST_COOKIE, url));
+    return new Response(JSON.stringify({ ok: true, device: res.device, token: res.bearerToken }), { status: 200, headers });
+  }
+
+  // ---- /api/sync/guest (public: enter public library as guest) ----
+  if (pathname === '/api/sync/guest') {
+    if (method !== 'POST') return fail(405, 'method not allowed');
+    return json({ ok: true, guest: true }, 200, {
+      'Set-Cookie': buildGuestCookieHeader(url),
+    });
+  }
+
+  // ---- /api/sync/logout (public: clear device & guest cookies) ----
+  if (pathname === '/api/sync/logout') {
+    if (method !== 'POST') return fail(405, 'method not allowed');
+    const headers = new Headers({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    headers.append('Set-Cookie', clearCookieHeader(DEVICE_COOKIE, url));
+    headers.append('Set-Cookie', clearCookieHeader(GUEST_COOKIE, url));
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
   }
 
   // Everything below requires authentication (enforced in worker.ts too; defense-in-depth).
   if (!auth.authenticated) return fail(401, 'device authentication required');
+
+  // ---- Guest mode isolation: zero owner D1 reads/writes, zero quota/AI/APK endpoints ----
+  if (auth.isGuest) {
+    // Public Bugle editions are shared read-only content in D1.
+    if (pathname === '/api/bugle' && method === 'GET') {
+      return handleBugleGet(request, url, env);
+    }
+    if (
+      pathname.startsWith('/api/ai/') ||
+      pathname.startsWith('/api/releases/') ||
+      pathname === '/api/bugle/refresh' ||
+      pathname === '/api/sync/pair' ||
+      pathname === '/api/sync/devices' ||
+      pathname === '/api/sync/export' ||
+      pathname === '/api/sync/import' ||
+      pathname === '/api/sync/push'
+    ) {
+      return fail(403, 'sign-in required for this feature');
+    }
+    if (pathname === '/api/problems/grade') {
+      if (method === 'GET') return json({ grade: null });
+      return fail(403, 'sign-in required for AI grading');
+    }
+    if (pathname === '/api/sync/status') {
+      return json({
+        cloudMode: true,
+        cloudUrl: url.origin,
+        canAdmin: false,
+        role: 'guest',
+        guest: true,
+        localUrl: url.origin,
+        lanUrls: [],
+        tailscaleIpUrl: null,
+        tailscaleHttpsUrl: url.origin,
+        tailscaleServeActive: false,
+        remoteEnabled: false,
+        isLoopback: false,
+        pairedDevices: [],
+        serverTime: new Date().toISOString(),
+      });
+    }
+    if (pathname === '/api/sync/pull') {
+      return json({
+        serverTime: new Date().toISOString(),
+        progress: [],
+        notes: [],
+        bookmarks: [],
+        highlights: [],
+        cards: [],
+        queue: [],
+        practice: [],
+        activity: [],
+        settings: [],
+        tombstones: [],
+      });
+    }
+    if (
+      method !== 'GET' &&
+      (pathname === '/api/progress' ||
+        pathname === '/api/notes' ||
+        pathname === '/api/bookmarks' ||
+        pathname === '/api/practice' ||
+        pathname === '/api/activity' ||
+        pathname === '/api/goals' ||
+        pathname === '/api/queue' ||
+        pathname === '/api/highlights' ||
+        pathname === '/api/cards')
+    ) {
+      return json({ ok: true, guest: true });
+    }
+    env = guestSafeEnv(env);
+  }
 
   // ---- /api/sync/status ----
   if (pathname === '/api/sync/status') {
@@ -1039,10 +1141,18 @@ export async function handleApiRequest(
     return handleDsaRun(request, env, ctx);
   }
   if (pathname === '/api/dsa/submit') {
-    return handleDsaSubmit(request, env, ctx);
+    return handleDsaSubmit(request, env, ctx, { guest: Boolean(auth.isGuest) });
   }
   if (pathname === '/api/problems/grade') {
     return handleProblemsGrade(request, url, env, ctx);
+  }
+
+  // ---- /api/translate-doc* (Cached full-page & batch chapter technical Vietnamese translation) ----
+  if (pathname === '/api/translate-doc/status') {
+    return handleDocTranslateStatus(request, url, env);
+  }
+  if (pathname === '/api/translate-doc') {
+    return handleDocTranslate(request, url, env, ctx, auth);
   }
 
   // ---- /api/bugle* (The Daily Bugle 10-Day Rolling Broadsheet) ----

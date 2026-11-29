@@ -292,6 +292,10 @@ class SyncClient implements LearnSyncClient {
   }
 
   private async doSync(silent = false): Promise<boolean> {
+    if (typeof document !== 'undefined' && document.documentElement.dataset.guest === '1') {
+      this.setState(navigator.onLine ? 'synced' : 'offline');
+      return true;
+    }
     if (!navigator.onLine) {
       this.pendingCount = (await outboxAll()).length;
       this.setState('offline');
@@ -480,6 +484,7 @@ class SyncClient implements LearnSyncClient {
   }
 
   private connectSse() {
+    if (typeof document !== 'undefined' && document.documentElement.dataset.guest === '1') return;
     if (this.sseDisabled || typeof EventSource === 'undefined' || !navigator.onLine || document.visibilityState === 'hidden') return;
     if (window.location.pathname === '/pair') return;
     if (this.es) return;

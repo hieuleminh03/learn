@@ -3365,3 +3365,147 @@ a.act-stat:hover {
 .wave-card {
   padding: 20px 22px;
 }
+
+/* ---------- Guest mode & /pair guest entry ---------- */
+.pair-guest-block {
+  display: grid;
+  gap: 12px;
+}
+.pair-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pair-divider::before,
+.pair-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.pair-guest-btn {
+  min-height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.pair-guest-btn:hover {
+  background: var(--surface-hover, var(--surface-2));
+}
+.pair-guest-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+:root[data-guest='1'] [data-ai-toggle],
+:root[data-guest='1'] [data-bugle-refresh],
+:root[data-guest='1'] .ai-review-btn,
+:root[data-guest='1'] [data-act='translate-doc'],
+:root[data-guest='1'] [data-batch-translate],
+:root[data-guest='1'] #src-translate-all-btn {
+  display: none !important;
+}
+
+/* ---------- Full-doc & batch chapter translation controls ---------- */
+.doc-tr-btn[aria-pressed='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.doc-tr-btn[data-loading='1'] .icon {
+  animation: bugle-spin 0.9s linear infinite;
+}
+.tree-tr-btn {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 7px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
+}
+.tree-tr-btn + .count {
+  margin-left: 6px;
+}
+.tree-tr-btn:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+  background: var(--surface-hover, var(--surface-2));
+}
+.tree-tr-btn[data-state='cached'] {
+  color: var(--fg-2);
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+}
+.tree-tr-btn[data-state='done'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.tree-tr-btn[data-state='running'] {
+  color: var(--accent);
+  cursor: wait;
+}
+
+/* ---------- AI Composer New-Session Mode Switcher & Diagram Polish ---------- */
+.ai-composer-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.ai-composer-mode-seg button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-3);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.ai-composer-mode-seg button:hover {
+  color: var(--fg);
+}
+.ai-composer-mode-seg button.is-active {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.ai-w-diagram .ai-wd-stage {
+  padding: 14px 16px;
+}
+.ai-w-diagram .ai-wd-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  overflow: visible;
+}
+.ai-w-diagram .ai-wd-stage.is-zoomed svg {
+  max-height: none;
+  min-width: 720px;
+}

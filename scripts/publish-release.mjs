@@ -70,6 +70,38 @@ function run(cmd, cmdArgs, { cwd = ROOT, shell = false } = {}) {
   }
 }
 
+function packCleanZip(sourceDir, outZipPath) {
+  if (fs.existsSync(outZipPath)) fs.unlinkSync(outZipPath);
+  if (process.platform === 'win32') {
+    const psScript = [
+      '$ErrorActionPreference = "Stop"',
+      'Add-Type -AssemblyName System.IO.Compression',
+      'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+      '$src = [System.IO.Path]::GetFullPath($env:LIB_ZIP_SRC)',
+      'if (-not $src.EndsWith([System.IO.Path]::DirectorySeparatorChar)) { $src += [System.IO.Path]::DirectorySeparatorChar }',
+      '$out = [System.IO.Path]::GetFullPath($env:LIB_ZIP_OUT)',
+      '$zip = [System.IO.Compression.ZipFile]::Open($out, [System.IO.Compression.ZipArchiveMode]::Create)',
+      'try {',
+      '  Get-ChildItem -LiteralPath $src -Recurse -File | Sort-Object FullName | ForEach-Object {',
+      '    $rel = $_.FullName.Substring($src.Length).Replace("\\", "/")',
+      '    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)',
+      '  }',
+      '} finally {',
+      '  $zip.Dispose()',
+      '}',
+    ].join('; ');
+    const res = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      env: { ...process.env, LIB_ZIP_SRC: sourceDir, LIB_ZIP_OUT: outZipPath },
+    });
+    if (res.error) throw res.error;
+    if (res.status !== 0) throw new Error(`Zip packing failed (${res.status})`);
+  } else {
+    run('zip', ['-r', '-q', outZipPath, '.'], { cwd: sourceDir });
+  }
+}
+
 function uploadR2Object(r2Key, localFile, contentType) {
   console.log(`Uploading ${path.basename(localFile)} -> r2://${R2_BUCKET}/${r2Key} ...`);
   const wranglerBin = process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler';
@@ -95,7 +127,7 @@ function main() {
   const version = (readArg('--version') || desktopPkg.version || '1.0.1').trim().replace(/^v/i, '');
   const versionCode = semverToVersionCode(version);
 
-  if (desktopPkg.version !== version) {
+  if (!SKIP_DESKTOP && desktopPkg.version !== version) {
     desktopPkg.version = version;
     fs.writeFileSync(DESKTOP_PKG_PATH, `${JSON.stringify(desktopPkg, null, 2)}\n`, 'utf8');
     console.log(`Updated desktop/package.json version -> ${version}`);
@@ -121,9 +153,8 @@ function main() {
     if (!fs.existsSync(path.join(DESKTOP_DIST_DIR, 'Lib.exe'))) {
       throw new Error(`Lib.exe missing at ${DESKTOP_DIST_DIR}`);
     }
-    if (fs.existsSync(desktopZipPath)) fs.unlinkSync(desktopZipPath);
     console.log(`Packing ${desktopZipName}...`);
-    run('tar.exe', ['-a', '-c', '-f', desktopZipPath, '-C', DESKTOP_DIST_DIR, '.']);
+    packCleanZip(DESKTOP_DIST_DIR, desktopZipPath);
     const stat = fs.statSync(desktopZipPath);
     desktopArtifact = {
       version,
@@ -162,16 +193,22 @@ function main() {
     console.log(`Android APK ready: ${(stat.size / 1024).toFixed(1)} KB · sha256=${androidArtifact.sha256.slice(0, 12)}…`);
   }
 
-  // 3. Generate releases/latest.json
+  // 3. Generate releases/latest.json (preserving existing platform artifact when --skip-desktop / --skip-android is set)
+  const manifestPath = path.join(STAGE_DIR, 'latest.json');
+  let prevManifest = null;
+  if (fs.existsSync(manifestPath)) {
+    try {
+      prevManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    } catch {}
+  }
   const manifest = {
     version,
     tag: `v${version}`,
     releasedAt: new Date().toISOString(),
     notes: NOTES,
-    desktop: desktopArtifact,
-    android: androidArtifact,
+    desktop: desktopArtifact || (SKIP_DESKTOP ? prevManifest?.desktop ?? null : null),
+    android: androidArtifact || (SKIP_ANDROID ? prevManifest?.android ?? null : null),
   };
-  const manifestPath = path.join(STAGE_DIR, 'latest.json');
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   console.log(`\n[3/4] Wrote ${manifestPath}`);
 

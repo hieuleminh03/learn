@@ -644,7 +644,12 @@ export async function handleDsaRun(request: Request, env: Env, ctx?: ExecutionCo
   });
 }
 
-export async function handleDsaSubmit(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+export async function handleDsaSubmit(
+  request: Request,
+  env: Env,
+  ctx?: ExecutionContext,
+  opts?: { guest?: boolean },
+): Promise<Response> {
   if (request.method !== 'POST') return dsaJson({ error: 'method not allowed' }, 405);
   let body: { problemId?: unknown; language?: unknown; code?: unknown };
   try {
@@ -724,6 +729,44 @@ export async function handleDsaSubmit(request: Request, env: Env, ctx?: Executio
       }
     }
     if (verdict !== 'Accepted') break;
+  }
+
+  if (opts?.guest) {
+    const now = new Date().toISOString();
+    const accepted = verdict === 'Accepted';
+    return dsaJson({
+      ok: accepted,
+      verdict,
+      passedCount,
+      totalCount: allCases.length,
+      runtimeMs: maxRuntimeMs,
+      memoryKb: maxMemoryKb,
+      engine: lastEngine,
+      ...(compileOutput ? { compileOutput } : {}),
+      ...(stderr ? { stderr } : {}),
+      ...(failedCase ? { failedCase } : {}),
+      submission: {
+        id: crypto.randomUUID(),
+        problemId: problem.id,
+        language: body.language,
+        code,
+        verdict,
+        passedCount,
+        totalCount: allCases.length,
+        runtimeMs: maxRuntimeMs,
+        memoryKb: maxMemoryKb,
+        createdAt: now,
+      },
+      progress: {
+        problemId: problem.id,
+        status: accepted ? 'solved' : 'attempted',
+        bestLang: accepted ? body.language : null,
+        bestRuntimeMs: accepted ? maxRuntimeMs : null,
+        bestMemoryKb: accepted ? maxMemoryKb : null,
+        solvedAt: accepted ? now : null,
+        updatedAt: now,
+      },
+    });
   }
 
   const saved = await recordDsaSubmission(env, {

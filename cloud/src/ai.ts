@@ -939,10 +939,13 @@ interface BuildToolsOptions {
   allowWebSearch: boolean;
   taskMode: boolean;
   includeNativeGoogleSearch?: boolean;
+  skipRetrievalTools?: boolean;
 }
 
 function buildToolDeclarations(opts: BuildToolsOptions): Record<string, unknown>[] {
-  const tools: Record<string, unknown>[] = [
+  const tools: Record<string, unknown>[] = opts.skipRetrievalTools
+    ? []
+    : [
     {
       type: 'function',
       name: 'search_library',
@@ -1021,7 +1024,7 @@ function buildToolDeclarations(opts: BuildToolsOptions): Record<string, unknown>
     },
   ];
 
-  if (opts.allowWebSearch) {
+  if (opts.allowWebSearch && !opts.skipRetrievalTools) {
     tools.push({
       type: 'function',
       name: 'search_web',
@@ -1212,6 +1215,12 @@ async function executeLocalTool(
         termsUsed: res.terms,
         totalMatches: res.totalCandidates,
         hits: items,
+        ...(items.length === 0
+          ? {
+              note:
+                '0 matches in the internal 244-source library. If search_web is available and online knowledge can answer this, proactively call search_web and briefly mention that internal sources did not cover it; otherwise tell the user clearly that internal sources have no match.',
+            }
+          : {}),
       },
       count: items.length,
       summary,
@@ -2115,6 +2124,180 @@ function buildConversationTranscript(history: AiChatMessage[], contextBlock: str
     .join('\n\n');
 }
 
+const TRIVIAL_CHAT_RE =
+  /^(?:yo+|hi+|hey+|hello|hola|sup|alo+|chào(?:\s+(?:bạn|bro|anh|em|cậu|ad|ai))?|xin\s+chào|ê+|ơi|ok+|oke+|okay|kk|ừ|ừm|vâng|dạ|thanks?(?:\s+you)?|thank\s+you|tks|ty|cảm\s+ơn(?:\s+nhiều|\s+bạn)?|good\s+(?:morning|afternoon|evening|night)|bye|tạm\s+biệt|test|ping|haha+|hihi+|lol+|bạn\s+là\s+ai\??|who\s+are\s+you\??|what\s+can\s+you\s+do\??|bạn\s+làm\s+được\s+gì\??|help\??)[.!?\s👍👋🙏]*$/i;
+
+const DOC_DEICTIC_RE =
+  /\b(this\s+(?:chapter|page|doc|document|section|paper|problem|code|diagram)|current\s+(?:chapter|page|section)|chương\s+này|trang\s+này|bài\s+này|phần\s+này|mục\s+này|đoạn\s+này|tài\s+liệu\s+này|code\s+(?:trên|của\s+tôi|của\s+mình))\b/i;
+
+const ASK_IF_LIBRARY_HAS_RE =
+  /\b(trong\s+thư\s+viện|thư\s+viện\s+(?:mình|có)|có\s+sách\s+nào|does\s+the\s+library\s+have|in\s+(?:our|the|my)\s+library)\b/i;
+
+type AgenticRoute = 'direct' | 'doc_only' | 'search_library' | 'search_web' | 'search_both' | 'personal';
+
+interface AgenticDecision {
+  route: AgenticRoute;
+  libraryQuery: string;
+  webQuery: string;
+  onEmptyLibrary: 'search_web' | 'inform_user';
+}
+
+async function decideAgenticAction(opts: {
+  env: Env;
+  geminiKey: string;
+  lastUserMsg: string;
+  history: AiChatMessage[];
+  scope: string;
+  mode: string;
+  taskMode: boolean;
+  allowWebSearch: boolean;
+  explicitWebFlag: boolean;
+  pinnedSources: string[];
+  hasActiveDoc: boolean;
+  hasQuoteOrCode: boolean;
+  activeTitle?: string;
+}): Promise<AgenticDecision> {
+  const {
+    env,
+    geminiKey,
+    lastUserMsg,
+    history,
+    scope,
+    mode,
+    taskMode,
+    allowWebSearch,
+    explicitWebFlag,
+    pinnedSources,
+    hasActiveDoc,
+    hasQuoteOrCode,
+    activeTitle,
+  } = opts;
+
+  const cleanMsg = lastUserMsg
+    .replace(/^(?:>\s?.*\r?\n)+/g, '')
+    .replace(/^\/[a-z]+\s*/i, '')
+    .trim();
+
+  // 1. Instant 0ms conversational / greeting fast-path (e.g. "yo", "hi", "chào", "thanks")
+  if (
+    !pinnedSources.length &&
+    !hasQuoteOrCode &&
+    mode === 'chat' &&
+    !taskMode &&
+    (!cleanMsg || (cleanMsg.length <= 44 && TRIVIAL_CHAT_RE.test(cleanMsg)))
+  ) {
+    return { route: 'direct', libraryQuery: '', webQuery: '', onEmptyLibrary: 'inform_user' };
+  }
+
+  const { terms } = extractAiKeywords(cleanMsg || lastUserMsg);
+  const kwQuery = terms.join(' ') || cleanMsg.slice(0, 100);
+  const defaultEmptyPolicy: 'search_web' | 'inform_user' =
+    ASK_IF_LIBRARY_HAS_RE.test(cleanMsg) || !allowWebSearch ? 'inform_user' : 'search_web';
+
+  // 2. Explicit user scope / directive fast-paths
+  if (scope === 'personal') {
+    return { route: 'personal', libraryQuery: kwQuery, webQuery: '', onEmptyLibrary: 'inform_user' };
+  }
+  if (scope === 'doc' || mode === 'translate' || mode === 'discuss' || mode === 'design-review') {
+    return { route: hasActiveDoc || hasQuoteOrCode ? 'doc_only' : 'direct', libraryQuery: '', webQuery: '', onEmptyLibrary: 'inform_user' };
+  }
+  if (pinnedSources.length > 0 || scope === 'library' || mode === 'compare') {
+    return { route: 'search_library', libraryQuery: kwQuery, webQuery: '', onEmptyLibrary: defaultEmptyPolicy };
+  }
+  if (allowWebSearch && isExplicitWebQuery(cleanMsg, history, explicitWebFlag, scope)) {
+    return {
+      route: 'search_web',
+      libraryQuery: '',
+      webQuery: deriveProactiveWebQuery(cleanMsg, history),
+      onEmptyLibrary: 'search_web',
+    };
+  }
+  if ((hasActiveDoc || hasQuoteOrCode) && DOC_DEICTIC_RE.test(cleanMsg)) {
+    return { route: 'doc_only', libraryQuery: '', webQuery: '', onEmptyLibrary: 'inform_user' };
+  }
+
+  // 3. Fast LLM Agentic Router (`gemini-3.5-flash-lite`, minimal thinking, 3.2s cap)
+  if (geminiKey) {
+    const recentSummary = history
+      .slice(-4, -1)
+      .map((m) => `${m.role === 'user' ? 'U' : 'A'}: ${String(m.content || '').replace(/\s+/g, ' ').slice(0, 160)}`)
+      .join('\n');
+    const routerSys = [
+      'You are an Agentic RAG action router for a 244-book CS/Systems/Math/ML technical library.',
+      'Decide the optimal retrieval action BEFORE answering. Output ONLY valid single-line JSON:',
+      '{"route":"direct"|"doc_only"|"search_library"|"search_web"|"search_both","libraryQuery":"2-6 concise English technical terms","webQuery":"concise web search query","onEmptyLibrary":"search_web"|"inform_user"}',
+      'Rules:',
+      '- "direct": greetings, small talk, meta chat, pure self-contained code debugging/syntax, elementary math, or SVG/canvas drawing that needs zero external lookup.',
+      '- "doc_only": questions about the currently open chapter/PDF/problem/quote (ONLY when hasActiveDoc=true).',
+      '- "search_library": CS, distributed systems, OS, DBs, compilers, algorithms, ML theory, or math covered in books/papers.',
+      '- "search_web": current events, companies, releases, pricing, live APIs/modern frameworks not in classic CS books (ONLY when allowWebSearch=true).',
+      '- onEmptyLibrary: "search_web" if online lookup helps when internal books lack it; "inform_user" if the user specifically asked whether our internal library has it or web search is unhelpful.',
+    ].join('\n');
+    const routerInput = [
+      `hasActiveDoc=${hasActiveDoc}${activeTitle ? ` (${activeTitle.slice(0, 80)})` : ''}, allowWebSearch=${allowWebSearch}`,
+      recentSummary ? `Prior context:\n${recentSummary}` : '',
+      `Latest user message: ${cleanMsg.slice(0, 600)}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const rAttempt = await callGeminiNonStream(
+      env,
+      geminiKey,
+      {
+        model: 'gemini-3.5-flash-lite',
+        store: false,
+        system_instruction: routerSys,
+        input: routerInput,
+        generation_config: { thinking_level: 'minimal' },
+      },
+      3200,
+    );
+    if (rAttempt.ok) {
+      const m = rAttempt.text.match(/\{[\s\S]*\}/);
+      if (m) {
+        try {
+          const parsed = JSON.parse(m[0]) as Partial<AgenticDecision>;
+          let route: AgenticRoute =
+            parsed.route === 'direct' ||
+            parsed.route === 'doc_only' ||
+            parsed.route === 'search_library' ||
+            parsed.route === 'search_web' ||
+            parsed.route === 'search_both'
+              ? parsed.route
+              : 'search_library';
+          if ((route === 'search_web' || route === 'search_both') && !allowWebSearch) {
+            route = route === 'search_both' ? 'search_library' : 'direct';
+          }
+          if (route === 'doc_only' && !hasActiveDoc && !hasQuoteOrCode) {
+            route = 'direct';
+          }
+          return {
+            route,
+            libraryQuery: typeof parsed.libraryQuery === 'string' && parsed.libraryQuery.trim() ? parsed.libraryQuery.trim() : kwQuery,
+            webQuery:
+              typeof parsed.webQuery === 'string' && parsed.webQuery.trim()
+                ? parsed.webQuery.trim()
+                : deriveProactiveWebQuery(cleanMsg, history),
+            onEmptyLibrary: parsed.onEmptyLibrary === 'inform_user' || !allowWebSearch ? 'inform_user' : 'search_web',
+          };
+        } catch {}
+      }
+    }
+  }
+
+  // Deterministic fallback when router is unavailable
+  if (terms.length === 0 && cleanMsg.split(/\s+/).length <= 3) {
+    return { route: 'direct', libraryQuery: '', webQuery: '', onEmptyLibrary: 'inform_user' };
+  }
+  return {
+    route: 'search_library',
+    libraryQuery: kwQuery,
+    webQuery: deriveProactiveWebQuery(cleanMsg, history),
+    onEmptyLibrary: defaultEmptyPolicy,
+  };
+}
+
 export async function handleAiChat(request: Request, env: Env, ctx: ExecutionContext | undefined): Promise<Response> {
   if (request.method !== 'POST') return aiJson({ error: 'method not allowed' }, 405);
 
@@ -2220,14 +2403,38 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
         await send({ type: 'thread', threadId: activeThreadId, title: activeThreadTitle });
       }
 
-      // 1. Automatic O(1) PDF page ± 1 OR active doc section hydration from R2 `search/doc-map.json` when text is missing/short!
+      // 1. Pre-Action Agentic RAG Decision Router:
+      // Deliberately decides whether to answer directly ("yo", small talk, self-contained code/math),
+      // read only the open doc, search the 244-source library, search live web, or fall back when internal search is empty.
       const isPdfContext =
         studyCtx.pageType === 'pdf' ||
         (Boolean(activeSourceId) && Boolean(activeDocPath) && typeof studyCtx.page === 'number' && studyCtx.page >= 1);
+      const hasActiveDoc = Boolean(activeSourceId) && (isPdfContext || Boolean(activeDocPath) || Boolean(studyCtx.sectionText?.trim()));
+      const hasQuoteOrCode = Boolean(studyCtx.quote?.trim() || studyCtx.code?.trim() || studyCtx.diagramSummary?.trim());
+
+      const decision = await decideAgenticAction({
+        env,
+        geminiKey,
+        lastUserMsg,
+        history: req.messages,
+        scope,
+        mode,
+        taskMode,
+        allowWebSearch,
+        explicitWebFlag: req.webSearch === true,
+        pinnedSources,
+        hasActiveDoc,
+        hasQuoteOrCode,
+        activeTitle: studyCtx.title,
+      });
+
       const needsAutoHydration =
+        decision.route !== 'direct' &&
+        decision.route !== 'search_web' &&
         Boolean(activeSourceId) &&
         (isPdfContext || Boolean(activeDocPath)) &&
-        (!studyCtx.sectionText || studyCtx.sectionText.trim().length < 250);
+        (!studyCtx.sectionText || studyCtx.sectionText.trim().length < 250) &&
+        (decision.route === 'doc_only' || scope === 'doc');
 
       if (needsAutoHydration) {
         const targetPage = isPdfContext
@@ -2274,8 +2481,14 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
         } catch {
           await send({ type: 'tool_result', id: tid, name: 'read_doc_section', count: 0, summary: 'Section lookup failed' });
         }
+      } else if (
+        decision.route === 'direct'
+      ) {
+        // Strip ambient background chapter text on trivial/direct messages so "yo" never triggers unasked doc summaries
+        if (!studyCtx.quote?.trim()) {
+          delete studyCtx.sectionText;
+        }
       } else if (activeSourceId && activeDocPath && (studyCtx.sectionText?.trim() || studyCtx.quote?.trim())) {
-        // Register currently open chapter/doc as canonical [1] so inline citations link directly to it.
         const catalog = await getCatalog(env, ctx);
         const src = catalog.sources.find((s) => s.id === activeSourceId);
         const href = studyCtx.page
@@ -2294,17 +2507,83 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
         }
       }
 
-      // 1b. Proactive Live Web Search: when the user explicitly asks to search online or asks about live news/valuation/IPO/releases/dates,
-      // fetch live web results upfront so even lite models or Workers AI fallback always ground in real dated web citations (NEVER stale training weights or CS textbooks!).
+      // 1b. Execute routed retrieval + proactive fallback when internal library returns 0 matches
       const collectedToolContext: string[] = [];
       let liveWebContextBlock = '';
-      const proactiveWeb = allowWebSearch && isExplicitWebQuery(lastUserMsg, req.messages, req.webSearch === true, scope);
+      let retrievalStatusBlock = '';
+
+      if (decision.route === 'personal') {
+        const tid = 'router-personal';
+        const args = { query: decision.libraryQuery || lastUserMsg.slice(0, 120), kind: 'all' };
+        const label = toolStartLabel('search_personal', args, responseLang);
+        await send({ type: 'tool_start', id: tid, name: 'search_personal', label, args });
+        const pRes = await executeLocalTool(toolExecCtx, 'search_personal', args);
+        await send({ type: 'tool_result', id: tid, name: 'search_personal', count: pRes.count, summary: pRes.summary });
+        toolTrace.push({ id: tid, name: 'search_personal', label, count: pRes.count, summary: pRes.summary });
+        const pSnippet = summarizeToolOutput('search_personal', pRes.output);
+        if (pSnippet) {
+          collectedToolContext.push(pSnippet);
+          studyCtx.sectionText = [studyCtx.sectionText, pSnippet].filter(Boolean).join('\n\n');
+        }
+      }
+
+      let needWebLookup = decision.route === 'search_web' || decision.route === 'search_both';
+      let webFallbackFromEmptyLib = false;
+
+      if (decision.route === 'search_library' || decision.route === 'search_both') {
+        const libQuery = decision.libraryQuery || lastUserMsg.slice(0, 100);
+        if (pinnedSources.length > 0) {
+          let totalPinnedHits = 0;
+          await Promise.all(
+            pinnedSources.slice(0, 4).map(async (sid, idx) => {
+              const tid = `router-pin-${idx}`;
+              const args = { query: libQuery, source: sid, limit: 4 };
+              const label = toolStartLabel('search_library', args, responseLang);
+              await send({ type: 'tool_start', id: tid, name: 'search_library', label, args });
+              const lRes = await executeLocalTool(toolExecCtx, 'search_library', args);
+              await send({ type: 'tool_result', id: tid, name: 'search_library', count: lRes.count, summary: lRes.summary });
+              toolTrace.push({ id: tid, name: 'search_library', label, count: lRes.count, summary: lRes.summary });
+              totalPinnedHits += lRes.count;
+              const snip = summarizeToolOutput('search_library', lRes.output);
+              if (snip) collectedToolContext.push(snip);
+            }),
+          );
+          if (totalPinnedHits === 0) {
+            retrievalStatusBlock = `<retrieval_status status="pinned_empty">Pinned source(s) (${pinnedSources.join(', ')}) returned 0 direct matches for "${libQuery}". Explicitly tell the user that the pinned source(s) did not contain matching passages.</retrieval_status>`;
+          }
+        } else {
+          const tid = 'router-lib';
+          const args = { query: libQuery, limit: 6 };
+          const label = toolStartLabel('search_library', args, responseLang);
+          await send({ type: 'tool_start', id: tid, name: 'search_library', label, args });
+          const lRes = await executeLocalTool(toolExecCtx, 'search_library', args);
+          await send({ type: 'tool_result', id: tid, name: 'search_library', count: lRes.count, summary: lRes.summary });
+          toolTrace.push({ id: tid, name: 'search_library', label, count: lRes.count, summary: lRes.summary });
+          const snip = summarizeToolOutput('search_library', lRes.output);
+          if (snip) {
+            collectedToolContext.push(snip);
+          } else if (lRes.count === 0) {
+            if (decision.onEmptyLibrary === 'search_web' && allowWebSearch) {
+              needWebLookup = true;
+              webFallbackFromEmptyLib = true;
+            } else {
+              retrievalStatusBlock = `<retrieval_status status="internal_empty">Internal 244-source library returned 0 matches for "${libQuery}". Clearly inform the user that our internal library does not cover this specific topic before offering concise general knowledge (or asking if they want to search online).</retrieval_status>`;
+            }
+          }
+        }
+      }
+
+      const proactiveWeb = allowWebSearch && needWebLookup;
       if (proactiveWeb) {
-        const webQuery = deriveProactiveWebQuery(lastUserMsg, req.messages);
+        const webQuery = decision.webQuery || deriveProactiveWebQuery(lastUserMsg, req.messages);
         if (webQuery) {
-          const tid = 'auto-web-search';
+          const tid = webFallbackFromEmptyLib ? 'router-web-fallback' : 'auto-web-search';
           const webArgs = { query: webQuery, maxResults: 6 };
-          const label = toolStartLabel('search_web', webArgs, responseLang);
+          const label = webFallbackFromEmptyLib
+            ? responseLang === 'vi'
+              ? `Không có trong thư viện · Tìm web: "${webQuery}"`
+              : `Not in library · Searching web: "${webQuery}"`
+            : toolStartLabel('search_web', webArgs, responseLang);
           await send({ type: 'tool_start', id: tid, name: 'search_web', label, args: webArgs });
           try {
             const webRes = await executeSearchWeb(env, geminiKey, webQuery, 6, citations, responseLang);
@@ -2313,7 +2592,13 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
             const webSnippet = summarizeToolOutput('search_web', webRes.output);
             if (webSnippet) {
               collectedToolContext.push(webSnippet);
-              liveWebContextBlock = `<live_web_results query="${webQuery.replace(/"/g, "'")}">\n${webSnippet}\n</live_web_results>\nUse the live web results above as your primary factual source (citing [1], [2], etc. inline) instead of outdated training memory.`;
+              liveWebContextBlock = `<live_web_results query="${webQuery.replace(/"/g, "'")}">\n${webSnippet}\n</live_web_results>\n${
+                webFallbackFromEmptyLib
+                  ? 'Internal library had 0 matches, so live web search was run automatically. Briefly mention that internal library lacked this topic and answer using the web citations [n] above.'
+                  : 'Use the live web results above as your primary factual source (citing [1], [2], etc. inline).'
+              }`;
+            } else if (webFallbackFromEmptyLib) {
+              retrievalStatusBlock = `<retrieval_status status="both_empty">Neither internal library nor web search returned direct results for "${webQuery}". Tell the user transparently.</retrieval_status>`;
             }
           } catch {
             await send({ type: 'tool_result', id: tid, name: 'search_web', count: 0, summary: 'Web search failed' });
@@ -2330,19 +2615,28 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
         taskMode,
       });
 
+      const preFetchedLibBlock =
+        collectedToolContext.length > 0 && !proactiveWeb
+          ? `<pre_fetched_library_passages>\n${collectedToolContext.join('\n\n').slice(0, 10_000)}\n</pre_fetched_library_passages>`
+          : '';
       const baseContextBlock = formatStudyContextBlock(studyCtx as Record<string, unknown>);
       const taskFilesBlock = formatTaskFilesContextBlock(threadTaskFiles);
-      const contextBlock = [baseContextBlock, taskFilesBlock, liveWebContextBlock].filter(Boolean).join('\n\n');
+      const contextBlock = [baseContextBlock, preFetchedLibBlock, taskFilesBlock, liveWebContextBlock, retrievalStatusBlock]
+        .filter(Boolean)
+        .join('\n\n');
       const transcript = buildConversationTranscript(req.messages, contextBlock);
+      const skipRetrievalTools = decision.route === 'direct';
       const toolsWithNativeSearch = buildToolDeclarations({
         allowWebSearch,
         taskMode,
-        includeNativeGoogleSearch: allowWebSearch,
+        includeNativeGoogleSearch: allowWebSearch && !skipRetrievalTools,
+        skipRetrievalTools,
       });
       const toolsFunctionOnly = buildToolDeclarations({
         allowWebSearch,
         taskMode,
         includeNativeGoogleSearch: false,
+        skipRetrievalTools,
       });
 
       // 2. Primary Agentic Path: Gemini 4 Interactions API with strict model truthfulness, effort thinking_level & multi-round tool loop
@@ -2356,12 +2650,9 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
       const streamIdleTimeoutMs = effort === 'high' ? 50_000 : effort === 'medium' ? 28_000 : 18_000;
 
       if (geminiKey && requestedModel !== 'workers-ai') {
-        // STRICT MODEL PINNING: when the user explicitly selects a Gemini model, NEVER silently swap to another model!
-        // Only `auto` cascades across GEMINI_MODELS and falls back to Workers AI.
         const candidates: string[] = isPinnedModel ? [requestedModel] : [...GEMINI_MODELS];
 
         for (const model of candidates) {
-          // NOTE: Omit `store` (defaults to `true`) so `previous_interaction_id` works across tool rounds!
           let activeTools = toolsWithNativeSearch;
           let useGenCfg = true;
           const genCfg = { thinking_level: effort };
@@ -2369,33 +2660,31 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
             model,
             system_instruction: systemPrompt,
             input: transcript,
-            tools: activeTools,
+            ...(activeTools.length > 0 ? { tools: activeTools } : {}),
             generation_config: genCfg,
             stream: true,
           };
 
           let attempt = await callGeminiInteractions(env, geminiKey, roundBody, roundTimeoutMs);
-          if (!attempt.ok && attempt.status === 400 && allowWebSearch) {
-            // Step 1 retry: strip built-in `{ type: 'google_search' }` if this model rejects mixed tools, keeping `search_web` + `thinking_level`.
+          if (!attempt.ok && attempt.status === 400 && allowWebSearch && !skipRetrievalTools) {
             activeTools = toolsFunctionOnly;
             roundBody = {
               model,
               system_instruction: systemPrompt,
               input: transcript,
-              tools: activeTools,
+              ...(activeTools.length > 0 ? { tools: activeTools } : {}),
               generation_config: genCfg,
               stream: true,
             };
             attempt = await callGeminiInteractions(env, geminiKey, roundBody, roundTimeoutMs);
           }
           if (!attempt.ok && attempt.status === 400) {
-            // Step 2 retry: strip `generation_config` on the SAME model if it rejects `thinking_level`.
             useGenCfg = false;
             roundBody = {
               model,
               system_instruction: systemPrompt,
               input: transcript,
-              tools: activeTools,
+              ...(activeTools.length > 0 ? { tools: activeTools } : {}),
               stream: true,
             };
             attempt = await callGeminiInteractions(env, geminiKey, roundBody, roundTimeoutMs);
@@ -2570,7 +2859,11 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
         const ragSnippets =
           collectedToolContext.length > 0
             ? collectedToolContext.join('\n\n').slice(0, 8000)
-            : proactiveWeb
+            : decision.route === 'direct' ||
+                decision.route === 'doc_only' ||
+                decision.route === 'search_library' ||
+                decision.route === 'search_both' ||
+                proactiveWeb
               ? ''
               : await preRetrieveForFallback(toolExecCtx, req, lastUserMsg, toolTrace);
         const cfCtxBlock = [
@@ -2579,6 +2872,7 @@ export async function handleAiChat(request: Request, env: Env, ctx: ExecutionCon
             ...(ragSnippets && !liveWebContextBlock ? { ragSnippets } : {}),
           }),
           liveWebContextBlock,
+          retrievalStatusBlock,
           liveWebContextBlock && collectedToolContext.length > 1
             ? collectedToolContext.slice(1).join('\n\n').slice(0, 4000)
             : '',

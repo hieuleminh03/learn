@@ -22,6 +22,7 @@ export interface LearnDesktopBridge {
 export interface LearnAndroidBridge {
   isAndroidApp?: () => boolean;
   setStatusBar?: (isDark: boolean, bgHex: string) => void;
+  setEditableFocus?: (editable: boolean) => void;
   haptic?: (kind?: string) => void;
   openServerSettings?: () => void;
   getActiveEndpoint?: () => string;
@@ -161,21 +162,65 @@ window.addEventListener('storage', (e) => {
 learnSync.subscribe(paintSyncStatus);
 initContextMenu();
 
-// ---------- Top route-loading hairline indicator + BFCache language reconciliation ----------
+// ---------- Instant touch/hover link warm-up + BFCache language reconciliation ----------
 
-const routeBar = document.getElementById('appRouteBar');
-function startRouteBar() {
-  if (!routeBar) return;
-  routeBar.classList.remove('is-done');
-  routeBar.classList.add('is-loading');
+const prefetchedUrls = new Map<string, number>();
+const PREFETCH_COOLDOWN_MS = 16_000;
+
+function warmRouteUrl(rawHref: string) {
+  try {
+    const u = new URL(rawHref, location.href);
+    if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && u.search === location.search) return;
+    if (
+      u.pathname.startsWith('/api/') ||
+      u.pathname.startsWith('/raw/') ||
+      u.pathname === '/pair' ||
+      u.pathname === '/sync'
+    ) {
+      return;
+    }
+    const key = u.href;
+    const prev = prefetchedUrls.get(key) ?? 0;
+    const now = Date.now();
+    if (now - prev < PREFETCH_COOLDOWN_MS) return;
+    prefetchedUrls.set(key, now);
+    if (prefetchedUrls.size > 24) {
+      const oldest = prefetchedUrls.keys().next().value;
+      if (oldest) prefetchedUrls.delete(oldest);
+    }
+    navigator.serviceWorker?.controller?.postMessage({ type: 'WARM_PAGE', url: key });
+  } catch {}
 }
-function stopRouteBar() {
-  if (!routeBar) return;
-  routeBar.classList.remove('is-loading');
-  routeBar.classList.remove('is-done');
+
+function maybeWarmFromEventTarget(target: EventTarget | null) {
+  if (!(target instanceof Element)) return;
+  const a = target.closest<HTMLAnchorElement>('a[href]');
+  if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-direct-ext') || a.hasAttribute('data-bugle-preview')) {
+    return;
+  }
+  warmRouteUrl(a.href);
 }
+
+document.addEventListener('touchstart', (e) => maybeWarmFromEventTarget(e.target), { passive: true });
+document.addEventListener('pointerdown', (e) => {
+  if (e.button === 0) maybeWarmFromEventTarget(e.target);
+}, { passive: true });
+
+let hoverWarmTimer: ReturnType<typeof setTimeout> | null = null;
+document.addEventListener(
+  'mouseover',
+  (e) => {
+    if (!(e.target instanceof Element)) return;
+    const a = e.target.closest<HTMLAnchorElement>('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    if (hoverWarmTimer) clearTimeout(hoverWarmTimer);
+    hoverWarmTimer = setTimeout(() => warmRouteUrl(a.href), 65);
+  },
+  { passive: true },
+);
+
 window.addEventListener('pageshow', (ev) => {
-  stopRouteBar();
   const prev = root.dataset.lang;
   const cur = getLang();
   syncAllChrome();
@@ -271,9 +316,7 @@ document.addEventListener('click', (e) => {
           );
           return;
         }
-        if (!a.target && u.origin === location.origin && (u.pathname !== location.pathname || u.search !== location.search)) {
-          startRouteBar();
-        }
+        // Same-origin links use SW warm prefetch + CSS cross-document View Transitions (no legacy route bar).
       } catch {}
     }
   }
@@ -337,13 +380,17 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     toggleSheet();
   } else if (e.key === 'a') {
+    if (root.dataset.guest === '1') return;
     e.preventDefault();
     window.dispatchEvent(new CustomEvent('ai:toggle'));
   } else if (e.key === 'g') {
     gAt = Date.now();
   } else if (gAt && Date.now() - gAt < 1200 && GO[e.key]) {
+    if (e.key === 's' && root.dataset.guest === '1') {
+      gAt = 0;
+      return;
+    }
     gAt = 0;
-    startRouteBar();
     location.href = GO[e.key]!;
   } else {
     gAt = 0;

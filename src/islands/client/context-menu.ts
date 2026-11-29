@@ -576,6 +576,7 @@ function buildMenuItems(
   const lang = getLang();
   const docKey = getCurrentDocKey();
   const inReader = Boolean(document.getElementById('appReader'));
+  const isGuest = document.documentElement.dataset.guest === '1';
   const anchorRect =
     selRect ?? ({ left: clickX, top: clickY, right: clickX, bottom: clickY, width: 0, height: 0 } as DOMRect);
 
@@ -595,24 +596,26 @@ function buildMenuItems(
       });
     }
 
-    items.push(
-      {
-        id: 'translate',
-        label:
-          target === 'vi'
-            ? L(lang, 'Translate to Vietnamese', 'Dịch sang tiếng Việt')
-            : L(lang, 'Translate to English', 'Dịch sang tiếng Anh'),
-        icon: ICON.translate,
-        sepBefore: hasShowOriginal,
-        run: () => openTranslatePopover(selectedText, anchorRect, target, capturedSelRange),
-      },
-      {
-        id: 'explain',
-        label: L(lang, 'Explain with AI', 'Giải thích với AI'),
-        icon: ICON.chat,
-        run: () => window.dispatchEvent(new CustomEvent('ai:ask', { detail: { mode: 'explain', quote: selectedText } })),
-      },
-    );
+    if (!isGuest) {
+      items.push(
+        {
+          id: 'translate',
+          label:
+            target === 'vi'
+              ? L(lang, 'Translate to Vietnamese', 'Dịch sang tiếng Việt')
+              : L(lang, 'Translate to English', 'Dịch sang tiếng Anh'),
+          icon: ICON.translate,
+          sepBefore: hasShowOriginal,
+          run: () => openTranslatePopover(selectedText, anchorRect, target, capturedSelRange),
+        },
+        {
+          id: 'explain',
+          label: L(lang, 'Explain with AI', 'Giải thích với AI'),
+          icon: ICON.chat,
+          run: () => window.dispatchEvent(new CustomEvent('ai:ask', { detail: { mode: 'explain', quote: selectedText } })),
+        },
+      );
+    }
 
     if (inReader && docKey && document.getElementById('appDocBody')) {
       items.push({
@@ -666,23 +669,24 @@ function buildMenuItems(
     });
   }
 
-  items.push(
-    {
+  if (!isGuest) {
+    items.push({
       id: 'ask',
       label: L(lang, 'Ask AI', 'Hỏi đáp AI'),
       kbd: 'a',
       icon: ICON.chat,
       sepBefore: hasShowOriginal,
       run: () => window.dispatchEvent(new CustomEvent('ai:toggle')),
-    },
-    {
-      id: 'search',
-      label: L(lang, 'Search & commands', 'Tìm kiếm & lệnh'),
-      kbd: 'Ctrl K',
-      icon: ICON.search,
-      run: () => window.dispatchEvent(new CustomEvent('palette:open')),
-    },
-  );
+    });
+  }
+  items.push({
+    id: 'search',
+    label: L(lang, 'Search & commands', 'Tìm kiếm & lệnh'),
+    kbd: 'Ctrl K',
+    icon: ICON.search,
+    sepBefore: isGuest && hasShowOriginal,
+    run: () => window.dispatchEvent(new CustomEvent('palette:open')),
+  });
 
   if (inReader) {
     items.push(
@@ -777,13 +781,17 @@ function openContextMenu(
     left.append(lbl);
     btn.append(left);
 
-    if (it.kbd) {
+    if (it.kbd && window.matchMedia('(pointer: fine)').matches) {
       const k = document.createElement('kbd');
       k.className = 'kbd';
       k.textContent = it.kbd;
       btn.append(k);
     }
 
+    btn.addEventListener('pointerdown', (ev) => {
+      // Prevent touch tap from collapsing text selection before `click` runs.
+      ev.preventDefault();
+    });
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       closeContextMenu();
@@ -811,10 +819,27 @@ function openContextMenu(
   menuEl = menu;
 
   const rect = menu.getBoundingClientRect();
-  const pos = clampPosition(x, y, rect.width || 228, rect.height || 220, 8);
+  const w = rect.width || 228;
+  const h = rect.height || 220;
+  let desiredX = x;
+  let desiredY = y;
+  if (selRect && (!window.matchMedia('(pointer: fine)').matches || window.learnAndroid)) {
+    desiredX = selRect.left + selRect.width / 2 - w / 2;
+    desiredY = selRect.top > h + 16 ? selRect.top - h - 10 : selRect.bottom + 28;
+  }
+  const pos = clampPosition(desiredX, desiredY, w, h, 8);
   menu.style.left = `${pos.left}px`;
   menu.style.top = `${pos.top}px`;
-  buttons[0]?.focus({ preventScroll: true });
+  if (window.matchMedia('(pointer: fine)').matches) {
+    buttons[0]?.focus({ preventScroll: true });
+  }
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!el) return false;
+  return Boolean(
+    el.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], .cm-editor, .dsa-editor-wrap'),
+  );
 }
 
 let initialized = false;
@@ -824,7 +849,25 @@ export function initContextMenu(): void {
   initialized = true;
   ensureInlineTranslateStyles();
 
-  // Desktop custom right-click menu (strictly fine-pointer; preserves Android long-press selection handles)
+  // Keep native Android WebView informed when an input/editor has focus so native Cut/Copy/Paste still appears there.
+  const syncEditable = (target: EventTarget | null) => {
+    if (!window.learnAndroid?.setEditableFocus) return;
+    const el = target instanceof Element ? target : document.activeElement;
+    window.learnAndroid.setEditableFocus(isEditableElement(el));
+  };
+  document.addEventListener('focusin', (e) => syncEditable(e.target), true);
+  document.addEventListener('focusout', () => {
+    setTimeout(() => syncEditable(document.activeElement), 0);
+  }, true);
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.target instanceof Element) syncEditable(e.target);
+    },
+    { passive: true, capture: true },
+  );
+
+  // Desktop custom right-click menu (fine pointer)
   document.addEventListener('contextmenu', (e) => {
     if (e.shiftKey || e.defaultPrevented) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -836,6 +879,66 @@ export function initContextMenu(): void {
     const contextTarget = e.target instanceof Element ? e.target : null;
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, selectedText, selRect, contextTarget, capturedSelRange);
+  });
+
+  // Android native WebView hold-and-select menu (replaces Samsung's default Copy/Share/Web Search bar everywhere)
+  let androidSelTimer: ReturnType<typeof setTimeout> | null = null;
+  let openedForAndroidSelection = false;
+
+  const syncAndroidSelectionMenu = () => {
+    if (!window.learnAndroid) return;
+    if (trPop) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+      if (openedForAndroidSelection) {
+        openedForAndroidSelection = false;
+        closeContextMenu();
+      }
+      return;
+    }
+    const text = sel.toString().replace(/\s+/g, ' ').trim();
+    if (text.length < 2) {
+      if (openedForAndroidSelection) {
+        openedForAndroidSelection = false;
+        closeContextMenu();
+      }
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const anchorEl = elementOfNode(range.commonAncestorContainer);
+    if (!anchorEl || shouldBypassContextMenu(anchorEl) || isEditableElement(anchorEl)) {
+      return;
+    }
+    // Inside `/read/...` prose, HighlightsLayer renders its dedicated 4-swatch `.hl-popover` toolbar.
+    const docBody = document.getElementById('appDocBody');
+    if (docBody && docBody.contains(anchorEl) && document.querySelector('[data-island="HighlightsLayer"]')) {
+      if (openedForAndroidSelection) {
+        openedForAndroidSelection = false;
+        closeContextMenu();
+      }
+      return;
+    }
+    const selRect = getSelectionRect();
+    if (!selRect) return;
+    const capturedSelRange = captureReplaceableSelectionRange(range);
+    openedForAndroidSelection = true;
+    openContextMenu(selRect.left + selRect.width / 2, selRect.bottom, text, selRect, anchorEl, capturedSelRange);
+  };
+
+  const scheduleAndroidSelection = (delay = 140) => {
+    if (!window.learnAndroid) return;
+    if (androidSelTimer) clearTimeout(androidSelTimer);
+    androidSelTimer = setTimeout(syncAndroidSelectionMenu, delay);
+  };
+
+  document.addEventListener('selectionchange', () => scheduleAndroidSelection(150));
+  window.addEventListener('learn:android-selection', () => scheduleAndroidSelection(70));
+  window.addEventListener('learn:android-selection-end', () => {
+    if (androidSelTimer) clearTimeout(androidSelTimer);
+    if (openedForAndroidSelection) {
+      openedForAndroidSelection = false;
+      closeContextMenu();
+    }
   });
 
   // Touch / click on inline-replaced spans opens a compact "Show original" pill

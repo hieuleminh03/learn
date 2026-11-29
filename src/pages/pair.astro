@@ -87,6 +87,13 @@ if (setCookie) Astro.response.headers.append('Set-Cookie', setCookie);
           </button>
         </form>
 
+        <div class="pair-guest-block" hidden={Boolean(tokenParam)}>
+          <div class="pair-divider"><span data-en="or" data-vi="hoặc">{L(lang, 'or', 'hoặc')}</span></div>
+          <button id="pairGuestBtn" type="button" class="pair-guest-btn" data-en="Enter as guest" data-vi="Zô đọc free">
+            {L(lang, 'Enter as guest', 'Zô đọc free')}
+          </button>
+        </div>
+
         <p id="pairError" class="pair-error" role="alert" hidden></p>
       </section>
     </main>
@@ -319,6 +326,47 @@ if (setCookie) Astro.response.headers.append('Set-Cookie', setCookie);
         opacity: 0.9;
       }
       .pair-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pair-guest-block {
+        display: grid;
+        gap: 12px;
+      }
+      .pair-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--fg-3);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .pair-divider::before,
+      .pair-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .pair-guest-btn {
+        min-height: 42px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-control);
+        background: transparent;
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background-color var(--t-fast) var(--ease),
+          border-color var(--t-fast) var(--ease);
+      }
+      .pair-guest-btn:hover {
+        background: var(--surface-hover, var(--surface-2));
+      }
+      .pair-guest-btn:disabled {
         opacity: 0.5;
         cursor: not-allowed;
       }

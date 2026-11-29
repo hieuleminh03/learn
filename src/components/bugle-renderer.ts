@@ -72,6 +72,7 @@ export interface BugleRenderOptions {
   availableDates: BugleArchiveMeta[];
   activeDate: string;
   lang: BugleLang;
+  isGuest?: boolean;
 }
 
 const SECTION_ORDER: readonly ('systems' | 'ai' | 'languages' | 'opensource' | 'community')[] = [
@@ -206,7 +207,7 @@ function renderStoryBlock(article: BugleArticle, lang: BugleLang, variant: 'disp
  * Zero inline scripts; `#bugle-refresh-btn` and photo error fallback are hydrated by `pages-init.ts`.
  */
 export function renderBugleBroadsheetHtml(opts: BugleRenderOptions): string {
-  const { edition, availableDates, activeDate, lang } = opts;
+  const { edition, availableDates, activeDate, lang, isGuest = false } = opts;
   const displayDate = edition?.editionDate || activeDate || new Date().toISOString().slice(0, 10);
   const dates = availableDates.slice(0, 10);
 
@@ -258,10 +259,14 @@ export function renderBugleBroadsheetHtml(opts: BugleRenderOptions): string {
           <h2 class="serif" ${i18nAttrs('Extra! Presses Standing By.', 'Báo mới đang chờ lên khuôn.')}>${esc(
             lang === 'vi' ? 'Báo mới đang chờ lên khuôn.' : 'Extra! Presses Standing By.',
           )}</h2>
-          <button type="button" class="btn btn-primary" id="bugle-refresh-btn" data-bugle-refresh>
+          ${
+            isGuest
+              ? ''
+              : `<button type="button" class="btn btn-primary" id="bugle-refresh-btn" data-bugle-refresh>
             ${ICON_REFRESH}
             ${tx(lang, 'Print Today’s Edition', 'In ấn bản hôm nay')}
-          </button>
+          </button>`
+          }
         </section>
       </div>
     </main>`;
@@ -320,10 +325,14 @@ export function renderBugleBroadsheetHtml(opts: BugleRenderOptions): string {
     ${bugleDividerSvg('end-mark')}
     <div class="op-colophon-row mono">
       <span>${tx(lang, `THE DAILY BUGLE · ${displayDate}`, `THE DAILY BUGLE · ${displayDate}`)}</span>
-      <button type="button" class="op-refresh-link mono" id="bugle-refresh-btn" data-bugle-refresh>
+      ${
+        isGuest
+          ? ''
+          : `<button type="button" class="op-refresh-link mono" id="bugle-refresh-btn" data-bugle-refresh>
         ${ICON_REFRESH}
         ${tx(lang, 'Refresh edition', 'Cập nhật số mới')}
-      </button>
+      </button>`
+      }
     </div>
   </footer>`;
 

@@ -54,7 +54,7 @@ function init(el: HTMLElement) {
   // ---------- headings ----------
 
   const body = document.getElementById('appDocBody');
-  const headings = body ? [...body.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]')] : [];
+  let headings = body ? [...body.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]')] : [];
   const offset = () => parseFloat(getComputedStyle(root).getPropertyValue('--topbar-h')) + 24;
 
   function currentHeading(): HTMLElement | null {
@@ -65,6 +65,159 @@ function init(el: HTMLElement) {
       else break;
     }
     return cur;
+  }
+
+  // ---------- Full-page technical Vietnamese translation toggle ----------
+
+  const DOC_VI_PREF_KEY = 'learn:docViMap';
+  const trDocBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-act="translate-doc"]')];
+  const titleEl = document.querySelector<HTMLElement>('h1.doc-title');
+  const barTitleEl = document.querySelector<HTMLElement>('.reader-bar .bar-title');
+  const crumbCurEl = document.querySelector<HTMLElement>('.reader-bar .crumbs [aria-current="page"]');
+  const onPageUl = document.querySelector<HTMLElement>('#appOnPage ul');
+  const mobOnPageUl = document.querySelector<HTMLElement>('.toc-dropdown nav.onpage ul');
+
+  const origTitle = titleEl?.textContent ?? docTitle;
+  const origHtml = body?.innerHTML ?? '';
+  const origOnPageHtml = onPageUl?.innerHTML ?? '';
+  const origMobOnPageHtml = mobOnPageUl?.innerHTML ?? '';
+
+  interface CachedDocVi {
+    titleVi: string;
+    htmlVi: string;
+    headingsVi: { depth: number; text: string; id: string }[];
+  }
+  let cachedDocVi: CachedDocVi | null = null;
+  let showingVi = false;
+  let translatingDoc = false;
+
+  function readDocViMap(): Record<string, 1> {
+    try {
+      const raw = localStorage.getItem(DOC_VI_PREF_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, 1>) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeDocViPref(active: boolean) {
+    try {
+      const map = readDocViMap();
+      if (active) map[docKey] = 1;
+      else delete map[docKey];
+      localStorage.setItem(DOC_VI_PREF_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function paintTranslateDocBtn() {
+    for (const btn of trDocBtns) {
+      btn.setAttribute('aria-pressed', String(showingVi));
+      if (translatingDoc) {
+        btn.dataset.loading = '1';
+        btn.setAttribute('aria-busy', 'true');
+        setDynamicAria(btn, 'Translating page…', 'Đang dịch toàn trang…');
+      } else {
+        delete btn.dataset.loading;
+        btn.removeAttribute('aria-busy');
+        if (showingVi) {
+          setDynamicAria(btn, 'Viewing Vietnamese (click for original)', 'Đang xem bản tiếng Việt (bấm để về bản gốc)');
+        } else {
+          setDynamicAria(btn, 'Translate page to Vietnamese', 'Dịch toàn trang sang tiếng Việt');
+        }
+      }
+    }
+  }
+  paintTranslateDocBtn();
+
+  const escAttr = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function applyDocLanguageDom(
+    nextTitle: string,
+    nextHtml: string,
+    nextHeadings: { depth: number; text: string; id: string }[] | null,
+  ) {
+    if (!body) return;
+    if (titleEl) titleEl.textContent = nextTitle;
+    if (barTitleEl) barTitleEl.textContent = nextTitle;
+    if (crumbCurEl) crumbCurEl.textContent = nextTitle;
+    body.innerHTML = nextHtml;
+
+    if (nextHeadings && nextHeadings.length > 0) {
+      if (onPageUl) {
+        onPageUl.innerHTML = nextHeadings
+          .map((h) => `<li class="d${h.depth}"><a href="#${escAttr(h.id)}" data-id="${escAttr(h.id)}">${escAttr(h.text)}</a></li>`)
+          .join('');
+      }
+      if (mobOnPageUl) {
+        mobOnPageUl.innerHTML = nextHeadings
+          .map((h) => `<li class="d${h.depth}"><a href="#${escAttr(h.id)}">${escAttr(h.text)}</a></li>`)
+          .join('');
+      }
+    } else {
+      if (onPageUl) onPageUl.innerHTML = origOnPageHtml;
+      if (mobOnPageUl) mobOnPageUl.innerHTML = origMobOnPageHtml;
+    }
+
+    headings = [...body.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]')];
+    rebuildSpyLinks();
+    spy();
+    paintBar();
+    window.dispatchEvent(new CustomEvent('learn:doc-dom-replaced', { detail: { docKey, showingVi } }));
+  }
+
+  async function toggleDocTranslation() {
+    if (!body || isPdf || translatingDoc || root.dataset.guest === '1') return;
+    haptic('tick');
+
+    if (showingVi) {
+      showingVi = false;
+      writeDocViPref(false);
+      applyDocLanguageDom(origTitle, origHtml, null);
+      paintTranslateDocBtn();
+      return;
+    }
+
+    if (cachedDocVi) {
+      showingVi = true;
+      writeDocViPref(true);
+      applyDocLanguageDom(cachedDocVi.titleVi, cachedDocVi.htmlVi, cachedDocVi.headingsVi);
+      paintTranslateDocBtn();
+      return;
+    }
+
+    translatingDoc = true;
+    paintTranslateDocBtn();
+    try {
+      const r = await fetch('/api/translate-doc', {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ docKey }),
+      });
+      const data = (await r.json().catch(() => ({}))) as {
+        ok?: boolean;
+        titleVi?: string;
+        htmlVi?: string;
+        headingsVi?: { depth: number; text: string; id: string }[];
+        error?: string;
+      };
+      if (!r.ok || !data.ok || !data.htmlVi) {
+        throw new Error(data.error || `HTTP ${r.status}`);
+      }
+      cachedDocVi = {
+        titleVi: data.titleVi || origTitle,
+        htmlVi: data.htmlVi,
+        headingsVi: data.headingsVi ?? [],
+      };
+      showingVi = true;
+      writeDocViPref(true);
+      applyDocLanguageDom(cachedDocVi.titleVi, cachedDocVi.htmlVi, cachedDocVi.headingsVi);
+      haptic('confirm');
+    } catch (err) {
+      toast((err as Error)?.message || tr('Could not translate page', 'Không dịch được trang này'), 'error');
+    } finally {
+      translatingDoc = false;
+      paintTranslateDocBtn();
+    }
   }
 
   // ---------- mark done ----------
@@ -455,6 +608,7 @@ function init(el: HTMLElement) {
     paintQueue();
     paintOffline();
     paintFocus();
+    paintTranslateDocBtn();
     paintStaticReaderBtns();
     rerenderTocFilter?.();
   }
@@ -487,6 +641,7 @@ function init(el: HTMLElement) {
     } else if (act === 'bookmark') void bookmark();
     else if (act === 'queue') void toggleQueue();
     else if (act === 'offline') void toggleOffline();
+    else if (act === 'translate-doc') void toggleDocTranslation();
     else if (act === 'focus') toggleFocus();
     else if (act === 'card') openCardComposer();
     else if (act === 'notes') window.dispatchEvent(new CustomEvent('notes:toggle'));
@@ -567,8 +722,28 @@ function init(el: HTMLElement) {
 
   const readBar = document.getElementById('appReadBar') as HTMLElement | null;
   const mobilePct = document.getElementById('appMobilePct') as HTMLElement | null;
-  const spyLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('#appOnPage a[data-id]')].map((a) => [a.dataset.id!, a]));
+  let spyLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('#appOnPage a[data-id]')].map((a) => [a.dataset.id!, a]));
   let active: HTMLAnchorElement | null = null;
+  function rebuildSpyLinks() {
+    spyLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('#appOnPage a[data-id]')].map((a) => [a.dataset.id!, a]));
+    active = null;
+  }
+
+  // Auto-apply saved Vietnamese translation preference on load (instant hit from R2 / SW cache)
+  if (!isPdf && body && trDocBtns.length > 0 && root.dataset.guest !== '1' && readDocViMap()[docKey] === 1) {
+    const docPath = docKey.slice(sourceId.length + 1);
+    void fetch(`/api/translate-doc?source=${encodeURIComponent(sourceId)}&path=${encodeURIComponent(docPath)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ ok?: boolean; titleVi?: string; htmlVi?: string; headingsVi?: { depth: number; text: string; id: string }[] }>) : null))
+      .then((d) => {
+        if (d?.ok && d.htmlVi && !showingVi) {
+          cachedDocVi = { titleVi: d.titleVi || origTitle, htmlVi: d.htmlVi, headingsVi: d.headingsVi ?? [] };
+          showingVi = true;
+          applyDocLanguageDom(cachedDocVi.titleVi, cachedDocVi.htmlVi, cachedDocVi.headingsVi);
+          paintTranslateDocBtn();
+        }
+      })
+      .catch(() => {});
+  }
   function spy() {
     const h = currentHeading();
     const a = (h && spyLinks.get(h.id)) ?? null;

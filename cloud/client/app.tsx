@@ -13,6 +13,9 @@ import '../../src/styles/prose.css';
 import '../../src/styles/pdf.css';
 import './pages.css';
 
+import { hydrateGuestDom, installGuestFetchInterceptor } from '../../src/islands/client/guest-store';
+installGuestFetchInterceptor();
+
 import '../../src/islands/client/shell';
 import '../../src/islands/client/reader';
 import '../../src/islands/client/toc-lazy';
@@ -22,6 +25,7 @@ import { hydrateIslands } from './hydrate';
 import { initPages } from './pages-init';
 
 function boot() {
+  hydrateGuestDom();
   hydrateIslands();
   initPages();
 }

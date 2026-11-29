@@ -1,6 +1,7 @@
 import type { AuthContext, CloudSyncDevice, Env } from './env';
 
 export const DEVICE_COOKIE = 'learn_device';
+export const GUEST_COOKIE = 'learn_guest';
 const PAIR_TTL_MS = 10 * 60 * 1000;
 const PAIR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LAST_SEEN_THROTTLE_MS = 60_000;
@@ -81,6 +82,53 @@ export function buildDeviceCookieHeader(token: string, url: URL): string {
   return parts.join('; ');
 }
 
+export function buildGuestCookieHeader(url: URL): string {
+  const parts = [`${GUEST_COOKIE}=1`, 'HttpOnly', 'SameSite=Lax', 'Path=/', 'Max-Age=31536000'];
+  if (url.protocol === 'https:') parts.push('Secure');
+  return parts.join('; ');
+}
+
+export function clearCookieHeader(name: string, url: URL): string {
+  const parts = [`${name}=`, 'HttpOnly', 'SameSite=Lax', 'Path=/', 'Max-Age=0'];
+  if (url.protocol === 'https:') parts.push('Secure');
+  return parts.join('; ');
+}
+
+const EMPTY_D1_RESULT = {
+  results: [],
+  success: true,
+  meta: { duration: 0, changes: 0, last_row_id: 0, changed_db: false, size_after: 0, rows_read: 0, rows_written: 0 },
+};
+
+const GUEST_D1_STMT = {
+  bind: () => GUEST_D1_STMT,
+  first: async () => null,
+  run: async () => EMPTY_D1_RESULT,
+  all: async () => EMPTY_D1_RESULT,
+  raw: async () => [],
+} as unknown as D1PreparedStatement;
+
+const GUEST_D1_STUB = {
+  __isGuestStub: true,
+  prepare: () => GUEST_D1_STMT,
+  batch: async (stmts: D1PreparedStatement[]) => stmts.map(() => EMPTY_D1_RESULT as D1Result),
+  exec: async () => ({ count: 0, duration: 0 }),
+  dump: async () => new ArrayBuffer(0),
+  withSession: () => GUEST_D1_STUB,
+} as unknown as D1Database;
+
+/** Returns a zero-latency isolated Env where USER_DB never reads or writes owner D1 tables. */
+export function guestSafeEnv(env: Env): Env {
+  return {
+    ...env,
+    USER_DB: GUEST_D1_STUB,
+  };
+}
+
+export function isGuestEnv(env: Env): boolean {
+  return Boolean((env.USER_DB as unknown as { __isGuestStub?: boolean }).__isGuestStub);
+}
+
 export function buildCspHeader(): string {
   return [
     "default-src 'self'",
@@ -103,6 +151,8 @@ export function isPublicCloudPath(pathname: string): boolean {
     pathname === '/pair/' ||
     pathname === '/canvas-sandbox' ||
     pathname === '/api/sync/claim' ||
+    pathname === '/api/sync/guest' ||
+    pathname === '/api/sync/logout' ||
     pathname === '/api/sync/health' ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/sw.js' ||
@@ -235,42 +285,53 @@ export async function authenticateRequest(request: Request, env: Env, ctx?: Exec
   // 1. Cloudflare Access JWT (always owner-level when verified).
   const access = await verifyCfAccessJwt(request, env);
   if (access) {
-    return { authenticated: true, isOwner: true, via: 'cf-access', device: null, email: access.email };
+    return { authenticated: true, isOwner: true, isGuest: false, via: 'cf-access', device: null, email: access.email };
   }
 
   // 2. Paired device cookie or Bearer token in D1.
   const extracted = extractDeviceToken(request);
-  if (!extracted || extracted.token.length < 16 || extracted.token.length > 256) {
-    return { authenticated: false, isOwner: false, via: 'none', device: null, email: null };
+  if (extracted && extracted.token.length >= 16 && extracted.token.length <= 256) {
+    const hash = await sha256Hex(extracted.token);
+    const row = await env.USER_DB.prepare('SELECT * FROM sync_devices WHERE token_hash = ? AND revoked_at IS NULL').bind(hash).first<DeviceRowDb>();
+    if (row) {
+      const nowMs = Date.now();
+      const prev = lastSeenTouch.get(row.id) ?? 0;
+      if (nowMs - prev > LAST_SEEN_THROTTLE_MS) {
+        lastSeenTouch.set(row.id, nowMs);
+        const ts = new Date(nowMs).toISOString();
+        const touchPromise = env.USER_DB.prepare('UPDATE sync_devices SET last_seen_at = ? WHERE id = ?')
+          .bind(ts, row.id)
+          .run()
+          .catch(() => {});
+        if (ctx) ctx.waitUntil(touchPromise);
+        row.last_seen_at = ts;
+      }
+
+      const device = toCloudDevice(row);
+      return {
+        authenticated: true,
+        isOwner: device.role === 'owner',
+        isGuest: false,
+        via: extracted.via,
+        device,
+        email: null,
+      };
+    }
   }
 
-  const hash = await sha256Hex(extracted.token);
-  const row = await env.USER_DB.prepare('SELECT * FROM sync_devices WHERE token_hash = ? AND revoked_at IS NULL').bind(hash).first<DeviceRowDb>();
-  if (!row) {
-    return { authenticated: false, isOwner: false, via: 'none', device: null, email: null };
+  // 3. Public guest session cookie (zero D1 queries, zero quota features).
+  if (parseCookie(request.headers.get('cookie'), GUEST_COOKIE) === '1') {
+    return {
+      authenticated: true,
+      isOwner: false,
+      isGuest: true,
+      via: 'guest',
+      device: null,
+      email: null,
+    };
   }
 
-  const nowMs = Date.now();
-  const prev = lastSeenTouch.get(row.id) ?? 0;
-  if (nowMs - prev > LAST_SEEN_THROTTLE_MS) {
-    lastSeenTouch.set(row.id, nowMs);
-    const ts = new Date(nowMs).toISOString();
-    const touchPromise = env.USER_DB.prepare('UPDATE sync_devices SET last_seen_at = ? WHERE id = ?')
-      .bind(ts, row.id)
-      .run()
-      .catch(() => {});
-    if (ctx) ctx.waitUntil(touchPromise);
-    row.last_seen_at = ts;
-  }
-
-  const device = toCloudDevice(row);
-  return {
-    authenticated: true,
-    isOwner: device.role === 'owner',
-    via: extracted.via,
-    device,
-    email: null,
-  };
+  return { authenticated: false, isOwner: false, isGuest: false, via: 'none', device: null, email: null };
 }
 
 export async function listCloudSyncDevices(env: Env, includeRevoked = false): Promise<CloudSyncDevice[]> {

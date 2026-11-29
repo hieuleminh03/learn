@@ -1,6 +1,7 @@
 package com.hieule.learn;
 
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -9,6 +10,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Bundle;
 
 import org.json.JSONObject;
 
@@ -33,8 +35,14 @@ import java.util.Locale;
 public final class AppUpdater {
 
     public static final String ACTION_INSTALL_STATUS = "com.hieule.learn.ACTION_INSTALL_STATUS";
+    public static final String ACTION_POST_UPDATE_RELAUNCH = "com.hieule.learn.ACTION_POST_UPDATE_RELAUNCH";
+    public static final String EXTRA_RELAUNCH_PATH = "relaunch_path";
     private static final String PREFS_NAME = "learn_companion_prefs";
     private static final String KEY_DISMISSED_CODE = "updater_dismissed_code";
+    private static final String KEY_SELF_UPDATE_TS = "updater_self_update_ts";
+    private static final String KEY_SELF_UPDATE_PATH = "updater_self_update_path";
+    private static final String KEY_POST_UPDATE_TOAST = "updater_post_update_toast";
+    private static final long SELF_UPDATE_WINDOW_MS = 5 * 60_000L;
     private static final String UPDATE_CACHE_FILE = "lib-update.apk";
 
     public static final class UpdateInfo {
@@ -143,6 +151,50 @@ public final class AppUpdater {
             }
         } catch (Exception ignored) {
         }
+    }
+
+    public static void markSelfUpdateInFlight(Context ctx, String relaunchPath) {
+        String safePath = (relaunchPath != null && relaunchPath.startsWith("/")) ? relaunchPath : "/sync";
+        SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        // Synchronous commit() is mandatory because Android SIGKILLs the app process during APK swap.
+        prefs.edit()
+                .putLong(KEY_SELF_UPDATE_TS, System.currentTimeMillis())
+                .putString(KEY_SELF_UPDATE_PATH, safePath)
+                .putBoolean(KEY_POST_UPDATE_TOAST, false)
+                .commit();
+    }
+
+    public static void clearSelfUpdateInFlight(Context ctx) {
+        SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+                .putLong(KEY_SELF_UPDATE_TS, 0L)
+                .putBoolean(KEY_POST_UPDATE_TOAST, false)
+                .commit();
+    }
+
+    public static String consumeSelfUpdateRelaunchPath(Context ctx) {
+        SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        long ts = prefs.getLong(KEY_SELF_UPDATE_TS, 0L);
+        if (ts <= 0L) return null;
+        long age = System.currentTimeMillis() - ts;
+        String path = prefs.getString(KEY_SELF_UPDATE_PATH, "/sync");
+        prefs.edit()
+                .putLong(KEY_SELF_UPDATE_TS, 0L)
+                .putBoolean(KEY_POST_UPDATE_TOAST, age >= 0L && age <= SELF_UPDATE_WINDOW_MS)
+                .commit();
+        if (age < 0L || age > SELF_UPDATE_WINDOW_MS) {
+            return null;
+        }
+        return (path != null && path.startsWith("/")) ? path : "/sync";
+    }
+
+    public static boolean consumePostUpdateToast(Context ctx) {
+        SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        boolean pending = prefs.getBoolean(KEY_POST_UPDATE_TOAST, false);
+        if (pending) {
+            prefs.edit().putBoolean(KEY_POST_UPDATE_TOAST, false).apply();
+        }
+        return pending;
     }
 
     public static CheckResult checkForUpdate(Context ctx, String cloudOrigin, String cookie, String bearer) {
@@ -292,12 +344,19 @@ public final class AppUpdater {
         }
     }
 
-    public static void commitPackageInstall(Activity activity, File verifiedApk) throws Exception {
+    @SuppressWarnings("deprecation")
+    public static void commitPackageInstall(Activity activity, File verifiedApk, String relaunchPath) throws Exception {
+        String safePath = (relaunchPath != null && relaunchPath.startsWith("/")) ? relaunchPath : "/sync";
+        markSelfUpdateInFlight(activity, safePath);
+
         PackageInstaller pi = activity.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setAppPackageName(activity.getPackageName());
         params.setSize(verifiedApk.length());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        }
 
         int sessionId = pi.createSession(params);
         PackageInstaller.Session session = null;
@@ -313,16 +372,39 @@ public final class AppUpdater {
                 session.fsync(out);
             }
 
-            // Explicit Intent targeting MainActivity (launchMode=singleTask) satisfies Android 14+ FLAG_MUTABLE rule.
+            // Explicit Intent targeting MainActivity + creator BAL opt-in so Android 14–16 allows
+            // system_server to relaunch MainActivity after replacing the running APK process.
             Intent callbackIntent = new Intent(activity, MainActivity.class);
             callbackIntent.setAction(ACTION_INSTALL_STATUS);
+            callbackIntent.putExtra(EXTRA_RELAUNCH_PATH, safePath);
+            callbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 flags |= PendingIntent.FLAG_MUTABLE;
             }
-            PendingIntent pendingIntent = PendingIntent.getActivity(activity, sessionId, callbackIntent, flags);
+
+            Bundle options = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                options = ActivityOptions.makeBasic()
+                        .setPendingIntentCreatorBackgroundActivityStartMode(
+                                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
+                        .toBundle();
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                options = ActivityOptions.makeBasic()
+                        .setPendingIntentCreatorBackgroundActivityStartMode(
+                                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                        .toBundle();
+            }
+
+            PendingIntent pendingIntent = options != null
+                    ? PendingIntent.getActivity(activity, sessionId, callbackIntent, flags, options)
+                    : PendingIntent.getActivity(activity, sessionId, callbackIntent, flags);
             session.commit(pendingIntent.getIntentSender());
         } catch (Exception e) {
+            clearSelfUpdateInFlight(activity);
             if (session != null) {
                 try {
                     session.abandon();

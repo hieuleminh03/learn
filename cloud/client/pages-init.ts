@@ -622,6 +622,253 @@ function initSourceOverview() {
       if (filter.value.trim()) void runFilter();
     });
   }
+
+  // ---------- Batch Chapter & Full-Source Technical Vietnamese Translation ----------
+  if (sourceId && document.documentElement.dataset.guest !== '1') {
+    const DOC_VI_PREF_KEY = 'learn:docViMap';
+    const trAllBtn = document.getElementById('src-translate-all-btn') as HTMLButtonElement | null;
+    const trAllLbl = trAllBtn?.querySelector<HTMLElement>('[data-src-tr-label]') ?? null;
+    const translatedSet = new Set<string>();
+    let allDocsCache: string[] | null = null;
+    let trAllAbort: AbortController | null = null;
+
+    const readViMap = (): Record<string, 1> => {
+      try {
+        const raw = localStorage.getItem(DOC_VI_PREF_KEY);
+        return raw ? (JSON.parse(raw) as Record<string, 1>) : {};
+      } catch {
+        return {};
+      }
+    };
+    const writeViMap = (m: Record<string, 1>) => {
+      try {
+        localStorage.setItem(DOC_VI_PREF_KEY, JSON.stringify(m));
+      } catch {}
+    };
+
+    type TocNodeResp = { path?: string; key?: string; collapsed?: boolean; children?: TocNodeResp[] };
+    async function collectNodePathsFromApi(nodeKey: string, out: Set<string>): Promise<void> {
+      const r = await fetch(`/api/toc?source=${encodeURIComponent(sourceId!)}&node=${encodeURIComponent(nodeKey)}`);
+      if (!r.ok) return;
+      const data = (await r.json()) as { children?: TocNodeResp[] };
+      const walk = async (nodes: TocNodeResp[]) => {
+        for (const n of nodes) {
+          if (n.path) out.add(n.path);
+          if (n.collapsed && n.key) await collectNodePathsFromApi(n.key, out);
+          else if (Array.isArray(n.children) && n.children.length) await walk(n.children);
+        }
+      };
+      await walk(data.children ?? []);
+    }
+
+    async function collectDetailsPaths(detailsEl: HTMLDetailsElement): Promise<string[]> {
+      const out = new Set<string>();
+      detailsEl.querySelectorAll<HTMLAnchorElement>('a[data-path]').forEach((a) => {
+        if (a.dataset.path) out.add(a.dataset.path);
+      });
+      if (detailsEl.dataset.lazy && detailsEl.dataset.loaded !== '1') {
+        await collectNodePathsFromApi(detailsEl.dataset.lazy, out);
+      } else {
+        const unloaded = [...detailsEl.querySelectorAll<HTMLDetailsElement>('details[data-lazy]')].filter((d) => d.dataset.loaded !== '1');
+        for (const d of unloaded) {
+          if (d.dataset.lazy) await collectNodePathsFromApi(d.dataset.lazy, out);
+        }
+      }
+      return [...out];
+    }
+
+    async function fetchAllNonPdfPaths(): Promise<string[]> {
+      if (allDocsCache) return allDocsCache;
+      const r = await fetch(`/api/docs?source=${encodeURIComponent(sourceId!)}&limit=5000`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = (await r.json()) as { docs: { path: string; format?: string }[] };
+      allDocsCache = data.docs.filter((d) => d.format !== 'pdf').map((d) => d.path);
+      return allDocsCache;
+    }
+
+    function paintChapterButtons() {
+      const viMap = readViMap();
+      document.querySelectorAll<HTMLButtonElement>('#src-tree [data-batch-translate]').forEach((btn) => {
+        if (btn.dataset.state === 'running') return;
+        const det = btn.closest('details');
+        if (!det) return;
+        const domPaths = [...det.querySelectorAll<HTMLAnchorElement>('a[data-path]')].map((a) => a.dataset.path!).filter(Boolean);
+        if (domPaths.length > 0 && domPaths.every((p) => translatedSet.has(p) && viMap[`${sourceId}:${p}`] === 1)) {
+          btn.dataset.state = 'done';
+          btn.textContent = '✓ VI';
+          btn.title = L(getLang(), 'Vietnamese active (click for original)', 'Đang bật tiếng Việt (bấm để về bản gốc)');
+        } else if (domPaths.length > 0 && domPaths.every((p) => translatedSet.has(p))) {
+          btn.dataset.state = 'cached';
+          btn.textContent = 'VI';
+          btn.title = L(getLang(), 'Cached in Vietnamese — click to enable', 'Đã có sẵn bản dịch — bấm để bật tiếng Việt');
+        } else {
+          delete btn.dataset.state;
+          btn.textContent = 'VI';
+          btn.title = L(getLang(), 'Translate this chapter to Vietnamese', 'Dịch toàn bộ chương này sang tiếng Việt');
+        }
+      });
+
+      if (trAllBtn && trAllLbl && !trAllAbort) {
+        const allPaths = allDocsCache ?? [...document.querySelectorAll<HTMLAnchorElement>('#src-tree a[data-path]')].map((a) => a.dataset.path!).filter(Boolean);
+        const allActiveVi = allPaths.length > 0 && allPaths.every((p) => translatedSet.has(p) && viMap[`${sourceId}:${p}`] === 1);
+        trAllBtn.dataset.activeVi = allActiveVi ? '1' : '0';
+        const en = allActiveVi ? 'Original language' : 'Translate all to VI';
+        const vi = allActiveVi ? 'Về bản gốc' : 'Dịch toàn bộ sang TV';
+        trAllLbl.dataset.en = en;
+        trAllLbl.dataset.vi = vi;
+        trAllLbl.textContent = L(getLang(), en, vi);
+      }
+    }
+
+    void fetch(`/api/translate-doc/status?source=${encodeURIComponent(sourceId)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ translatedPaths?: string[] }>) : null))
+      .then((d) => {
+        for (const p of d?.translatedPaths ?? []) translatedSet.add(p);
+        paintChapterButtons();
+      })
+      .catch(() => {});
+
+    window.addEventListener('learn:lang', paintChapterButtons);
+    window.addEventListener('learn:toc-lazy-loaded', paintChapterButtons);
+
+    async function runBatchPaths(
+      paths: string[],
+      onProgress: (done: number, total: number) => void,
+      signal?: AbortSignal,
+    ): Promise<{ completed: number; failed: number }> {
+      let completed = 0;
+      let failed = 0;
+      let idx = 0;
+      const CONCURRENCY = 2;
+      const workers = Array.from({ length: Math.min(CONCURRENCY, paths.length) }, async () => {
+        while (idx < paths.length && !signal?.aborted) {
+          const path = paths[idx++]!;
+          try {
+            if (!translatedSet.has(path)) {
+              const r = await fetch('/api/translate-doc', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source: sourceId, path }),
+                signal,
+              });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              translatedSet.add(path);
+            }
+            const m = readViMap();
+            m[`${sourceId}:${path}`] = 1;
+            writeViMap(m);
+            completed++;
+          } catch (e) {
+            if ((e as Error)?.name === 'AbortError') return;
+            failed++;
+          }
+          onProgress(completed + failed, paths.length);
+        }
+      });
+      await Promise.all(workers);
+      return { completed, failed };
+    }
+
+    tree?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-batch-translate]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.dataset.state === 'running') return;
+      const det = btn.closest('details');
+      if (!det) return;
+
+      const lang = getLang();
+      btn.dataset.state = 'running';
+      btn.textContent = '…';
+      try {
+        const paths = await collectDetailsPaths(det);
+        if (!paths.length) {
+          delete btn.dataset.state;
+          paintChapterButtons();
+          return;
+        }
+        const viMap = readViMap();
+        if (paths.every((p) => translatedSet.has(p) && viMap[`${sourceId}:${p}`] === 1)) {
+          for (const p of paths) delete viMap[`${sourceId}:${p}`];
+          writeViMap(viMap);
+          delete btn.dataset.state;
+          paintChapterButtons();
+          toast(L(lang, 'Switched chapter back to original', 'Đã chuyển chương về bản gốc'));
+          return;
+        }
+
+        btn.textContent = `0/${paths.length}`;
+        const { completed, failed } = await runBatchPaths(paths, (done, total) => {
+          btn.textContent = `${done}/${total}`;
+        });
+        delete btn.dataset.state;
+        paintChapterButtons();
+        if (failed > 0 && completed === 0) {
+          toast(L(lang, 'Could not translate chapter', 'Không dịch được chương này'), 'error');
+        } else {
+          toast(
+            L(
+              lang,
+              `Translated ${completed}/${paths.length} pages to Vietnamese`,
+              `Đã dịch ${completed}/${paths.length} bài sang tiếng Việt`,
+            ),
+          );
+        }
+      } catch {
+        delete btn.dataset.state;
+        paintChapterButtons();
+        toast(L(lang, 'Batch translation failed', 'Dịch chương thất bại'), 'error');
+      }
+    });
+
+    trAllBtn?.addEventListener('click', async () => {
+      const lang = getLang();
+      if (trAllAbort) {
+        trAllAbort.abort();
+        trAllAbort = null;
+        paintChapterButtons();
+        toast(L(lang, 'Stopped batch translation', 'Đã dừng dịch hàng loạt'));
+        return;
+      }
+
+      try {
+        const paths = await fetchAllNonPdfPaths();
+        if (!paths.length) return;
+        const viMap = readViMap();
+        if (paths.every((p) => translatedSet.has(p) && viMap[`${sourceId}:${p}`] === 1)) {
+          for (const p of paths) delete viMap[`${sourceId}:${p}`];
+          writeViMap(viMap);
+          paintChapterButtons();
+          toast(L(lang, 'Restored original language for all chapters', 'Đã chuyển toàn bộ về bản gốc'));
+          return;
+        }
+
+        const ac = new AbortController();
+        trAllAbort = ac;
+        if (trAllLbl) trAllLbl.textContent = L(lang, `Translating 0/${paths.length}…`, `Đang dịch 0/${paths.length}…`);
+        const { completed } = await runBatchPaths(
+          paths,
+          (done, total) => {
+            if (trAllLbl && !ac.signal.aborted) {
+              trAllLbl.textContent = L(getLang(), `Translating ${done}/${total}…`, `Đang dịch ${done}/${total}…`);
+            }
+          },
+          ac.signal,
+        );
+        const wasAborted = ac.signal.aborted;
+        trAllAbort = null;
+        paintChapterButtons();
+        if (!wasAborted) {
+          toast(L(getLang(), `Translated ${completed}/${paths.length} chapters`, `Đã dịch xong ${completed}/${paths.length} chương`));
+        }
+      } catch {
+        trAllAbort = null;
+        paintChapterButtons();
+        toast(L(lang, 'Could not translate all chapters', 'Không thể dịch toàn bộ tài liệu'), 'error');
+      }
+    });
+  }
 }
 
 function initNotes() {

@@ -1162,8 +1162,15 @@ export function DsaWorkspace(props: DsaWorkspaceProps) {
   }
 
   const hints = (lang === 'vi' ? problem.hintsVi : problem.hintsEn) ?? problem.hintsEn ?? [];
+  const isGuest = typeof document !== 'undefined' && document.documentElement.dataset.guest === '1';
   const activeLeftTab =
-    mobileTab === 'discuss' ? 'discuss' : mobileTab === 'grade' ? 'grade' : mobileTab === 'problem' ? leftTab : leftTab;
+    !isGuest && mobileTab === 'discuss'
+      ? 'discuss'
+      : !isGuest && mobileTab === 'grade'
+        ? 'grade'
+        : mobileTab === 'problem'
+          ? leftTab
+          : leftTab;
   const gridStyle = `grid-template-columns: ${splitPct}fr 6px ${100 - splitPct}fr`;
 
   return (
@@ -1194,29 +1201,33 @@ export function DsaWorkspace(props: DsaWorkspaceProps) {
         <button type="button" role="tab" aria-selected={mobileTab === 'result'} onClick={() => setMobileTab('result')}>
           {L(lang, 'Result', 'Kết quả')}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'grade'}
-          onClick={() => {
-            setMobileTab('grade');
-            setLeftTab('grade');
-          }}
-        >
-          {L(lang, 'Grade', 'Chấm')}
-          {gradeReport && <span class="mono" style="margin-left: 3px; opacity: 0.82;">{gradeReport.totalScore}</span>}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'discuss'}
-          onClick={() => {
-            setMobileTab('discuss');
-            setLeftTab('discuss');
-          }}
-        >
-          {L(lang, 'Discuss', 'Hỏi AI')}
-        </button>
+        {!isGuest && (
+          <>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'grade'}
+              onClick={() => {
+                setMobileTab('grade');
+                setLeftTab('grade');
+              }}
+            >
+              {L(lang, 'Grade', 'Chấm')}
+              {gradeReport && <span class="mono" style="margin-left: 3px; opacity: 0.82;">{gradeReport.totalScore}</span>}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'discuss'}
+              onClick={() => {
+                setMobileTab('discuss');
+                setLeftTab('discuss');
+              }}
+            >
+              {L(lang, 'Discuss', 'Hỏi AI')}
+            </button>
+          </>
+        )}
       </div>
 
       {/* LEFT PANE: Problem | Grade | Discuss */}
@@ -1235,29 +1246,33 @@ export function DsaWorkspace(props: DsaWorkspaceProps) {
               >
                 {L(lang, 'Problem', 'Đề bài')}
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeLeftTab === 'grade'}
-                onClick={() => {
-                  setLeftTab('grade');
-                  setMobileTab('grade');
-                }}
-              >
-                {L(lang, 'Grade', 'Chấm điểm')}
-                {gradeReport && <span class="mono" style="margin-left: 5px; opacity: 0.8;">{gradeReport.totalScore}</span>}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeLeftTab === 'discuss'}
-                onClick={() => {
-                  setLeftTab('discuss');
-                  setMobileTab('discuss');
-                }}
-              >
-                {L(lang, 'Discuss', 'Thảo luận AI')}
-              </button>
+              {!isGuest && (
+                <>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeLeftTab === 'grade'}
+                    onClick={() => {
+                      setLeftTab('grade');
+                      setMobileTab('grade');
+                    }}
+                  >
+                    {L(lang, 'Grade', 'Chấm điểm')}
+                    {gradeReport && <span class="mono" style="margin-left: 5px; opacity: 0.8;">{gradeReport.totalScore}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeLeftTab === 'discuss'}
+                    onClick={() => {
+                      setLeftTab('discuss');
+                      setMobileTab('discuss');
+                    }}
+                  >
+                    {L(lang, 'Discuss', 'Thảo luận AI')}
+                  </button>
+                </>
+              )}
             </div>
 
             <div style="display: flex; align-items: center; gap: 4px;">

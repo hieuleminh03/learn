@@ -27,6 +27,7 @@ import {
 } from '../../src/lib/i18n';
 import { renderBugleBroadsheetHtml } from '../../src/components/bugle-renderer';
 import { getCloudSyncStatus } from './api';
+import { guestSafeEnv, isGuestEnv } from './auth';
 import { getBuglePageData } from './bugle';
 import {
   allPractice,
@@ -539,7 +540,7 @@ async function renderDeskPage(env: Env, lang: Lang, ctx?: ExecutionContext): Pro
   </main>`;
 
   return htmlResponse(
-    renderAppShell({
+    renderAppShell({ isGuest: isGuestEnv(env),
       title: L(lang, 'Desk', 'Bàn học'),
       nav: 'desk',
       lang,
@@ -757,7 +758,7 @@ async function renderLibraryPage(env: Env, lang: Lang, ctx?: ExecutionContext): 
     </div>
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Library', 'Thư viện'), nav: 'library', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Library', 'Thư viện'), nav: 'library', lang, ...due, bodyHtml }));
 }
 
 // ---------- Paths (/paths & /paths/:id) ----------
@@ -809,7 +810,7 @@ async function renderPathsIndexPage(env: Env, lang: Lang, ctx?: ExecutionContext
     ${listHtml}
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Paths', 'Lộ trình'), nav: 'paths', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Paths', 'Lộ trình'), nav: 'paths', lang, ...due, bodyHtml }));
 }
 
 async function renderPathDetailPage(env: Env, id: string, lang: Lang, ctx?: ExecutionContext): Promise<Response> {
@@ -863,7 +864,7 @@ async function renderPathDetailPage(env: Env, id: string, lang: Lang, ctx?: Exec
     </ol>
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: found.title, nav: 'paths', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: found.title, nav: 'paths', lang, ...due, bodyHtml }));
 }
 
 // ---------- Problems (/problems & /problems/:id — Unified 2-Track Hub: 200 DSA + 52 Design) ----------
@@ -1091,7 +1092,7 @@ async function renderProblemsPage(url: URL, env: Env, lang: Lang, ctx?: Executio
     </section>
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Problems', 'Bài tập'), nav: 'problems', lang, dueProblems: dueItems.length, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Problems', 'Bài tập'), nav: 'problems', lang, dueProblems: dueItems.length, bodyHtml }));
 }
 
 async function renderProblemDetailPage(env: Env, id: string, lang: Lang, ctx?: ExecutionContext): Promise<Response> {
@@ -1146,7 +1147,7 @@ async function renderProblemDetailPage(env: Env, id: string, lang: Lang, ctx?: E
     </main>`;
 
     return htmlResponse(
-      renderAppShell({
+      renderAppShell({ isGuest: isGuestEnv(env),
         title: `${L(lang, numTitleEn, numTitleVi)} · ${L(lang, 'Problems', 'Bài tập')}`,
         nav: 'problems',
         lang,
@@ -1175,7 +1176,7 @@ async function renderProblemDetailPage(env: Env, id: string, lang: Lang, ctx?: E
     ${island('Practice', { id: designProblem.id, title: designProblem.title, promptHtml: designProblem.promptHtml, sections, initial: state })}
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: `${designProblem.title} · ${L(lang, 'Problems', 'Thiết kế')}`, nav: 'problems', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: `${designProblem.title} · ${L(lang, 'Problems', 'Thiết kế')}`, nav: 'problems', lang, ...due, bodyHtml }));
 }
 
 // ---------- Papers (/papers) ----------
@@ -1311,7 +1312,7 @@ async function renderPapersPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionC
     ${timelineHtml}
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Papers', 'Bài báo'), nav: 'papers', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Papers', 'Bài báo'), nav: 'papers', lang, ...due, bodyHtml }));
 }
 
 // ---------- Notes (/notes — Pure Plain Text, zero Flashcards) ----------
@@ -1456,15 +1457,21 @@ async function renderNotesPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionCo
     </div>
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Notes & highlights', 'Ghi chú & tô sáng'), nav: 'notes', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Notes & highlights', 'Ghi chú & tô sáng'), nav: 'notes', lang, ...due, bodyHtml }));
 }
 
 // ---------- The Daily Bugle (/bugle — Broadsheet Newspaper & 10-Day Archive) ----------
 
-async function renderBuglePage(url: URL, env: Env, lang: Lang, ctx?: ExecutionContext): Promise<Response> {
+async function renderBuglePage(
+  url: URL,
+  env: Env,
+  lang: Lang,
+  ctx?: ExecutionContext,
+  bugleDbEnv: Env = env,
+): Promise<Response> {
   const catalog = await getCatalog(env, ctx);
   const [bugleData, due] = await Promise.all([
-    getBuglePageData(env, url.searchParams.get('date')),
+    getBuglePageData(bugleDbEnv, url.searchParams.get('date')),
     loadDueCounts(env, catalog),
   ]);
 
@@ -1473,9 +1480,10 @@ async function renderBuglePage(url: URL, env: Env, lang: Lang, ctx?: ExecutionCo
     availableDates: bugleData.availableDates,
     activeDate: bugleData.activeDate,
     lang,
+    isGuest: isGuestEnv(env),
   });
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'The Daily Bugle', 'Nhật báo kỹ thuật'), nav: 'bugle', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'The Daily Bugle', 'Nhật báo kỹ thuật'), nav: 'bugle', lang, ...due, bodyHtml }));
 }
 
 // ---------- Sync (/sync) ----------
@@ -1489,7 +1497,7 @@ async function renderSyncPage(url: URL, env: Env, auth: AuthContext, lang: Lang,
     ${island('SyncHub', { initialStatus })}
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: L(lang, 'Sync', 'Đồng bộ'), nav: 'sync', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Sync', 'Đồng bộ'), nav: 'sync', lang, ...due, bodyHtml }));
 }
 
 // ---------- Search (/search) ----------
@@ -1640,7 +1648,7 @@ async function renderSearchPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionC
     ${resultsHtml}
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: q ? `${q} · ${L(lang, 'Search', 'Tìm kiếm')}` : L(lang, 'Search', 'Tìm kiếm'), lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: q ? `${q} · ${L(lang, 'Search', 'Tìm kiếm')}` : L(lang, 'Search', 'Tìm kiếm'), lang, ...due, bodyHtml }));
 }
 
 // ---------- Source Overview (/s/:source) ----------
@@ -1691,6 +1699,7 @@ async function renderSourcePage(env: Env, sourceId: string, lang: Lang, ctx?: Ex
       focus: last?.path,
       openAll,
       lang,
+      batchTranslate: !isGuestEnv(env),
     })}</div><ul class="tree tree-lg" id="src-search" role="list" hidden></ul>`;
   } else if (pdf) {
     const pdfCountEn = pdfPage ? `p. ${pdfPage}${pdf.pages ? `/${pdf.pages}` : ''}` : pdf.pages ? `${pdf.pages} pages` : 'PDF';
@@ -1764,6 +1773,11 @@ async function renderSourcePage(env: Env, sourceId: string, lang: Lang, ctx?: Ex
                   ? `<button type="button" class="btn btn-ghost" id="src-offline-btn" data-source-id="${esc(src.id)}" data-source-title="${esc(title)}">${icon('cloud-down')} <span data-src-offline-label ${i18nAttrs('Save offline', 'Lưu offline')}>${esc(L(lang, 'Save offline', 'Lưu offline'))}</span></button>`
                   : ''
               }
+              ${
+                !pdf && docs.length > 0 && !isGuestEnv(env)
+                  ? `<button type="button" class="btn btn-ghost" id="src-translate-all-btn" data-source-id="${esc(src.id)}">${icon('translate')} <span data-src-tr-label ${i18nAttrs('Translate all to VI', 'Dịch toàn bộ sang TV')}>${esc(L(lang, 'Translate all to VI', 'Dịch toàn bộ sang TV'))}</span></button>`
+                  : ''
+              }
             </div>`
           : ''
       }
@@ -1798,7 +1812,7 @@ async function renderSourcePage(env: Env, sourceId: string, lang: Lang, ctx?: Ex
     </section>
   </main>`;
 
-  return htmlResponse(renderAppShell({ title: src.title, nav: 'library', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: src.title, nav: 'library', lang, ...due, bodyHtml }));
 }
 
 // ---------- Reader (/read/:source/*) ----------
@@ -1936,6 +1950,11 @@ async function renderReaderPage(url: URL, env: Env, sourceId: string, rawSourceS
     <button type="button" class="icon-btn hide-sm" data-act="bookmark" data-bookmark-id="${esc(String(bookmarkId))}" aria-pressed="${bookmarked ? 'true' : 'false'}" ${i18nAria(lang, bookmarked ? 'Remove bookmark (b)' : 'Bookmark (b)', bookmarked ? 'Bỏ đánh dấu (b)' : 'Đánh dấu (b)')}>${icon('bookmark', 18)}</button>
     <button type="button" class="icon-btn hide-sm" data-act="queue" data-queued="${isQueued ? 'true' : 'false'}" aria-pressed="${isQueued ? 'true' : 'false'}" ${i18nAria(lang, isQueued ? 'Remove from Up Next queue (q)' : 'Pin to Up Next queue (q)', isQueued ? 'Gỡ khỏi hàng đợi (q)' : 'Ghim vào hàng đợi (q)')}>${icon('pin', 18)}</button>
     <button type="button" class="icon-btn hide-sm" data-act="offline" data-offline="none" aria-pressed="false" ${i18nAria(lang, 'Save chapter offline', 'Lưu đọc offline')}>${icon('cloud-down', 18)}</button>
+    ${
+      !isPdf && render === 'ok' && !isCode && !isGuestEnv(env)
+        ? `<button type="button" class="icon-btn doc-tr-btn" data-act="translate-doc" aria-pressed="false" ${i18nAria(lang, 'Translate page to Vietnamese', 'Dịch trang sang tiếng Việt')}>${icon('translate', 18)}</button>`
+        : ''
+    }
     <button type="button" class="icon-btn" data-act="notes"${hasNote ? ' data-has-note="true"' : ''} ${i18nAria(lang, 'Notes (n)', 'Ghi chú (n)')}>${icon('note-pencil', 18)}</button>
     ${prefsHtml}
     <button type="button" class="icon-btn hide-sm" data-act="focus" aria-pressed="false" ${i18nAria(lang, 'Focus mode (f)', 'Tập trung (f)')}>${icon('corners-out', 18)}</button>
@@ -2120,7 +2139,7 @@ async function renderReaderPage(url: URL, env: Env, sourceId: string, rawSourceS
   ${!isPdf && render === 'ok' && !isCode ? island('HighlightsLayer', { docKey: key, docTitle: doc.title, sourceTitle: srcTitle }) : ''}`;
 
   return htmlResponse(
-    renderAppShell({
+    renderAppShell({ isGuest: isGuestEnv(env),
       title: single ? doc.title : `${doc.title} · ${srcTitle}`,
       variant: 'reader',
       lang,
@@ -2143,7 +2162,7 @@ async function renderAskPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionCont
     variant: 'page',
     ...(threadId ? { initialThreadId: threadId } : {}),
   })}</main>`;
-  return htmlResponse(renderAppShell({ title: L(lang, 'Ask', 'Hỏi đáp'), nav: 'ask', lang, ...due, bodyHtml }));
+  return htmlResponse(renderAppShell({ isGuest: isGuestEnv(env), title: L(lang, 'Ask', 'Hỏi đáp'), nav: 'ask', lang, ...due, bodyHtml }));
 }
 
 // ---------- Main Page Router ----------
@@ -2172,9 +2191,20 @@ export async function handlePageRequest(
     return new Response(null, { status: 301, headers: { Location: `/s/${pathname.slice(8)}` } });
   }
 
+  const realEnv = env;
+  if (auth.isGuest) {
+    if (pathname === '/ask') {
+      return new Response(null, { status: 302, headers: { Location: '/', 'Cache-Control': 'no-store' } });
+    }
+    if (pathname === '/sync') {
+      return new Response(null, { status: 302, headers: { Location: '/pair?signin=1', 'Cache-Control': 'no-store' } });
+    }
+    env = guestSafeEnv(env);
+  }
+
   if (pathname === '/') return renderDeskPage(env, lang, ctx);
   if (pathname === '/library') return renderLibraryPage(env, lang, ctx);
-  if (pathname === '/bugle') return renderBuglePage(url, env, lang, ctx);
+  if (pathname === '/bugle') return renderBuglePage(url, env, lang, ctx, realEnv);
   if (pathname === '/ask') return renderAskPage(url, env, lang, ctx);
   if (pathname === '/paths') return renderPathsIndexPage(env, lang, ctx);
   if (pathname === '/problems') return renderProblemsPage(url, env, lang, ctx);

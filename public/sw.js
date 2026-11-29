@@ -1,13 +1,15 @@
 // Service Worker for `learn`: offline-first reading, language-aware page cache, PDF Range support, and offline packs.
-const CACHE_STATIC = 'learn-static-v9';
-const CACHE_PAGES = 'learn-pages-v9';
-const CACHE_API = 'learn-api-v9';
+const CACHE_STATIC = 'learn-static-v12';
+const CACHE_PAGES = 'learn-pages-v12';
+const CACHE_API = 'learn-api-v12';
 const CACHE_PACKS = 'learn-packs-v1'; // Keep v1 intact so user-saved offline PDFs/chapters survive upgrades.
 const VALID_CACHES = new Set([CACHE_STATIC, CACHE_PAGES, CACHE_API, CACHE_PACKS]);
 
 const PRECACHE_URLS = ['/icons/icon.svg', '/icons/icon-192.png'];
 const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i;
 const MAX_AUTO_CACHE_BYTES = 15 * 1024 * 1024;
+const WARM_TTL_MS = 18_000;
+const warmPrefetches = new Map();
 
 function isNeverCacheApi(pathname) {
   return (
@@ -15,6 +17,8 @@ function isNeverCacheApi(pathname) {
     pathname.startsWith('/api/dsa/') ||
     pathname.startsWith('/api/code/') ||
     pathname.startsWith('/api/sync/') ||
+    pathname.startsWith('/api/releases/') ||
+    pathname === '/api/translate-doc/status' ||
     pathname === '/api/bugle' ||
     pathname.startsWith('/api/bugle/') ||
     pathname === '/api/preview' ||
@@ -218,6 +222,20 @@ async function handlePage(request, url) {
   const langKey = pageCacheKey(url, lang);
   const pathKey = `${url.origin}/__page_cache/${lang}${url.pathname}`;
 
+  const warm = warmPrefetches.get(url.href);
+  if (warm) {
+    warmPrefetches.delete(url.href);
+    if (Date.now() - warm.at < WARM_TTL_MS) {
+      try {
+        const warmRes = await warm.promise;
+        if (warmRes && warmRes.ok && warmRes.status === 200 && !warmRes.redirected && new URL(warmRes.url).pathname !== '/pair') {
+          pageCache.put(langKey, warmRes.clone()).catch(() => {});
+          return warmRes;
+        }
+      } catch {}
+    }
+  }
+
   try {
     const res = await fetchWithTimeout(request, 5000);
     if (res.ok && res.status === 200 && res.type === 'basic' && !res.redirected && new URL(res.url).pathname !== '/pair') {
@@ -236,7 +254,10 @@ async function handlePage(request, url) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET') {
+    warmPrefetches.clear();
+    return;
+  }
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (isNeverCacheApi(url.pathname)) return;
@@ -264,7 +285,26 @@ self.addEventListener('message', (event) => {
     return;
   }
 
+  if (data.type === 'WARM_PAGE' && typeof data.url === 'string') {
+    try {
+      const target = new URL(data.url, self.location.origin);
+      if (target.origin !== self.location.origin || target.pathname === '/pair') return;
+      const existing = warmPrefetches.get(target.href);
+      if (existing && Date.now() - existing.at < WARM_TTL_MS) return;
+      if (warmPrefetches.size >= 8) {
+        const oldestKey = warmPrefetches.keys().next().value;
+        if (oldestKey) warmPrefetches.delete(oldestKey);
+      }
+      const p = fetchWithTimeout(new Request(target.href, { credentials: 'same-origin' }), 4500)
+        .then((r) => (r.ok && r.status === 200 ? r : null))
+        .catch(() => null);
+      warmPrefetches.set(target.href, { promise: p, at: Date.now() });
+    } catch {}
+    return;
+  }
+
   if (data.type === 'CLEAR_PAGE_CACHE') {
+    warmPrefetches.clear();
     if (data.lang === 'vi' || data.lang === 'en') activeLang = data.lang;
     event.waitUntil(
       caches

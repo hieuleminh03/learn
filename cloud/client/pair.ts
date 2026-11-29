@@ -8,6 +8,7 @@ const passGroup = document.getElementById('pairPassGroup') as HTMLElement | null
 const codeInput = document.getElementById('pairCode') as HTMLInputElement | null;
 const passInput = document.getElementById('pairPasscode') as HTMLInputElement | null;
 const submitBtn = document.getElementById('pairSubmit') as HTMLButtonElement | null;
+const guestBtn = document.getElementById('pairGuestBtn') as HTMLButtonElement | null;
 const statusEl = document.getElementById('pairStatus');
 const errorEl = document.getElementById('pairError');
 const modeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pair-mode]')];
@@ -130,6 +131,7 @@ async function claim(payload: { token?: string; code?: string; passcode?: string
       return;
     }
     setStatus(L(getLang(), 'Signed in.', 'Đã đăng nhập.'));
+    navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PAGE_CACHE' });
     window.location.replace(nextUrl);
   } catch {
     showError(L(getLang(), 'Connection failed.', 'Không thể kết nối máy chủ.'));
@@ -171,4 +173,29 @@ form?.addEventListener('submit', (e) => {
     return;
   }
   void claim({ code, deviceName });
+});
+
+guestBtn?.addEventListener('click', async () => {
+  const lang = getLang();
+  if (errorEl) errorEl.hidden = true;
+  if (guestBtn) guestBtn.disabled = true;
+  if (submitBtn) submitBtn.disabled = true;
+  setStatus(L(lang, 'Opening library…', 'Đang vào thư viện…'));
+  try {
+    const res = await fetch('/api/sync/guest', {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+    if (!res.ok) {
+      showError(L(lang, `Could not enter guest mode (HTTP ${res.status})`, `Không thể vào chế độ khách (HTTP ${res.status})`));
+      return;
+    }
+    navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PAGE_CACHE' });
+    window.location.replace(nextUrl);
+  } catch {
+    showError(L(lang, 'Connection failed.', 'Không thể kết nối máy chủ.'));
+  } finally {
+    if (guestBtn) guestBtn.disabled = false;
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });

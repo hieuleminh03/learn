@@ -772,6 +772,7 @@ export default function Practice({ id, title, promptHtml, sections, initial }: P
 
   const last = history[history.length - 1];
   const all = revealed >= sections.length;
+  const isGuest = typeof document !== 'undefined' && document.documentElement.dataset.guest === '1';
   const gridStyle = fullCanvas ? undefined : `grid-template-columns: ${splitPct}fr 6px ${100 - splitPct}fr`;
 
   return (
@@ -895,33 +896,39 @@ export default function Practice({ id, title, promptHtml, sections, initial }: P
                 <button type="button" role="tab" aria-selected={mode === 'notes'} onClick={() => setMode('notes')}>
                   {L(lang, 'Notes', 'Ghi chú')}
                 </button>
-                <button type="button" role="tab" aria-selected={mode === 'grade'} onClick={() => setMode('grade')}>
-                  {L(lang, 'Grade', 'Chấm điểm')}
-                  {gradeReport && <span class={`prac-tab-score mono is-${scoreTone(gradeReport.totalScore)}`}>{gradeReport.totalScore}</span>}
-                </button>
-                <button type="button" role="tab" aria-selected={mode === 'discuss'} onClick={() => setMode('discuss')}>
-                  {L(lang, 'Discuss', 'Thảo luận AI')}
-                </button>
+                {!isGuest && (
+                  <>
+                    <button type="button" role="tab" aria-selected={mode === 'grade'} onClick={() => setMode('grade')}>
+                      {L(lang, 'Grade', 'Chấm điểm')}
+                      {gradeReport && <span class={`prac-tab-score mono is-${scoreTone(gradeReport.totalScore)}`}>{gradeReport.totalScore}</span>}
+                    </button>
+                    <button type="button" role="tab" aria-selected={mode === 'discuss'} onClick={() => setMode('discuss')}>
+                      {L(lang, 'Discuss', 'Thảo luận AI')}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
             <div class="answer-timer">
-              <button
-                type="button"
-                class="btn btn-sm ai-review-btn"
-                disabled={grading}
-                onClick={() => void runBlindGrade()}
-                title={L(lang, 'Blind rubric grading on your diagram & notes (0–100)', 'Chấm điểm mù theo thang 100 cho sơ đồ & ghi chú')}
-              >
-                <svg
-                  class="icon"
-                  viewBox="0 0 256 256"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: iconBody('check-circle') }}
-                />
-                <span>{grading ? L(lang, 'Grading…', 'Đang chấm…') : L(lang, 'Grade', 'Chấm điểm')}</span>
-              </button>
+              {!isGuest && (
+                <button
+                  type="button"
+                  class="btn btn-sm ai-review-btn"
+                  disabled={grading}
+                  onClick={() => void runBlindGrade()}
+                  title={L(lang, 'Blind rubric grading on your diagram & notes (0–100)', 'Chấm điểm mù theo thang 100 cho sơ đồ & ghi chú')}
+                >
+                  <svg
+                    class="icon"
+                    viewBox="0 0 256 256"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={{ __html: iconBody('check-circle') }}
+                  />
+                  <span>{grading ? L(lang, 'Grading…', 'Đang chấm…') : L(lang, 'Grade', 'Chấm điểm')}</span>
+                </button>
+              )}
 
               {left === null ? (
                 <button
