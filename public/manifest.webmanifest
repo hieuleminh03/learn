@@ -1,6 +1,6 @@
 {
-  "name": "learn",
-  "short_name": "learn",
+  "name": "lib",
+  "short_name": "lib",
   "description": "Personal daily reading, notes, highlights, flashcards, and spaced-repetition library.",
   "start_url": "/",
   "scope": "/",

@@ -1,0 +1,12 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import AiBuddy from '../islands/AiBuddy';
+
+const threadId = Astro.url.searchParams.get('thread')?.trim() || undefined;
+---
+
+<AppShell title="Ask" nav="ask">
+  <main class="ask-page">
+    <AiBuddy client:load variant="page" initialThreadId={threadId} />
+  </main>
+</AppShell>

@@ -1,8 +1,9 @@
-// Theme & reader preferences before first paint. Loaded as a blocking classic script from <head>
-// (AppShell.astro); external rather than inline so CSP needs no script hashes.
+// Theme, reader, and language preferences before first paint.
+// Loaded as a blocking classic script from <head>; external so CSP needs no inline script hashes.
 (() => {
   const d = document.documentElement;
-  const q = new URLSearchParams(location.search).get('theme');
+  const params = new URLSearchParams(location.search);
+  const q = params.get('theme');
   let pref = 'system';
   try {
     pref = localStorage.getItem('theme') || 'system';
@@ -40,7 +41,7 @@
   const VALID = {
     readerFont: ['sans', 'serif'],
     readerSize: ['sm', 'md', 'lg'],
-    readerWidth: ['narrow', 'normal', 'wide'],
+    readerWidth: ['narrow', 'normal', 'wide', 'full'],
     readingTheme: ['match', 'sepia'],
   };
   const DEF = {
@@ -88,6 +89,72 @@
       d.classList.add('focus-mode');
     }
   } catch {}
+
+  // Language preference (en | vi) before first paint — zero-reset lockstep across URL, localStorage, cookie & SSR DOM.
+  const normLang = (raw) => {
+    if (!raw) return null;
+    const v = String(raw).trim().toLowerCase();
+    return v === 'vi' || v === 'en' ? v : null;
+  };
+  const readLangCookie = () => {
+    try {
+      const parts = (document.cookie || '').split(';');
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        const eq = part.indexOf('=');
+        if (eq === -1) continue;
+        if (part.slice(0, eq).trim() === 'learn_lang') {
+          return normLang(part.slice(eq + 1));
+        }
+      }
+    } catch {}
+    return null;
+  };
+  const writeLangCookie = (l) => {
+    try {
+      const sec = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'learn_lang=' + l + '; Path=/; Max-Age=31536000; SameSite=Lax' + sec;
+    } catch {}
+  };
+
+  const qLang = normLang(params.get('lang'));
+  let savedLang = null;
+  try {
+    savedLang = normLang(localStorage.getItem('lang'));
+  } catch {}
+  const cookieLang = readLangCookie();
+  const ssrLang = normLang(d.dataset.lang || d.lang);
+
+  // Precedence: ?lang=vi|en -> localStorage('lang') -> learn_lang cookie -> SSR DOM -> 'en'
+  let lang = qLang || savedLang || cookieLang || ssrLang || 'en';
+  d.dataset.lang = lang;
+  d.lang = lang;
+
+  // Self-heal storage & cookie on boot (and immediately persist ?lang=vi|en across subsequent clicks).
+  if (qLang || savedLang !== lang) {
+    try {
+      localStorage.setItem('lang', lang);
+    } catch {}
+  }
+  if (qLang || cookieLang !== lang) {
+    writeLangCookie(lang);
+  }
+
+  window.__setLang = (l) => {
+    const next = normLang(l);
+    if (!next) return;
+    lang = next;
+    d.dataset.lang = next;
+    d.lang = next;
+    try {
+      localStorage.setItem('lang', next);
+    } catch {}
+    writeLangCookie(next);
+    try {
+      navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_PAGE_CACHE', lang: next });
+    } catch {}
+    window.dispatchEvent(new CustomEvent('learn:lang', { detail: { lang: next } }));
+  };
 
   // Pre-paint native shell markers so Electron frameless padding / Android safe-area never jump.
   if (typeof window.learnDesktop === 'object' && window.learnDesktop) {

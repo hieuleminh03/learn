@@ -25,6 +25,32 @@
       "database_id": "ce4fb67e-5487-48d5-af4b-a5b00f09fd4c"
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GEMINI_RELAY",
+        "class_name": "GeminiRelay"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GeminiRelay"]
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "lib.hieuleminh.com",
+      "custom_domain": true
+    }
+  ],
+  "triggers": {
+    "crons": ["0 23 * * *"]
+  },
   "vars": {
     "CLOUD_MODE": "1"
   }

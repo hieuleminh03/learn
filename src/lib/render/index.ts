@@ -22,7 +22,7 @@ import { prepareQmd } from './quarto';
 import { rstToMarkdown } from './rst';
 
 /** Bump when rendered HTML changes, to invalidate the disk cache. */
-export const RENDERER_VERSION = 19;
+export const RENDERER_VERSION = 20;
 
 const CACHE_DIR = path.join(DATA_DIR, 'cache');
 const CACHE_MAX_BYTES = 1024 ** 3;

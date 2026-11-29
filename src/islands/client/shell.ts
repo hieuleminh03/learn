@@ -1,4 +1,6 @@
-// Global behaviour: theme & native Electron/Android bridges, sync-client indicator, route bar, nav, shortcuts.
+// Global behaviour: theme, language & native bridges, sync-client indicator, BFCache re-sync, route bar, nav, shortcuts, context menu.
+import { initContextMenu } from './context-menu';
+import { applyDomI18n, getLang, L, setLang } from './i18n';
 import { overlayOpen, plainKey } from './keys';
 import { learnSync, type LearnSyncClient, type SyncClientStatus } from './sync-client';
 import { toast } from './toast';
@@ -12,6 +14,9 @@ export interface LearnDesktopBridge {
   openExternal?: (url: string) => void;
   getServerInfo?: () => Promise<unknown>;
   navigate?: (path: string) => void;
+  getVersion?: () => Promise<{ version?: string; packaged?: boolean } | null>;
+  checkForUpdates?: () => Promise<{ ok?: boolean; updateAvailable?: boolean; currentVersion?: string; error?: string }>;
+  installUpdate?: () => Promise<{ ok?: boolean; error?: string }>;
 }
 
 export interface LearnAndroidBridge {
@@ -22,6 +27,8 @@ export interface LearnAndroidBridge {
   getActiveEndpoint?: () => string;
   isOfflineMode?: () => boolean;
   getBearerToken?: () => string;
+  getAppVersion?: () => string;
+  checkForUpdates?: () => void;
   reconnect?: () => void;
 }
 
@@ -29,6 +36,7 @@ declare global {
   interface Window {
     __setTheme?: (p: Pref) => void;
     __setReader?: (k: string, v: string) => void;
+    __setLang?: (l: 'en' | 'vi') => void;
     learnDesktop?: LearnDesktopBridge;
     learnAndroid?: LearnAndroidBridge;
     learnSync?: LearnSyncClient;
@@ -37,7 +45,6 @@ declare global {
 
 const root = document.documentElement;
 const NEXT: Record<Pref, Pref> = { system: 'light', light: 'dark', dark: 'system' };
-const LABEL: Record<Pref, string> = { system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' };
 
 export function haptic(kind: 'tick' | 'medium' | 'confirm' | 'reject' | 'heavy' = 'tick'): void {
   try {
@@ -65,65 +72,96 @@ function syncNativeChrome() {
   }
 }
 
+function themeLabel(pref: Pref): string {
+  const lang = getLang();
+  if (pref === 'light') return L(lang, 'Theme: Light', 'Giao diện: Sáng');
+  if (pref === 'dark') return L(lang, 'Theme: Dark', 'Giao diện: Tối');
+  return L(lang, 'Theme: System', 'Giao diện: Hệ thống');
+}
+
 function syncThemeButton() {
+  const lang = getLang();
   const pref = (root.dataset.themePref as Pref) ?? 'system';
+  const label = themeLabel(pref);
+  const aria = `${label} (${L(lang, 'click to change', 'nhấn để đổi')})`;
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
-    b.setAttribute('aria-label', `${LABEL[pref]} (click to change)`);
-    b.title = LABEL[pref];
+    b.setAttribute('aria-label', aria);
+    b.title = label;
   });
   syncNativeChrome();
 }
 
-syncThemeButton();
-window.addEventListener('learn:theme', syncNativeChrome);
+function syncLangButton() {
+  const lang = getLang();
+  const label = L(lang, 'Language: English (switch to Vietnamese)', 'Ngôn ngữ: Tiếng Việt (chuyển sang Tiếng Anh)');
+  document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => {
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.dataset.activeLang = lang;
+  });
+}
 
 // ---------- Sync status dot + live due badge ----------
 
 function paintSyncStatus(st: SyncClientStatus) {
+  const lang = getLang();
   const normalized = !st.online ? 'offline' : st.state;
   document.querySelectorAll<HTMLElement>('[data-sync-dot]').forEach((dot) => {
     dot.dataset.sync = normalized;
   });
   const label = document.querySelector<HTMLElement>('[data-sync-label]');
   if (label) {
-    if (normalized === 'offline') label.textContent = 'Offline';
-    else if (normalized === 'syncing') label.textContent = 'Syncing';
-    else if (st.pendingCount > 0) label.textContent = `${st.pendingCount} queued`;
-    else if (normalized === 'error') label.textContent = 'Sync err';
-    else label.textContent = 'Sync';
+    // Own live status text directly so generic `applyDomI18n` never clobbers offline/pending/error states.
+    if (label.hasAttribute('data-i18n')) label.removeAttribute('data-i18n');
+    if (normalized === 'offline') label.textContent = L(lang, 'Offline', 'Ngoại tuyến');
+    else if (normalized === 'syncing') label.textContent = L(lang, 'Syncing', 'Đang đồng bộ');
+    else if (st.pendingCount > 0) label.textContent = L(lang, `${st.pendingCount} queued`, `${st.pendingCount} chờ gửi`);
+    else if (normalized === 'error') label.textContent = L(lang, 'Retry', 'Thử lại');
+    else label.textContent = L(lang, 'Sync', 'Đồng bộ');
   }
+  const titleText =
+    normalized === 'offline'
+      ? L(lang, 'Offline — local cache active (g s)', 'Ngoại tuyến — đang dùng bộ nhớ đệm (g s)')
+      : normalized === 'syncing'
+        ? L(lang, 'Syncing changes… (g s)', 'Đang đồng bộ dữ liệu… (g s)')
+        : normalized === 'error'
+          ? st.errorCode === 'auth'
+            ? L(lang, 'Device needs sign-in — open Sync (g s)', 'Cần đăng nhập lại thiết bị — mở Đồng bộ (g s)')
+            : L(lang, 'Sync issue — click to retry (g s)', 'Lỗi đồng bộ — nhấn để thử lại (g s)')
+          : st.pendingCount > 0
+            ? L(lang, `${st.pendingCount} pending changes (g s)`, `${st.pendingCount} thay đổi chờ gửi (g s)`)
+            : L(lang, 'Synced — Sync & offline (g s)', 'Đã đồng bộ — Đồng bộ & ngoại tuyến (g s)');
+
   document.querySelectorAll<HTMLElement>('[data-sync-link]').forEach((a) => {
-    a.title =
-      normalized === 'offline'
-        ? 'Offline — local cache active (g s)'
-        : `Sync: ${normalized}${st.pendingCount ? ` (${st.pendingCount} pending)` : ''}${st.error ? ` — ${st.error}` : ''} (g s)`;
+    a.title = titleText;
+    a.setAttribute('aria-label', titleText);
+    a.dataset.syncState = normalized;
   });
 }
 
-learnSync.subscribe(paintSyncStatus);
-
-// Update due badge dynamically when cards change locally or via SSE sync
-async function refreshDueBadge() {
-  try {
-    const r = await learnSync.apiFetch('/api/cards?due=1');
-    if (!r.ok) return;
-    const data = (await r.json()) as unknown;
-    const cardsDue = Array.isArray(data) ? data.length : 0;
-    document.querySelectorAll<HTMLElement>('[data-due-badge]').forEach((el) => {
-      const base = Number(el.dataset.baseProblems ?? 0) || 0;
-      const total = base + cardsDue;
-      el.hidden = total <= 0;
-      if (total > 0) el.textContent = el.classList.contains('mobile-nav-badge') && total > 99 ? '99+' : String(total);
-    });
-  } catch {}
+function syncAllChrome() {
+  getLang();
+  applyDomI18n();
+  syncThemeButton();
+  syncLangButton();
+  paintSyncStatus(learnSync.getStatus());
 }
-window.addEventListener('learn:cards-changed', () => void refreshDueBadge());
-window.addEventListener('learn:sync-change', (e) => {
-  const entity = (e as CustomEvent<{ entity?: string }>).detail?.entity;
-  if (entity === 'cards' || entity === 'practice' || entity === 'all') void refreshDueBadge();
+
+syncAllChrome();
+window.addEventListener('learn:theme', syncNativeChrome);
+window.addEventListener('learn:lang', syncAllChrome);
+window.addEventListener('storage', (e) => {
+  if (e.key === 'lang') {
+    const cur = getLang();
+    syncAllChrome();
+    window.dispatchEvent(new CustomEvent('learn:lang', { detail: { lang: cur } }));
+  }
 });
 
-// ---------- Top route-loading hairline indicator ----------
+learnSync.subscribe(paintSyncStatus);
+initContextMenu();
+
+// ---------- Top route-loading hairline indicator + BFCache language reconciliation ----------
 
 const routeBar = document.getElementById('appRouteBar');
 function startRouteBar() {
@@ -136,62 +174,104 @@ function stopRouteBar() {
   routeBar.classList.remove('is-loading');
   routeBar.classList.remove('is-done');
 }
-window.addEventListener('pageshow', stopRouteBar);
+window.addEventListener('pageshow', (ev) => {
+  stopRouteBar();
+  const prev = root.dataset.lang;
+  const cur = getLang();
+  syncAllChrome();
+  if (ev.persisted || prev !== cur) {
+    window.dispatchEvent(new CustomEvent('learn:lang', { detail: { lang: cur } }));
+  }
+});
 
 // ---------- Global click handlers ----------
 
 document.addEventListener('click', (e) => {
-  const t = e.target as HTMLElement;
-  if (t.closest('[data-theme-toggle]')) {
+  const tEl = e.target as HTMLElement;
+  if (tEl.closest('[data-theme-toggle]')) {
     haptic('tick');
     window.__setTheme?.(NEXT[(root.dataset.themePref as Pref) ?? 'system']);
     syncThemeButton();
     return;
   }
-  if (t.closest('[data-palette-open]')) {
+  if (tEl.closest('[data-lang-toggle]')) {
+    haptic('tick');
+    const next = getLang() === 'vi' ? 'en' : 'vi';
+    setLang(next);
+    toast(next === 'vi' ? 'Ngôn ngữ: Tiếng Việt' : 'Language: English');
+    return;
+  }
+  if (tEl.closest('[data-ai-toggle]')) {
+    haptic('tick');
+    window.dispatchEvent(new CustomEvent('ai:toggle'));
+    return;
+  }
+  if (tEl.closest('[data-palette-open]')) {
     haptic('tick');
     window.dispatchEvent(new CustomEvent('palette:open'));
     return;
   }
-  if (t.closest('[data-menu-toggle]')) {
+  if (tEl.closest('[data-menu-toggle]')) {
     haptic('tick');
     root.classList.toggle('nav-open');
     return;
   }
-  if (t.closest('[data-sheet-close]')) {
+  if (tEl.closest('[data-sheet-close]')) {
     toggleSheet(false);
     return;
   }
-  if (root.classList.contains('nav-open') && !t.closest('.mainnav, .reader-nav, [data-nav-toggle], [data-menu-toggle]')) {
+  if (root.classList.contains('nav-open') && !tEl.closest('.mainnav, .reader-nav, [data-nav-toggle], [data-menu-toggle]')) {
     root.classList.remove('nav-open');
   }
 
-  const copy = t.closest<HTMLButtonElement>('[data-copy]');
+  const copy = tEl.closest<HTMLButtonElement>('[data-copy]');
   if (copy) {
     const code = copy.closest('.codeblock')?.querySelector('pre')?.innerText ?? '';
     navigator.clipboard.writeText(code).then(
       () => {
+        const lang = getLang();
         haptic('tick');
         copy.dataset.copied = '';
         const span = copy.querySelector('span');
-        if (span) span.textContent = 'Copied';
+        if (span) span.textContent = L(lang, 'Copied', 'Đã chép');
         setTimeout(() => {
           delete copy.dataset.copied;
-          if (span) span.textContent = 'Copy';
+          if (span) span.textContent = L(getLang(), 'Copy', 'Chép');
         }, 1500);
       },
-      () => toast('Copy failed', 'error'),
+      () => toast(L(getLang(), 'Copy failed', 'Không thể chép'), 'error'),
     );
     return;
   }
 
-  // Trigger route bar on normal same-origin link navigation
+  // Intercept Bugle stories & external links inside reading surfaces to open in the Right Split-Pane Preview Drawer
   if (!e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-    const a = t.closest<HTMLAnchorElement>('a[href]');
-    if (a && !a.target && !a.hasAttribute('download')) {
+    const a = tEl.closest<HTMLAnchorElement>('a[href]');
+    if (a && !a.hasAttribute('download') && !a.hasAttribute('data-direct-ext') && !a.closest('.ai-preview-head')) {
       try {
         const u = new URL(a.href, location.href);
-        if (u.origin === location.origin && (u.pathname !== location.pathname || u.search !== location.search)) {
+        const isHttp = u.protocol === 'https:' || u.protocol === 'http:';
+        const isBuglePreview = a.hasAttribute('data-bugle-preview');
+        const isContentExternal =
+          isHttp &&
+          u.origin !== location.origin &&
+          Boolean(a.closest('.doc-panel, .prose, .src-page, .pod, .hit, .nb-panel, .bugle-page, .ai-prose, .ai-sources'));
+        if (isHttp && (isBuglePreview || isContentExternal)) {
+          e.preventDefault();
+          haptic('tick');
+          window.dispatchEvent(
+            new CustomEvent('preview:open', {
+              detail: {
+                url: u.href,
+                title: a.dataset.previewTitle || a.textContent?.trim() || '',
+                sourceName: a.dataset.previewSource || u.hostname.replace(/^www\./, ''),
+                image: a.dataset.previewImage || '',
+              },
+            }),
+          );
+          return;
+        }
+        if (!a.target && u.origin === location.origin && (u.pathname !== location.pathname || u.search !== location.search)) {
           startRouteBar();
         }
       } catch {}
@@ -228,7 +308,7 @@ window.addEventListener('overlays:close', (e) => {
 const GO: Record<string, string> = {
   d: '/',
   l: '/library',
-  v: '/review',
+  b: '/bugle',
   r: '/paths',
   x: '/problems',
   p: '/papers',
@@ -256,6 +336,9 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === '?') {
     e.preventDefault();
     toggleSheet();
+  } else if (e.key === 'a') {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('ai:toggle'));
   } else if (e.key === 'g') {
     gAt = Date.now();
   } else if (gAt && Date.now() - gAt < 1200 && GO[e.key]) {

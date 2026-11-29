@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../components/icons';
 import type { Card } from '../lib/types';
+import { L, useLang } from './client/i18n';
 import { toast } from './client/toast';
 
 export interface CardComposeDetail {
@@ -23,6 +24,7 @@ const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
 
 /** Clean modal for creating or editing a flashcard (supports Markdown + KaTeX/Shiki preview). */
 export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: Props) {
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [docKey, setDocKey] = useState<string | null>(defaultDocKey);
@@ -87,10 +89,12 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, front, back, editId, docKey, saving]);
+  }, [open, front, back, editId, docKey, saving, lang]);
+
+  const emptyHtml = `<p class="faint">${L(lang, '(Empty)', '(Trống)')}</p>`;
 
   async function renderMd(md: string): Promise<string> {
-    if (!md.trim()) return '<p class="faint">(Empty)</p>';
+    if (!md.trim()) return emptyHtml;
     const r = await fetch('/api/preview', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -98,7 +102,7 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
     });
     if (!r.ok) return `<p>${md.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!)}</p>`;
     const d = (await r.json()) as { html?: string };
-    return d.html || '<p class="faint">(Empty)</p>';
+    return d.html || emptyHtml;
   }
 
   async function openPreview() {
@@ -117,7 +121,7 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
     const f = front.trim();
     const b = back.trim();
     if (!f || !b || saving) {
-      if (!f || !b) toast('Fill in both front and back', 'error');
+      if (!f || !b) toast(L(lang, 'Fill in both front and back', 'Nhập đủ cả mặt trước và mặt sau'), 'error');
       return;
     }
     setSaving(true);
@@ -132,12 +136,12 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const saved = (await r.json()) as Card;
       window.learnAndroid?.haptic?.('confirm');
-      toast(editId ? 'Card updated' : 'Card added');
+      toast(editId ? L(lang, 'Card updated', 'Đã cập nhật thẻ') : L(lang, 'Card added', 'Đã thêm thẻ'));
       onSavedRef.current?.(saved);
       window.dispatchEvent(new CustomEvent('learn:cards-changed', { detail: saved }));
       setOpen(false);
     } catch {
-      toast('Could not save card', 'error');
+      toast(L(lang, 'Could not save card', 'Không lưu được thẻ'), 'error');
     } finally {
       setSaving(false);
     }
@@ -145,22 +149,24 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
 
   if (!open) return null;
 
+  const renderingHtml = `<p class="faint">${L(lang, 'Rendering…', 'Đang hiển thị…')}</p>`;
+
   return (
     <div class="modal-root" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
       <div class="modal overlay" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
         <div class="modal-head">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
-            <h2 id="cardModalTitle">{editId ? 'Edit flashcard' : 'New flashcard'}</h2>
-            <div class="tabs" role="tablist" aria-label="Mode">
+            <h2 id="cardModalTitle">{editId ? L(lang, 'Edit flashcard', 'Sửa thẻ flashcard') : L(lang, 'New flashcard', 'Tạo thẻ flashcard')}</h2>
+            <div class="tabs" role="tablist" aria-label={L(lang, 'Mode', 'Chế độ')}>
               <button type="button" role="tab" aria-selected={tab === 'write'} onClick={() => setTab('write')}>
-                Write
+                {L(lang, 'Write', 'Soạn')}
               </button>
               <button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => void openPreview()}>
-                Preview
+                {L(lang, 'Preview', 'Xem trước')}
               </button>
             </div>
           </div>
-          <button type="button" class="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
+          <button type="button" class="icon-btn" onClick={() => setOpen(false)} aria-label={L(lang, 'Close', 'Đóng')}>
             <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('x') }} />
           </button>
         </div>
@@ -168,14 +174,14 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
         <div class="modal-body">
           {docLabel && (
             <p class="kicker" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-              Linked · {docLabel}
+              {L(lang, 'Linked', 'Nguồn')} · {docLabel}
             </p>
           )}
           {tab === 'write' ? (
             <>
               <label style="display:grid;gap:6px">
                 <span class="label" style="margin:0">
-                  Prompt (front)
+                  {L(lang, 'Prompt (front)', 'Câu hỏi (mặt trước)')}
                 </span>
                 <textarea
                   ref={frontRef}
@@ -183,31 +189,39 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
                   rows={3}
                   value={front}
                   onInput={(e) => setFront((e.target as HTMLTextAreaElement).value)}
-                  placeholder="Question, term, or theorem… (Markdown, $math$, `code`)"
+                  placeholder={L(
+                    lang,
+                    'Question, term, or theorem… (Markdown, $math$, `code`)',
+                    'Câu hỏi, thuật ngữ hoặc định lý… (Markdown, $toán$, `code`)',
+                  )}
                 />
               </label>
               <label style="display:grid;gap:6px">
                 <span class="label" style="margin:0">
-                  Answer (back)
+                  {L(lang, 'Answer (back)', 'Đáp án (mặt sau)')}
                 </span>
                 <textarea
                   class="textarea mono"
                   rows={5}
                   value={back}
                   onInput={(e) => setBack((e.target as HTMLTextAreaElement).value)}
-                  placeholder="Concise explanation, proof sketch, or code snippet…"
+                  placeholder={L(
+                    lang,
+                    'Concise explanation, proof sketch, or code snippet…',
+                    'Giải thích ngắn gọn, ý chứng minh hoặc đoạn code…',
+                  )}
                 />
               </label>
             </>
           ) : (
             <div style="display:grid;gap:14px">
               <div class="panel" style="padding:14px 16px">
-                <p class="label">Front</p>
-                <div class="prose" style="font-size:15.5px" dangerouslySetInnerHTML={{ __html: previewBusy ? '<p class="faint">Rendering…</p>' : previewFront }} />
+                <p class="label">{L(lang, 'Front', 'Mặt trước')}</p>
+                <div class="prose" style="font-size:15.5px" dangerouslySetInnerHTML={{ __html: previewBusy ? renderingHtml : previewFront }} />
               </div>
               <div class="panel" style="padding:14px 16px">
-                <p class="label">Back</p>
-                <div class="prose" style="font-size:15.5px" dangerouslySetInnerHTML={{ __html: previewBusy ? '<p class="faint">Rendering…</p>' : previewBack }} />
+                <p class="label">{L(lang, 'Back', 'Mặt sau')}</p>
+                <div class="prose" style="font-size:15.5px" dangerouslySetInnerHTML={{ __html: previewBusy ? renderingHtml : previewBack }} />
               </div>
             </div>
           )}
@@ -215,13 +229,13 @@ export default function CardComposer({ defaultDocKey = null, defaultDocLabel }: 
 
         <div class="modal-foot">
           <span class="count" style="margin-right:auto">
-            Ctrl ↵ to save
+            {L(lang, 'Ctrl ↵ to save', 'Ctrl ↵ để lưu')}
           </span>
           <button type="button" class="btn btn-ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {L(lang, 'Cancel', 'Hủy')}
           </button>
           <button type="button" class="btn btn-primary" disabled={saving || !front.trim() || !back.trim()} onClick={() => void submit()}>
-            {saving ? 'Saving…' : editId ? 'Save changes' : 'Add card'}
+            {saving ? L(lang, 'Saving…', 'Đang lưu…') : editId ? L(lang, 'Save changes', 'Lưu thay đổi') : L(lang, 'Add card', 'Thêm thẻ')}
           </button>
         </div>
       </div>

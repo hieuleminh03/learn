@@ -74,10 +74,10 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: var(--r-control);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--fg);
   font-size: 13.5px;
@@ -88,18 +88,21 @@
   transition:
     background-color var(--t-fast) var(--ease),
     border-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
+    color var(--t-fast) var(--ease),
+    transform 80ms var(--ease);
 }
 .btn:hover {
-  background: var(--surface-2);
+  background: var(--surface-hover);
   border-color: var(--border-strong);
 }
 .btn:active {
-  background: var(--border);
+  background: var(--surface-2);
+  transform: translateY(0.5px);
 }
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  transform: none;
 }
 .btn-primary {
   background: var(--fg);
@@ -107,11 +110,11 @@
   color: var(--bg);
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--fg) 86%, var(--bg));
-  border-color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  background: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  border-color: color-mix(in srgb, var(--fg) 88%, var(--bg));
 }
 .btn-primary:active {
-  background: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  background: color-mix(in srgb, var(--fg) 80%, var(--bg));
 }
 .btn-ghost {
   border-color: transparent;
@@ -121,6 +124,7 @@
 .btn-ghost:hover {
   color: var(--fg);
   background: var(--surface-2);
+  border-color: transparent;
 }
 .btn-danger {
   border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
@@ -132,8 +136,9 @@
   border-color: var(--danger);
 }
 .btn-sm {
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
   font-size: 12.5px;
 }
 .btn .kbd {
@@ -160,7 +165,8 @@
   transition:
     background-color var(--t-fast) var(--ease),
     border-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
+    color var(--t-fast) var(--ease),
+    transform 80ms var(--ease);
 }
 .icon-btn:hover {
   color: var(--fg);
@@ -168,17 +174,25 @@
 }
 .icon-btn:active {
   background: var(--border);
+  transform: translateY(0.5px);
 }
 .icon-btn[aria-pressed='true'] {
   color: var(--accent);
+  background: var(--accent-weak);
+  border-color: var(--accent-border);
 }
 .icon-btn.bordered {
   border-color: var(--border);
   background: var(--surface);
 }
+.icon-btn.bordered:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
 .icon-btn.is-active {
   color: var(--accent);
   background: var(--accent-weak);
+  border-color: var(--accent-border);
 }
 
 /* ---------- Sync status dot & compact count pill ---------- */
@@ -256,7 +270,7 @@ kbd.kbd {
   padding: 0 5px;
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   background: var(--surface);
   color: var(--fg-2);
   font-family: var(--font-mono);
@@ -312,18 +326,24 @@ kbd.kbd {
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/* ---------- Progress bar (2 px hairline) ---------- */
+/* ---------- Progress bar (2.5 px hairline, 4 px hero option) ---------- */
 
 .bar {
   display: block;
-  height: 2px;
-  border-radius: 2px;
+  height: 2.5px;
+  border-radius: var(--r-pill);
   background: var(--border);
   overflow: hidden;
+}
+.bar-hero {
+  height: 4px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
 }
 .bar > span {
   display: block;
   height: 100%;
+  border-radius: var(--r-pill);
   background: var(--accent);
   transition: width 220ms var(--ease);
 }
@@ -360,7 +380,7 @@ kbd.kbd {
   letter-spacing: 0.06em;
   line-height: 18px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--border);
   color: var(--fg-2);
   background: var(--surface);
@@ -473,15 +493,16 @@ a.row:hover,
   white-space: nowrap;
 }
 
-/* ---------- Tabs / segmented ---------- */
+/* ---------- Tabs / Apple macOS segmented control ---------- */
 
 .tabs {
   display: inline-flex;
+  align-items: center;
   gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
 }
 .tabs button,
 .tabs a {
@@ -490,16 +511,17 @@ a.row:hover,
   justify-content: center;
   gap: 5px;
   height: 26px;
-  padding: 0 10px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 6px;
+  border-radius: calc(var(--r-control) - 3px);
   background: transparent;
   color: var(--fg-2);
   font-size: 13px;
   white-space: nowrap;
   transition:
     background-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
 }
 .tabs button:hover,
 .tabs a:hover {
@@ -509,9 +531,10 @@ a.row:hover,
 .tabs [aria-pressed='true'],
 .tabs [aria-current='true'],
 .tabs [aria-current='page'] {
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--fg);
   font-weight: 500;
+  box-shadow: var(--shadow-seg);
 }
 
 /* ---------- Form controls ---------- */
@@ -524,12 +547,14 @@ a.row:hover,
   background: var(--surface);
   color: var(--fg);
   font-size: 14px;
-  transition: border-color var(--t-fast) var(--ease);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
 }
 .field,
 .select {
-  height: 32px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 11px;
 }
 .textarea {
   width: 100%;
@@ -545,8 +570,9 @@ a.row:hover,
 .field:focus-visible,
 .select:focus-visible,
 .textarea:focus-visible {
-  outline-offset: 0;
+  outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .field::placeholder,
 .textarea::placeholder {
@@ -695,7 +721,7 @@ a.row:hover,
   max-height: min(86vh, 680px);
   display: flex;
   flex-direction: column;
-  border-radius: var(--r-panel);
+  border-radius: var(--r-sheet);
   overflow: hidden;
 }
 .modal-head {
@@ -734,7 +760,7 @@ a.row:hover,
   .modal {
     width: 100%;
     max-height: 90dvh;
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     border-bottom: 0;
   }
   .modal-foot {
@@ -766,7 +792,7 @@ a.row:hover,
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: var(--fg);
   color: var(--bg);
   font-size: 13px;
@@ -799,7 +825,7 @@ a.row:hover,
   width: min(540px, calc(100vw - 32px));
   max-height: 80vh;
   overflow: auto;
-  border-radius: var(--r-panel);
+  border-radius: var(--r-sheet);
   padding: 20px 24px 24px;
 }
 .sheet h2 {
@@ -841,7 +867,7 @@ a.row:hover,
   gap: 3px;
 }
 .heat i {
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: var(--surface-2);
   outline: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   outline-offset: -1px;
@@ -870,8 +896,8 @@ a.row:hover,
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 8px;
+  padding: 4px;
+  border-radius: var(--r-control);
   background: var(--surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-overlay);
@@ -883,7 +909,7 @@ a.row:hover,
   height: 30px;
   padding: 0 9px;
   border: 0;
-  border-radius: 5px;
+  border-radius: calc(var(--r-control) - 4px);
   background: transparent;
   color: var(--fg-2);
   font-size: 12.5px;

@@ -1,14 +1,15 @@
 /**
- * Programmatic icon generator for Learn Desktop (zero native dependencies).
- * Matches the 4-square `.wordmark-mark` from `src/layouts/AppShell.astro`:
- * dark graphite tile (#0d0e10), subtle hairline border (#23252a),
- * 3 off-white squares (#f2f4f7) + 1 accent bottom-right square (#6ea1ff).
+ * Programmatic icon generator for Lib Desktop & Web PWA (zero native dependencies).
+ * Matches the `lib` Spines mark from `public/icons/icon.svg`:
+ * dark graphite tile (#0d0e10), subtle hairline border (#262930),
+ * two upright off-white book spines (#f2f4f7) + one leaning accent spine (#6ea1ff, +12deg).
  *
  * Outputs:
  *   - desktop/assets/learn.ico (multi-size: 16, 32, 48, 256 px PNG-in-ICO)
  *   - desktop/assets/icon-256.png
  *   - desktop/assets/tray-32.png
  *   - desktop/assets/tray-16.png
+ *   - public/icons/{favicon.ico,icon-192.png,icon-512.png,icon-maskable-512.png}
  */
 
 import fs from 'node:fs';
@@ -21,9 +22,9 @@ const ASSETS_DIR = path.resolve(__dirname, '../assets');
 
 const COLORS = {
   bg: [0x0d, 0x0e, 0x10, 0xff],        // #0d0e10 deep graphite
-  border: [0x2a, 0x2d, 0x34, 0xff],    // #2a2d34 crisp subtle hairline
-  fg: [0xf2, 0xf4, 0xf7, 0xff],        // #f2f4f7 off-white square
-  accent: [0x6e, 0xa1, 0xff, 0xff],    // #6ea1ff disciplined accent (bottom-right)
+  border: [0x26, 0x29, 0x30, 0xff],    // #262930 crisp subtle hairline
+  fg: [0xf2, 0xf4, 0xf7, 0xff],        // #f2f4f7 off-white upright spines
+  accent: [0x6e, 0xa1, 0xff, 0xff],    // #6ea1ff disciplined accent (leaning spine)
   transparent: [0x00, 0x00, 0x00, 0x00],
 };
 
@@ -108,52 +109,17 @@ function blendOver(dst, src, alphaScale = 1) {
   ];
 }
 
+const COS12 = Math.cos((12 * Math.PI) / 180);
+const SIN12 = Math.sin((12 * Math.PI) / 180);
+
 /**
- * Render the Learn app icon at `size x size` RGBA with 4x4 supersampling for crisp edges.
- * If `trayMode` is true, uses slightly larger squares so 16px/32px tray icons stay super legible.
+ * Render the `lib` Spines icon at `size x size` RGBA with 4x4 supersampling for crisp edges.
+ * Matches `public/icons/icon.svg` on a 32x32 design grid.
  */
-function renderIconRGBA(size, { trayMode = false } = {}) {
+function renderIconRGBA(size, { trayMode = false, maskable = false } = {}) {
   const rgba = Buffer.alloc(size * size * 4);
   const ss = size <= 48 ? 4 : 2;
-
-  // Pixel-aligned geometry for tiny 16px & 32px icons ensures razor-sharp non-blurry squares
-  const isSmall = size <= 32;
-
-  const pad = trayMode ? size * 0.04 : size * 0.06;
-  const tileSize = size - pad * 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const halfTile = tileSize / 2;
-  const cornerR = Math.max(2, tileSize * 0.21);
-  const borderW = Math.max(1, size * 0.024);
-
-  // 2x2 mark geometry (matches AppShell `.wordmark-mark`: square : gap = 5 : 2)
-  let sq, gap;
-  if (size === 16) {
-    sq = 4;
-    gap = 2;
-  } else if (size === 32) {
-    sq = 8;
-    gap = 3;
-  } else if (size === 48) {
-    sq = 12;
-    gap = 5;
-  } else {
-    sq = Math.round(tileSize * (trayMode ? 0.27 : 0.255));
-    gap = Math.round(sq * 0.36);
-  }
-
-  const totalMark = sq * 2 + gap;
-  const startX = Math.round((size - totalMark) / 2);
-  const startY = Math.round((size - totalMark) / 2);
-  const sqRadius = isSmall ? 0.4 : Math.max(1.5, sq * 0.11);
-
-  const squares = [
-    { x: startX, y: startY, color: COLORS.fg },
-    { x: startX + sq + gap, y: startY, color: COLORS.fg },
-    { x: startX, y: startY + sq + gap, color: COLORS.fg },
-    { x: startX + sq + gap, y: startY + sq + gap, color: COLORS.accent },
-  ];
+  const scale = maskable ? 0.78 : trayMode ? 1.04 : 1.0;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -165,22 +131,42 @@ function renderIconRGBA(size, { trayMode = false } = {}) {
           const px = x + (sx + 0.5) / ss;
           const py = y + (sy + 0.5) / ss;
 
+          // Map pixel to 32x32 design coordinates
+          const uRaw = (px / size) * 32;
+          const vRaw = (py / size) * 32;
+          const u = 16 + (uRaw - 16) / scale;
+          const v = 16 + (vRaw - 16) / scale;
+
           let col = [0, 0, 0, 0];
 
-          const dTile = sdRoundedBox(px, py, cx, cy, halfTile, halfTile, cornerR);
-          if (dTile <= 0) {
+          if (maskable) {
             col = COLORS.bg.slice();
-            if (dTile >= -borderW) {
-              col = blendOver(col, COLORS.border, 0.9);
+          } else {
+            const dTile = sdRoundedBox(uRaw, vRaw, 16, 16, 15.5, 15.5, 7.5);
+            if (dTile <= 0) {
+              col = COLORS.bg.slice();
+              if (dTile >= -1.0) {
+                col = blendOver(col, COLORS.border, 0.92);
+              }
             }
           }
 
-          for (const s of squares) {
-            const scx = s.x + sq / 2;
-            const scy = s.y + sq / 2;
-            const dSq = sdRoundedBox(px, py, scx, scy, sq / 2, sq / 2, sqRadius);
-            if (dSq <= 0) {
-              col = blendOver(col, s.color, 1);
+          if (col[3] > 0) {
+            // Spine 1: (6.5, 7, 3.8, 18, rx=1.1)
+            const d1 = sdRoundedBox(u, v, 8.4, 16.0, 1.9, 9.0, 1.1);
+            // Spine 2: (12.1, 8.5, 3.8, 16.5, rx=1.1)
+            const d2 = sdRoundedBox(u, v, 14.0, 16.75, 1.9, 8.25, 1.1);
+            // Spine 3: (17.8, 8.5, 3.8, 16.5, rx=1.1) rotated +12deg around (17.8, 25)
+            const dx = u - 17.8;
+            const dy = v - 25.0;
+            const ru = dx * COS12 + dy * SIN12 + 17.8;
+            const rv = -dx * SIN12 + dy * COS12 + 25.0;
+            const d3 = sdRoundedBox(ru, rv, 19.7, 16.75, 1.9, 8.25, 1.1);
+
+            if (d1 <= 0 || d2 <= 0) {
+              col = blendOver(col, COLORS.fg, 1);
+            } else if (d3 <= 0) {
+              col = blendOver(col, COLORS.accent, 1);
             }
           }
 
@@ -259,6 +245,15 @@ function main() {
 
   const tray16 = encodePNG(16, 16, renderIconRGBA(16, { trayMode: true }));
   fs.writeFileSync(path.join(ASSETS_DIR, 'tray-16.png'), tray16);
+
+  // Also sync public/icons/ PWA PNGs & favicon.ico from the exact same Spines geometry
+  const publicIconsDir = path.resolve(__dirname, '..', '..', 'public', 'icons');
+  if (fs.existsSync(publicIconsDir)) {
+    fs.writeFileSync(path.join(publicIconsDir, 'favicon.ico'), icoBuf);
+    fs.writeFileSync(path.join(publicIconsDir, 'icon-192.png'), encodePNG(192, 192, renderIconRGBA(192)));
+    fs.writeFileSync(path.join(publicIconsDir, 'icon-512.png'), encodePNG(512, 512, renderIconRGBA(512)));
+    fs.writeFileSync(path.join(publicIconsDir, 'icon-maskable-512.png'), encodePNG(512, 512, renderIconRGBA(512, { maskable: true })));
+  }
 
   console.log(
     `Generated icons in ${ASSETS_DIR}: learn.ico (${icoBuf.length} B), icon-256.png (${icon256.length} B), tray-32.png (${tray32.length} B), tray-16.png (${tray16.length} B)`

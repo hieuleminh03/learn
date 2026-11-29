@@ -1,6 +1,6 @@
-# learn
+# lib (`lib.hieuleminh.com`)
 
-Thư viện học kỹ thuật cá nhân (local-first, đồng bộ giữa Windows Desktop và Android). Nội dung lấy trực tiếp từ 244 nguồn công khai thật trong `sources/manifest.json` — không AI bịa nội dung, không quảng cáo, không branding thừa. Thiết kế chi tiết nằm trong `DESIGN.md`.
+Thư viện học kỹ thuật cá nhân (Cloudflare Always Free + local fallback, đồng bộ 24/7 giữa Windows Desktop và Android). Nội dung lấy trực tiếp từ 244 nguồn công khai thật trong `sources/manifest.json` — không AI bịa nội dung, không quảng cáo, không branding thừa. Thiết kế chi tiết nằm trong `DESIGN.md`.
 
 ## Tính năng học hàng ngày
 
@@ -13,8 +13,8 @@ Thư viện học kỹ thuật cá nhân (local-first, đồng bộ giữa Windo
 ## Chạy nhanh
 
 ### 1. App Native Windows (Electron — khuyên dùng)
-- Mở trực tiếp shortcut **`Learn`** trên Desktop (hoặc chạy `desktop/dist/win-unpacked/Learn.exe`).
-- App tự quản lý backend trên cổng `4321` (`LEARN_ALLOW_REMOTE=1`), thu gọn xuống System Tray khi đóng cửa sổ để điện thoại luôn đồng bộ được.
+- Mở trực tiếp shortcut **`Lib`** trên Desktop (hoặc chạy `desktop/dist/lib-win-x64/Lib.exe`).
+- Mặc định kết nối thẳng **`https://lib.hieuleminh.com`** (đồng bộ 24/7 chung D1 với điện thoại); có thể chuyển sang server local (`127.0.0.1:4321`) bất cứ lúc nào từ menu System Tray.
 - Build lại app Windows khi cần:
 ```bash
 npm run build
@@ -29,9 +29,9 @@ npm run start:lan    # nghe 0.0.0.0:4321 (cho điện thoại LAN/Tailscale, b�
 ```
 
 ### 3. Điện thoại Android (Samsung Galaxy A14 5G)
-Xem hướng dẫn chi tiết 1 trang tại [`MOBILE_SETUP.md`](MOBILE_SETUP.md):
-- **Cách 1 (PWA 1 chạm)**: mở `https://hieule.tail12764f.ts.net` (qua `tailscale serve --bg 4321`) hoặc LAN Wi-Fi -> quét QR tại `/sync` -> chọn **Add to Home screen / Install app**.
-- **Cách 2 (Native APK)**: cài [`android/dist/Learn-A14.apk`](android/dist/Learn-A14.apk) (~94 KB, tự dò Wi-Fi LAN / Tailscale HTTPS / Tailscale IP, fallback offline tự động). Rebuild APK bằng `npm run android:apk`.
+Xem hướng dẫn chi tiết tại [`MOBILE_SETUP.md`](MOBILE_SETUP.md) và [`CLOUDFLARE_SETUP.md`](CLOUDFLARE_SETUP.md):
+- **Cách 1 (PWA 1 chạm)**: mở `https://lib.hieuleminh.com` → đăng nhập passcode hoặc quét QR từ `/sync` → chọn **Add to Home screen / Install app**.
+- **Cách 2 (Native APK)**: cài [`android/dist/Lib-A14.apk`](android/dist/Lib-A14.apk) (~94 KB, ưu tiên `https://lib.hieuleminh.com` 24/7 trên 5G & Wi-Fi, fallback LAN/Tailscale/Offline tự động). Rebuild APK bằng `npm run android:apk`.
 
 ## Dữ liệu & Khôi phục trên máy mới
 

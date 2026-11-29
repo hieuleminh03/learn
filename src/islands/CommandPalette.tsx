@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { iconBody, type IconName } from '../components/icons';
+import { L, useLang } from './client/i18n';
 import { toast } from './client/toast';
 
-type Kind = 'all' | 'docs' | 'pdfs' | 'papers' | 'problems' | 'notes' | 'highlights' | 'cards';
-const KINDS: { id: Kind; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'docs', label: 'Docs' },
-  { id: 'pdfs', label: 'PDFs' },
-  { id: 'papers', label: 'Papers' },
-  { id: 'problems', label: 'Problems' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'highlights', label: 'Highlights' },
-  { id: 'cards', label: 'Cards' },
+type Kind = 'all' | 'docs' | 'pdfs' | 'papers' | 'problems' | 'notes' | 'highlights';
+const KINDS: { id: Kind; en: string; vi: string }[] = [
+  { id: 'all', en: 'All', vi: 'Tất cả' },
+  { id: 'docs', en: 'Docs', vi: 'Tài liệu' },
+  { id: 'pdfs', en: 'PDFs', vi: 'PDF' },
+  { id: 'papers', en: 'Papers', vi: 'Bài báo' },
+  { id: 'problems', en: 'Problems', vi: 'Thiết kế' },
+  { id: 'notes', en: 'Notes', vi: 'Ghi chú' },
+  { id: 'highlights', en: 'Highlights', vi: 'Đánh dấu' },
 ];
 
 interface Hit {
@@ -43,6 +43,7 @@ interface Item {
   href: string;
   title: string;
   path: string;
+  searchTerms?: string;
   icon: IconName;
   snippet?: string;
   variant?: 'more' | 'sub' | 'action';
@@ -50,15 +51,16 @@ interface Item {
   run?: () => void;
 }
 
-const PAGES: Item[] = [
-  { key: 'p:desk', href: '/', title: 'Go to Desk', path: 'g d', icon: 'house' },
-  { key: 'p:review', href: '/review', title: 'Go to Review', path: 'g v', icon: 'cards' },
-  { key: 'p:sync', href: '/sync', title: 'Go to Sync & offline', path: 'g s', icon: 'arrows-clockwise' },
-  { key: 'p:library', href: '/library', title: 'Go to Library', path: 'g l', icon: 'books' },
-  { key: 'p:paths', href: '/paths', title: 'Go to Paths', path: 'g r', icon: 'path' },
-  { key: 'p:problems', href: '/problems', title: 'Go to Problems', path: 'g x', icon: 'graduation-cap' },
-  { key: 'p:papers', href: '/papers', title: 'Go to Papers', path: 'g p', icon: 'scroll' },
-  { key: 'p:notes', href: '/notes', title: 'Go to Notes & highlights', path: 'g n', icon: 'note-pencil' },
+const PAGE_DEFS: { key: string; href: string; en: string; vi: string; path: string; extraSearch?: string; icon: IconName }[] = [
+  { key: 'p:desk', href: '/', en: 'Go to Desk', vi: 'Mở Bàn học', path: 'g d', icon: 'house' },
+  { key: 'p:library', href: '/library', en: 'Go to Library', vi: 'Mở Thư viện', path: 'g l', icon: 'books' },
+  { key: 'p:bugle', href: '/bugle', en: 'Go to The Daily Bugle', vi: 'Mở Nhật báo kỹ thuật', path: 'g b', extraSearch: 'news newspaper', icon: 'article' },
+  { key: 'p:ask', href: '/ask', en: 'Go to Ask AI', vi: 'Mở Hỏi đáp AI', path: 'g a', icon: 'chat-circle-text' },
+  { key: 'p:paths', href: '/paths', en: 'Go to Paths', vi: 'Mở Lộ trình', path: 'g r', icon: 'path' },
+  { key: 'p:problems', href: '/problems', en: 'Go to Problems', vi: 'Mở Bài tập thiết kế', path: 'g x', extraSearch: 'dsa leetcode system design', icon: 'graduation-cap' },
+  { key: 'p:papers', href: '/papers', en: 'Go to Papers', vi: 'Mở Bài báo', path: 'g p', icon: 'scroll' },
+  { key: 'p:notes', href: '/notes', en: 'Go to Notes & highlights', vi: 'Mở Ghi chú & đánh dấu', path: 'g n', icon: 'note-pencil' },
+  { key: 'p:sync', href: '/sync', en: 'Go to Sync & offline', vi: 'Mở Đồng bộ & ngoại tuyến', path: 'g s', icon: 'arrows-clockwise' },
 ];
 
 const KIND_ICON: Record<string, IconName> = {
@@ -74,8 +76,6 @@ const KIND_ICON: Record<string, IconName> = {
   note: 'note-pencil',
   highlights: 'highlighter',
   highlight: 'highlighter',
-  cards: 'cards',
-  card: 'cards',
 };
 
 const Icon = ({ name }: { name: IconName }) => (
@@ -102,6 +102,7 @@ function snippetNodes(html: string): (string | JSX.Element)[] {
 }
 
 export default function CommandPalette() {
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<Kind>('all');
@@ -197,8 +198,9 @@ export default function CommandPalette() {
             {
               key: 'a:focus',
               href: '',
-              title: 'Toggle Focus Mode',
+              title: L(lang, 'Toggle Focus Mode', 'Bật/tắt chế độ tập trung'),
               path: 'f',
+              searchTerms: 'toggle focus mode che do tap trung',
               icon: 'corners-out' as IconName,
               variant: 'action' as const,
               run: () => window.dispatchEvent(new CustomEvent('reader:toggle-focus')),
@@ -206,44 +208,34 @@ export default function CommandPalette() {
           ]
         : []),
       {
-        key: 'a:new-card',
-        href: '',
-        title: 'New Flashcard',
-        path: isReader ? 'c' : 'review',
-        icon: 'plus',
-        variant: 'action',
-        run: () => {
-          const hasComposer = document.body.classList.contains('is-reader') || location.pathname === '/review';
-          if (hasComposer) window.dispatchEvent(new CustomEvent('card:compose', { detail: {} }));
-          else location.href = '/review?new=1';
-        },
-      },
-      {
         key: 'a:theme',
         href: '',
-        title: 'Toggle Theme (System / Light / Dark)',
-        path: 'appearance',
+        title: L(lang, 'Toggle Theme (System / Light / Dark)', 'Đổi giao diện (Hệ thống / Sáng / Tối)'),
+        path: L(lang, 'appearance', 'giao diện'),
+        searchTerms: 'toggle theme light dark system giao dien sang toi',
         icon: 'moon',
         variant: 'action',
         run: () => {
           const cur = (document.documentElement.dataset.themePref || 'system') as 'system' | 'light' | 'dark';
           const next = cur === 'system' ? 'light' : cur === 'light' ? 'dark' : 'system';
           window.__setTheme?.(next);
-          toast(`Theme: ${next}`);
+          const nextLabel = next === 'system' ? L(lang, 'System', 'Hệ thống') : next === 'light' ? L(lang, 'Light', 'Sáng') : L(lang, 'Dark', 'Tối');
+          toast(L(lang, `Theme: ${nextLabel}`, `Giao diện: ${nextLabel}`));
         },
       },
       {
         key: 'a:sync',
         href: '',
-        title: 'Sync Now',
-        path: 'sync',
+        title: L(lang, 'Sync Now', 'Đồng bộ ngay'),
+        path: L(lang, 'sync', 'đồng bộ'),
+        searchTerms: 'sync now dong bo ngay',
         icon: 'arrows-clockwise',
         variant: 'action',
         run: () => {
           if (window.learnSync?.syncNow) {
             void window.learnSync.syncNow().then(
-              () => toast('Synced'),
-              () => toast('Sync failed', 'error'),
+              () => toast(L(lang, 'Synced', 'Đã đồng bộ')),
+              () => toast(L(lang, 'Sync failed', 'Lỗi đồng bộ'), 'error'),
             );
           } else {
             location.href = '/sync';
@@ -251,12 +243,25 @@ export default function CommandPalette() {
         },
       },
     ];
-    return term ? base.filter((a) => `${a.title} ${a.path}`.toLowerCase().includes(term)) : base;
-  }, [term, kind, isReader]);
+    return term ? base.filter((a) => `${a.title} ${a.path} ${a.searchTerms ?? ''}`.toLowerCase().includes(term)) : base;
+  }, [term, kind, isReader, lang]);
 
-  const pages = useMemo(() => (kind === 'all' ? PAGES.filter((p) => !term || `${p.title} ${p.path}`.toLowerCase().includes(term)) : []), [term, kind]);
+  const pages: Item[] = useMemo(() => {
+    if (kind !== 'all') return [];
+    return PAGE_DEFS.map((p) => ({
+      key: p.key,
+      href: p.href,
+      title: L(lang, p.en, p.vi),
+      path: p.path,
+      searchTerms: `${p.en} ${p.vi} ${p.extraSearch ?? ''}`,
+      icon: p.icon,
+    })).filter((p) => !term || `${p.title} ${p.path} ${p.searchTerms ?? ''}`.toLowerCase().includes(term));
+  }, [term, kind, lang]);
+
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   useEffect(() => setExpanded(new Set()), [res]);
+
+  const pageShort = L(lang, 'p.', 'tr.');
 
   const recentItems: Item[] = useMemo(() => {
     if (term || kind !== 'all' || !quick?.recent.length) return [];
@@ -264,10 +269,10 @@ export default function CommandPalette() {
       key: `q:r:${r.docKey}`,
       href: r.href,
       title: r.title,
-      path: `${r.sourceTitle}${r.position.page ? ` · p. ${r.position.page}` : ` · ${Math.round(r.progress * 100)}%`}`,
+      path: `${r.sourceTitle}${r.position.page ? ` · ${pageShort} ${r.position.page}` : ` · ${Math.round(r.progress * 100)}%`}`,
       icon: r.position.page ? 'file-pdf' : 'book-open',
     }));
-  }, [term, kind, quick]);
+  }, [term, kind, quick, pageShort]);
 
   const bookmarkItems: Item[] = useMemo(() => {
     if (term || kind !== 'all' || !quick?.bookmarks.length) return [];
@@ -275,15 +280,16 @@ export default function CommandPalette() {
       key: `q:b:${b.id}`,
       href: b.href,
       title: b.label || b.docTitle,
-      path: `${b.sourceTitle}${b.page ? ` · p. ${b.page}` : ''}`,
+      path: `${b.sourceTitle}${b.page ? ` · ${pageShort} ${b.page}` : ''}`,
       icon: 'bookmark',
     }));
-  }, [term, kind, quick]);
+  }, [term, kind, quick, pageShort]);
 
   const hits: Item[] = useMemo(() => {
     const groups = new Map<string, Hit[]>();
     for (const h of res?.hits ?? []) {
-      const k = `${h.kind === 'note' || h.kind === 'highlight' || h.kind === 'card' ? h.kind : h.sourceId}:${h.path}:${h.kind === 'card' || h.kind === 'highlight' ? h.title : ''}`;
+      if (h.kind === 'card' || h.kind === 'cards') continue;
+      const k = `${h.kind === 'note' || h.kind === 'highlight' ? h.kind : h.sourceId}:${h.path}:${h.kind === 'highlight' ? h.title : ''}`;
       groups.set(k, [...(groups.get(k) ?? []), h]);
     }
     const out: Item[] = [];
@@ -296,24 +302,32 @@ export default function CommandPalette() {
         title: h!.heading && h!.heading !== h!.title ? `${h!.title} · ${h!.heading}` : h!.title,
         path:
           h!.kind === 'problem'
-            ? `${h!.sourceTitle ?? h!.sourceId} · problem`
-            : h!.kind === 'card'
-              ? `${h!.sourceTitle || 'Flashcard'} · card`
-              : h!.kind === 'highlight'
-                ? `${h!.sourceTitle || h!.sourceId} · highlight`
-                : `${h!.sourceTitle && h!.sourceTitle !== h!.title ? `${h!.sourceTitle} / ` : ''}${h!.path}${h!.page ? ` · p. ${h!.page}` : ''}`,
+            ? `${h!.sourceTitle ?? h!.sourceId} · ${L(lang, 'problem', 'thiết kế')}`
+            : h!.kind === 'highlight'
+              ? `${h!.sourceTitle || h!.sourceId} · ${L(lang, 'highlight', 'đánh dấu')}`
+              : `${h!.sourceTitle && h!.sourceTitle !== h!.title ? `${h!.sourceTitle} / ` : ''}${h!.path}${h!.page ? ` · ${pageShort} ${h!.page}` : ''}`,
         icon: KIND_ICON[h!.kind] ?? 'file-text',
         snippet: h!.snippet,
       });
       if (!rest.length) continue;
       const openGroup = expanded.has(g);
-      out.push({ key: `m:${g}`, href: '', title: openGroup ? `Hide ${rest.length} more` : `+${rest.length} more in this doc`, path: '', icon: 'caret-down', variant: 'more', group: g });
+      out.push({
+        key: `m:${g}`,
+        href: '',
+        title: openGroup
+          ? L(lang, `Hide ${rest.length} more`, `Ẩn bớt ${rest.length} mục`)
+          : L(lang, `+${rest.length} more in this doc`, `+${rest.length} kết quả khác trong tài liệu này`),
+        path: '',
+        icon: 'caret-down',
+        variant: 'more',
+        group: g,
+      });
       if (openGroup)
         rest.forEach((r, i) =>
           out.push({
             key: `s:${g}:${i}`,
             href: r.href,
-            title: r.page ? `p. ${r.page}` : (r.heading ?? r.title),
+            title: r.page ? `${pageShort} ${r.page}` : (r.heading ?? r.title),
             path: '',
             icon: 'arrow-right',
             snippet: r.snippet,
@@ -323,7 +337,7 @@ export default function CommandPalette() {
         );
     }
     return out;
-  }, [res, expanded]);
+  }, [res, expanded, lang, pageShort]);
 
   const items = [...hits, ...actions, ...recentItems, ...bookmarkItems, ...pages];
 
@@ -420,15 +434,19 @@ export default function CommandPalette() {
 
   return (
     <div class="palette-root" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div class="palette overlay" role="dialog" aria-modal="true" aria-label="Command palette and search">
+      <div class="palette overlay" role="dialog" aria-modal="true" aria-label={L(lang, 'Command palette and search', 'Bảng lệnh và tìm kiếm')}>
         <div class="palette-input">
           <Icon name="search" />
           <input
             ref={input}
             value={q}
             onInput={(e) => setQ((e.target as HTMLInputElement).value)}
-            placeholder="Search docs, PDFs, papers, notes, highlights, cards, or actions…"
-            aria-label="Search"
+            placeholder={L(
+              lang,
+              'Search docs, PDFs, papers, problems, notes, highlights, or actions…',
+              'Tìm tài liệu, PDF, bài báo, thiết kế, ghi chú, đánh dấu hoặc lệnh…',
+            )}
+            aria-label={L(lang, 'Search', 'Tìm kiếm')}
             role="combobox"
             aria-expanded={items.length > 0}
             aria-controls="appPaletteList"
@@ -436,69 +454,93 @@ export default function CommandPalette() {
             autocomplete="off"
             spellcheck={false}
           />
-          {status === 'loading' && <span class="count">searching</span>}
-          {status === 'ok' && res && <span class="count">{res.total.toLocaleString('en')} results</span>}
+          {status === 'loading' && <span class="count">{L(lang, 'searching', 'đang tìm')}</span>}
+          {status === 'ok' && res && (
+            <span class="count">{L(lang, `${res.total.toLocaleString('en')} results`, `${res.total.toLocaleString('en')} kết quả`)}</span>
+          )}
         </div>
-        <div class="palette-tabs" role="tablist" aria-label="Filter">
+        <div class="palette-tabs" role="tablist" aria-label={L(lang, 'Filter', 'Bộ lọc')}>
           {KINDS.map((k) => (
             <button key={k.id} type="button" role="tab" aria-selected={k.id === kind} onClick={() => (setKind(k.id), input.current?.focus())}>
-              {k.label}
+              {L(lang, k.en, k.vi)}
             </button>
           ))}
         </div>
         <div class="palette-body" ref={list}>
           {status === 'missing' && (
             <div class="palette-state">
-              <strong>Full-text search is not available yet.</strong>
-              Page shortcuts below still work.
+              <strong>{L(lang, 'Full-text search is not available yet.', 'Chưa có chỉ mục tìm kiếm toàn văn.')}</strong>
+              {L(lang, 'Page shortcuts below still work.', 'Các lối tắt chuyển trang bên dưới vẫn hoạt động.')}
             </div>
           )}
           {status === 'error' && (
             <div class="palette-state">
-              <strong>Search failed.</strong>
+              <strong>{L(lang, 'Search failed.', 'Lỗi tìm kiếm.')}</strong>
               {error}
             </div>
           )}
           {status === 'ok' && hits.length === 0 && actions.length === 0 && pages.length === 0 && (
             <div class="palette-state">
-              <strong>No results for “{q.trim()}”.</strong>
-              {kind === 'all' ? 'Try fewer or different words.' : 'Try another filter, or All.'}
+              <strong>{L(lang, `No results for “${q.trim()}”.`, `Không có kết quả cho “${q.trim()}”.`)}</strong>
+              {kind === 'all'
+                ? L(lang, 'Try fewer or different words.', 'Thử từ khóa ngắn hơn hoặc khác đi.')
+                : L(lang, 'Try another filter, or All.', 'Thử bộ lọc khác hoặc chọn Tất cả.')}
             </div>
           )}
-          <ul class="palette-list" id="appPaletteList" role="listbox" aria-label="Results">
+          <ul class="palette-list" id="appPaletteList" role="listbox" aria-label={L(lang, 'Results', 'Kết quả')}>
             {hits.map((it) => row(it, idx++))}
-            {actions.length > 0 && <li role="presentation" class="label palette-group">Actions</li>}
+            {actions.length > 0 && (
+              <li role="presentation" class="label palette-group">
+                {L(lang, 'Actions', 'Thao tác nhanh')}
+              </li>
+            )}
             {actions.map((it) => row(it, idx++))}
-            {recentItems.length > 0 && <li role="presentation" class="label palette-group">Continue reading</li>}
+            {recentItems.length > 0 && (
+              <li role="presentation" class="label palette-group">
+                {L(lang, 'Continue reading', 'Đọc tiếp')}
+              </li>
+            )}
             {recentItems.map((it) => row(it, idx++))}
-            {bookmarkItems.length > 0 && <li role="presentation" class="label palette-group">Bookmarks</li>}
+            {bookmarkItems.length > 0 && (
+              <li role="presentation" class="label palette-group">
+                {L(lang, 'Bookmarks', 'Đánh dấu trang')}
+              </li>
+            )}
             {bookmarkItems.map((it) => row(it, idx++))}
-            {pages.length > 0 && <li role="presentation" class="label palette-group">Navigate</li>}
+            {pages.length > 0 && (
+              <li role="presentation" class="label palette-group">
+                {L(lang, 'Navigate', 'Chuyển trang')}
+              </li>
+            )}
             {pages.map((it) => row(it, idx++))}
           </ul>
           {status === 'ok' && res && res.total > hits.length && (
             <a class="palette-more" href={`/search?q=${encodeURIComponent(q.trim())}${kind !== 'all' ? `&kind=${kind}` : ''}`}>
-              All {res.total.toLocaleString('en')} results on the search page →
+              {L(
+                lang,
+                `All ${res.total.toLocaleString('en')} results on the search page →`,
+                `Xem toàn bộ ${res.total.toLocaleString('en')} kết quả ở trang tìm kiếm →`,
+              )}
             </a>
           )}
         </div>
         <div class="palette-foot" aria-hidden="true">
           <span>
             <kbd class="kbd">↑</kbd>
-            <kbd class="kbd">↓</kbd> move
+            <kbd class="kbd">↓</kbd> {L(lang, 'move', 'di chuyển')}
           </span>
           <span>
-            <kbd class="kbd">↵</kbd> run / open
+            <kbd class="kbd">↵</kbd> {L(lang, 'run / open', 'chạy / mở')}
           </span>
           <span>
             <kbd class="kbd">Ctrl</kbd>
-            <kbd class="kbd">↵</kbd> new tab
+            <kbd class="kbd">↵</kbd> {L(lang, 'new tab', 'mở tab mới')}
           </span>
           <span>
-            <kbd class="kbd">Tab</kbd> filter
+            <kbd class="kbd">Tab</kbd> {L(lang, 'filter', 'lọc')}
           </span>
           <span>
-            <kbd class="kbd">Esc</kbd> close
+            <kbd class="kbd">Esc</kbd> {L(lang, 'close', 'đóng')}
           </span>
         </div>
       </div>

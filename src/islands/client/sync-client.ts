@@ -2,6 +2,8 @@
 
 export type SyncClientState = 'synced' | 'syncing' | 'offline' | 'pending' | 'error';
 
+export type SyncErrorCode = 'auth' | 'network' | 'http';
+
 export interface SyncClientStatus {
   state: SyncClientState;
   pending: number;
@@ -9,6 +11,7 @@ export interface SyncClientStatus {
   lastSyncedAt: string | null;
   online: boolean;
   error?: string;
+  errorCode?: SyncErrorCode;
 }
 
 export interface SyncChangeDetail {
@@ -52,7 +55,7 @@ export interface LearnSyncClient {
   getStatus(): SyncClientStatus;
   subscribe(fn: (status: SyncClientStatus) => void): () => void;
   apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
-  syncNow(): Promise<boolean>;
+  syncNow(opts?: { silent?: boolean }): Promise<boolean>;
   saveOffline(opts: SaveOfflineInput): Promise<OfflinePackRecord>;
   removeOffline(key: string): Promise<boolean>;
   listOffline(): Promise<OfflinePackRecord[]>;
@@ -150,9 +153,13 @@ class SyncClient implements LearnSyncClient {
   private listeners = new Set<(status: SyncClientStatus) => void>();
   private es: EventSource | null = null;
   private esRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private sseDisabled = false;
+  private swReg: ServiceWorkerRegistration | null = null;
+  private lastSwUpdateCheck = 0;
   private syncing: Promise<boolean> | null = null;
   private started = false;
   private lastError: string | undefined;
+  private lastErrorCode: SyncErrorCode | undefined;
 
   constructor() {
     this.getStatus = this.getStatus.bind(this);
@@ -174,6 +181,7 @@ class SyncClient implements LearnSyncClient {
       lastSyncedAt: this.lastSyncedAt,
       online: typeof navigator === 'undefined' ? true : navigator.onLine,
       ...(this.lastError ? { error: this.lastError } : {}),
+      ...(this.lastErrorCode ? { errorCode: this.lastErrorCode } : {}),
     };
   }
 
@@ -189,9 +197,10 @@ class SyncClient implements LearnSyncClient {
     }
   }
 
-  private setState(next: SyncClientState, error?: string) {
+  private setState(next: SyncClientState, error?: string, errorCode?: SyncErrorCode) {
     this.state = next;
     this.lastError = error;
+    this.lastErrorCode = error ? errorCode : undefined;
     this.emit();
   }
 
@@ -251,7 +260,7 @@ class SyncClient implements LearnSyncClient {
     try {
       const res = await fetch(input, { ...init, method, headers, credentials: 'same-origin' });
       if (res.status === 401 && parsedUrl.pathname.startsWith('/api/') && window.location.pathname !== '/pair') {
-        this.setState('error', 'Device needs pairing');
+        this.setState('error', 'Device needs pairing', 'auth');
       }
       return res;
     } catch (err) {
@@ -262,7 +271,7 @@ class SyncClient implements LearnSyncClient {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      this.setState(navigator.onLine ? 'error' : 'offline', err instanceof Error ? err.message : 'Network error');
+      this.setState(navigator.onLine ? 'error' : 'offline', err instanceof Error ? err.message : 'Network error', 'network');
       throw err;
     }
   }
@@ -274,15 +283,15 @@ class SyncClient implements LearnSyncClient {
     this.setState(navigator.onLine ? 'pending' : 'offline');
   }
 
-  async syncNow(): Promise<boolean> {
+  async syncNow(opts?: { silent?: boolean }): Promise<boolean> {
     if (this.syncing) return this.syncing;
-    this.syncing = this.doSync().finally(() => {
+    this.syncing = this.doSync(Boolean(opts?.silent)).finally(() => {
       this.syncing = null;
     });
     return this.syncing;
   }
 
-  private async doSync(): Promise<boolean> {
+  private async doSync(silent = false): Promise<boolean> {
     if (!navigator.onLine) {
       this.pendingCount = (await outboxAll()).length;
       this.setState('offline');
@@ -291,7 +300,10 @@ class SyncClient implements LearnSyncClient {
 
     const queue = await outboxAll();
     this.pendingCount = queue.length;
-    this.setState('syncing');
+    // Avoid flashing "Syncing" in the topbar on routine background tab focus when there is nothing queued.
+    if (!silent || queue.length > 0) {
+      this.setState('syncing');
+    }
 
     // 1. Drain offline outbox mutations in FIFO order.
     for (const item of queue) {
@@ -308,7 +320,7 @@ class SyncClient implements LearnSyncClient {
         } else {
           await outboxPut({ ...item, tries: item.tries + 1 });
           this.pendingCount = (await outboxAll()).length;
-          this.setState(res.status === 401 ? 'error' : 'pending', `HTTP ${res.status}`);
+          this.setState(res.status === 401 ? 'error' : 'pending', `HTTP ${res.status}`, res.status === 401 ? 'auth' : 'http');
           return false;
         }
       } catch {
@@ -326,7 +338,7 @@ class SyncClient implements LearnSyncClient {
       const pullUrl = since ? `/api/sync/pull?since=${encodeURIComponent(since)}` : '/api/sync/health';
       const res = await fetch(pullUrl, { headers: this.buildHeaders(), credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) {
-        this.setState(res.status === 401 ? 'error' : 'pending', `HTTP ${res.status}`);
+        this.setState(res.status === 401 ? 'error' : 'pending', `HTTP ${res.status}`, res.status === 401 ? 'auth' : 'http');
         return false;
       }
       const data = (await res.json()) as {
@@ -370,7 +382,7 @@ class SyncClient implements LearnSyncClient {
       this.setState(this.pendingCount > 0 ? 'pending' : 'synced');
       return true;
     } catch {
-      this.setState(navigator.onLine ? 'error' : 'offline');
+      this.setState(navigator.onLine ? 'error' : 'offline', 'Network error', 'network');
       return false;
     }
   }
@@ -468,7 +480,7 @@ class SyncClient implements LearnSyncClient {
   }
 
   private connectSse() {
-    if (typeof EventSource === 'undefined' || !navigator.onLine || document.visibilityState === 'hidden') return;
+    if (this.sseDisabled || typeof EventSource === 'undefined' || !navigator.onLine || document.visibilityState === 'hidden') return;
     if (window.location.pathname === '/pair') return;
     if (this.es) return;
 
@@ -491,7 +503,13 @@ class SyncClient implements LearnSyncClient {
         } catch {}
       });
       es.onerror = () => {
+        // Per WHATWG EventSource spec, HTTP 204 (used on Cloudflare Workers to disable SSE) permanently sets CLOSED.
+        const permanentlyClosed = es.readyState === EventSource.CLOSED;
         this.closeSse();
+        if (permanentlyClosed) {
+          this.sseDisabled = true;
+          return;
+        }
         if (!navigator.onLine) {
           this.setState('offline');
           return;
@@ -521,7 +539,14 @@ class SyncClient implements LearnSyncClient {
     this.started = true;
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .then((reg) => {
+          this.swReg = reg;
+          this.lastSwUpdateCheck = Date.now();
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     }
 
     outboxAll().then((q) => {
@@ -533,7 +558,7 @@ class SyncClient implements LearnSyncClient {
 
     window.addEventListener('online', () => {
       this.connectSse();
-      void this.syncNow();
+      void this.syncNow({ silent: true });
     });
     window.addEventListener('offline', () => {
       this.closeSse();
@@ -542,7 +567,11 @@ class SyncClient implements LearnSyncClient {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         this.connectSse();
-        if (navigator.onLine) void this.syncNow();
+        if (navigator.onLine) void this.syncNow({ silent: true });
+        if (this.swReg && Date.now() - this.lastSwUpdateCheck > 5 * 60_000) {
+          this.lastSwUpdateCheck = Date.now();
+          this.swReg.update().catch(() => {});
+        }
       } else {
         this.closeSse();
       }

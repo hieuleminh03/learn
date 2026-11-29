@@ -1,4 +1,4 @@
-' Silent Windows launcher for Learn Desktop (zero console window).
+' Silent Windows launcher for Lib Desktop (zero console window).
 Option Explicit
 
 Dim fso, shell, scriptDir, exePath, cmd
@@ -6,7 +6,7 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 Set shell = CreateObject("WScript.Shell")
 
 scriptDir = fso.GetParentFolderName(WScript.ScriptFullName)
-exePath = fso.BuildPath(scriptDir, "dist\win-unpacked\Learn.exe")
+exePath = fso.BuildPath(scriptDir, "dist\lib-win-x64\Lib.exe")
 
 If fso.FileExists(exePath) Then
   shell.Run """" & exePath & """", 1, False

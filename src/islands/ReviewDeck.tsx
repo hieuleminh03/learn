@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../components/icons';
+import { categoryLabel, dueLabel } from '../components/view';
 import type { Card, CardGrade } from '../lib/types';
+import { L, useLang, type Lang } from './client/i18n';
 import { overlayOpen, plainKey } from './client/keys';
 import { toast } from './client/toast';
 
@@ -28,7 +30,7 @@ const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
   window.learnSync ? window.learnSync.apiFetch(input, init) : fetch(input, init);
 
 /** Mirror of SM-2 intervals in src/lib/cards.ts for instant button hints. */
-function previewIntervals(c: Pick<Card, 'ease' | 'intervalDays' | 'reps'>): Record<CardGrade, string> {
+function previewIntervals(c: Pick<Card, 'ease' | 'intervalDays' | 'reps'>, lang: Lang): Record<CardGrade, string> {
   const ease = Math.max(1.3, c.ease || 2.5);
   const iv = Math.max(0, c.intervalDays || 0);
   const reps = Math.max(0, c.reps || 0);
@@ -40,29 +42,53 @@ function previewIntervals(c: Pick<Card, 'ease' | 'intervalDays' | 'reps'>): Reco
       : reps === 1
         ? 8
         : Math.max(good + 1, Math.round(iv * (ease + 0.15) * 1.3));
-  const fmt = (d: number) => (d < 1 ? '10m' : d === 1 ? '1d' : d < 30 ? `${d}d` : `${Math.round(d / 30)}mo`);
-  return { 1: '10m', 2: fmt(hard), 3: fmt(good), 4: fmt(easy) };
+  const fmt = (d: number) =>
+    lang === 'vi'
+      ? d < 1
+        ? '10p'
+        : d === 1
+          ? '1ng'
+          : d < 30
+            ? `${d}ng`
+            : `${Math.round(d / 30)}th`
+      : d < 1
+        ? '10m'
+        : d === 1
+          ? '1d'
+          : d < 30
+            ? `${d}d`
+            : `${Math.round(d / 30)}mo`;
+  return { 1: lang === 'vi' ? '10p' : '10m', 2: fmt(hard), 3: fmt(good), 4: fmt(easy) };
 }
 
-function fmtDue(iso: string): string {
+function fmtDue(iso: string, lang: Lang): string {
   const diffMs = Date.parse(iso) - Date.now();
-  if (diffMs <= 0) return 'due now';
+  if (diffMs <= 0) return L(lang, 'due now', 'đến hạn');
   const mins = Math.round(diffMs / 60_000);
-  if (mins < 60) return `in ${mins}m`;
+  if (mins < 60) return L(lang, `in ${mins}m`, `sau ${mins}p`);
   const hrs = Math.round(diffMs / 3_600_000);
-  if (hrs < 24) return `in ${hrs}h`;
+  if (hrs < 24) return L(lang, `in ${hrs}h`, `sau ${hrs}g`);
   const days = Math.round(diffMs / 86_400_000);
-  return days === 1 ? 'tomorrow' : `in ${days}d`;
+  return days === 1 ? L(lang, 'tomorrow', 'ngày mai') : L(lang, `in ${days}d`, `sau ${days}ng`);
 }
 
-const GRADES: { grade: CardGrade; key: string; label: string; tone: string }[] = [
-  { grade: 1, key: '1', label: 'Again', tone: 'again' },
-  { grade: 2, key: '2', label: 'Hard', tone: 'hard' },
-  { grade: 3, key: '3', label: 'Good', tone: 'good' },
-  { grade: 4, key: '4', label: 'Easy', tone: 'easy' },
+function localizeProblemCat(raw: string, lang: Lang): string {
+  const slug = raw.toLowerCase().replace(/\s+/g, '-');
+  if (slug === 'system-design' || slug === 'object-oriented-design' || slug === 'low-level-design') {
+    return categoryLabel(slug, lang);
+  }
+  return raw;
+}
+
+const GRADES: { grade: CardGrade; key: string; en: string; vi: string; tone: string }[] = [
+  { grade: 1, key: '1', en: 'Again', vi: 'Quên', tone: 'again' },
+  { grade: 2, key: '2', en: 'Hard', vi: 'Khó', tone: 'hard' },
+  { grade: 3, key: '3', en: 'Good', vi: 'Nhớ', tone: 'good' },
+  { grade: 4, key: '4', en: 'Easy', vi: 'Dễ', tone: 'easy' },
 ];
 
 export default function ReviewDeck({ initialDueCards, initialAllCards, dueProblems }: Props) {
+  const lang = useLang();
   const [tab, setTab] = useState<'drill' | 'all'>('drill');
   const [queue, setQueue] = useState<CardView[]>(initialDueCards);
   const [allCards, setAllCards] = useState<CardView[]>(initialAllCards);
@@ -165,12 +191,12 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
       } catch {
         setQueue((q) => [card, ...q]);
         setReviewedCount((n) => Math.max(0, n - 1));
-        toast('Could not save review', 'error');
+        toast(L(lang, 'Could not save review', 'Không lưu được kết quả ôn'), 'error');
       } finally {
         setBusy(false);
       }
     },
-    [current, busy],
+    [current, busy, lang],
   );
 
   const openNewCard = useCallback(() => {
@@ -191,18 +217,21 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
     );
   }, []);
 
-  const deleteCardById = useCallback(async (id: string) => {
-    try {
-      const r = await apiFetch(`/api/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
-      setQueue((q) => q.filter((c) => c.id !== id));
-      setAllCards((a) => a.filter((c) => c.id !== id));
-      window.dispatchEvent(new CustomEvent('learn:cards-changed'));
-      toast('Card deleted');
-    } catch {
-      toast('Could not delete card', 'error');
-    }
-  }, []);
+  const deleteCardById = useCallback(
+    async (id: string) => {
+      try {
+        const r = await apiFetch(`/api/cards?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
+        setQueue((q) => q.filter((c) => c.id !== id));
+        setAllCards((a) => a.filter((c) => c.id !== id));
+        window.dispatchEvent(new CustomEvent('learn:cards-changed'));
+        toast(L(lang, 'Card deleted', 'Đã xóa thẻ'));
+      } catch {
+        toast(L(lang, 'Could not delete card', 'Không xóa được thẻ'), 'error');
+      }
+    },
+    [lang],
+  );
 
   // Keyboard-first drill shortcuts
   useEffect(() => {
@@ -242,24 +271,25 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
     });
   }, [allCards, filter]);
 
-  const intervals = current ? previewIntervals(current) : null;
+  const intervals = current ? previewIntervals(current, lang) : null;
   const html = current ? rendered[`${current.id}:${current.updatedAt}`] : undefined;
   const pct = sessionTotal > 0 ? Math.min(100, Math.round((reviewedCount / sessionTotal) * 100)) : 100;
+  const totalSession = Math.max(sessionTotal, reviewedCount + queue.length);
 
   return (
     <div class="rv-root">
       <div class="rv-toolbar">
-        <div class="tabs" role="tablist" aria-label="Review view">
+        <div class="tabs" role="tablist" aria-label={L(lang, 'Review view', 'Chế độ ôn tập')}>
           <button type="button" role="tab" aria-selected={tab === 'drill'} onClick={() => setTab('drill')}>
-            Due ({queue.length + dueProblems.length})
+            {L(lang, `Due (${queue.length + dueProblems.length})`, `Cần ôn (${queue.length + dueProblems.length})`)}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>
-            All cards ({allCards.length})
+            {L(lang, `All cards (${allCards.length})`, `Tất cả thẻ (${allCards.length})`)}
           </button>
         </div>
         <button type="button" class="btn btn-primary btn-sm" onClick={openNewCard}>
           <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('plus') }} />
-          New card
+          {L(lang, 'New card', 'Tạo thẻ')}
           <kbd class="kbd hide-sm">n</kbd>
         </button>
       </div>
@@ -267,15 +297,21 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
       {tab === 'drill' ? (
         <div class="rv-session">
           {current ? (
-            <section class="rv-stage" aria-label="Flashcard review">
+            <section class="rv-stage" aria-label={L(lang, 'Flashcard review', 'Ôn tập flashcard')}>
               <div class="rv-prog">
                 <span class="count">
-                  {reviewedCount + 1} / {Math.max(sessionTotal, reviewedCount + queue.length)} due cards
+                  {L(lang, `${reviewedCount + 1} / ${totalSession} due cards`, `${reviewedCount + 1} / ${totalSession} thẻ cần ôn`)}
                 </span>
                 <span class="bar" style="flex:1">
                   <span style={`width:${pct}%`} />
                 </span>
-                <button type="button" class="icon-btn" onClick={() => openEditCard(current)} aria-label="Edit card (e)" title="Edit (e)">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  onClick={() => openEditCard(current)}
+                  aria-label={L(lang, 'Edit card (e)', 'Sửa thẻ (e)')}
+                  title={L(lang, 'Edit (e)', 'Sửa (e)')}
+                >
                   <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('pencil') }} />
                 </button>
               </div>
@@ -306,7 +342,7 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
 
                 {revealed && (
                   <div class="rv-back">
-                    <p class="label">Answer</p>
+                    <p class="label">{L(lang, 'Answer', 'Đáp án')}</p>
                     {html ? (
                       <div class="prose" dangerouslySetInnerHTML={{ __html: html.back }} />
                     ) : (
@@ -328,15 +364,15 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
                       window.learnAndroid?.haptic?.('tick');
                     }}
                   >
-                    Show answer
+                    {L(lang, 'Show answer', 'Xem đáp án')}
                     <kbd class="kbd hide-sm">Space</kbd>
                   </button>
                 ) : (
-                  <div class="rv-grades" role="group" aria-label="Grade recall">
+                  <div class="rv-grades" role="group" aria-label={L(lang, 'Grade recall', 'Chấm mức độ nhớ')}>
                     {GRADES.map((g) => (
                       <button key={g.grade} type="button" class={`btn rv-grade rv-grade-${g.tone}`} disabled={busy} onClick={() => void gradeCard(g.grade)}>
                         <span class="rv-grade-top">
-                          <span>{g.label}</span>
+                          <span>{L(lang, g.en, g.vi)}</span>
                           <kbd class="kbd hide-sm">{g.key}</kbd>
                         </span>
                         <span class="count">{intervals?.[g.grade]}</span>
@@ -349,19 +385,31 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
           ) : (
             <div class="empty rv-done">
               <p class="empty-title">
-                {reviewedCount > 0 ? `Session complete · ${reviewedCount} reviewed.` : allCards.length > 0 ? 'All flashcards caught up.' : 'No flashcards yet.'}
+                {reviewedCount > 0
+                  ? L(lang, `Session complete · ${reviewedCount} reviewed.`, `Hoàn thành phiên ôn · đã ôn ${reviewedCount} thẻ.`)
+                  : allCards.length > 0
+                    ? L(lang, 'All flashcards caught up.', 'Đã ôn hết thẻ hôm nay.')
+                    : L(lang, 'No flashcards yet.', 'Chưa có thẻ flashcard nào.')}
               </p>
               <p>
                 {allCards.length > 0
-                  ? 'Cards reappear here on their scheduled SM-2 interval. Add another card anytime.'
-                  : 'Create cards from any chapter, selected text highlight, or the New card button below.'}
+                  ? L(
+                      lang,
+                      'Cards reappear here on their scheduled SM-2 interval. Add another card anytime.',
+                      'Thẻ sẽ quay lại đúng lịch lặp lại ngắt quãng SM-2. Có thể tạo thêm thẻ bất cứ lúc nào.',
+                    )
+                  : L(
+                      lang,
+                      'Create cards from any chapter, selected text highlight, or the New card button below.',
+                      'Tạo thẻ từ bất kỳ chương sách nào, bôi đen đoạn văn khi đọc, hoặc bấm Tạo thẻ bên dưới.',
+                    )}
               </p>
               <div class="empty-actions">
                 <button type="button" class="btn btn-primary btn-sm" onClick={openNewCard}>
-                  New card
+                  {L(lang, 'New card', 'Tạo thẻ')}
                 </button>
                 <a class="btn btn-sm" href="/">
-                  Back to Desk
+                  {L(lang, 'Back to Desk', 'Về Bàn học')}
                 </a>
               </div>
             </div>
@@ -370,46 +418,51 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
           {dueProblems.length > 0 && (
             <section class="section" aria-labelledby="rv-prob-h">
               <h2 class="label" id="rv-prob-h">
-                <span>Due design problems</span>
+                <span>{L(lang, 'Due design problems', 'Bài thiết kế đến hạn ôn')}</span>
                 <span class="count">{dueProblems.length}</span>
               </h2>
               <ol class="rows" role="list">
-                {dueProblems.map((p) => (
-                  <li key={p.id}>
-                    <a class="row rv-prob-row" href={`/problems/${p.id}`}>
-                      <span class="rv-prob-main">
-                        <span class="row-title">{p.title}</span>
-                        <span class="count">
-                          {p.category} · {p.dueLabel}
+                {dueProblems.map((p) => {
+                  const pDue = p.nextReviewAt ? dueLabel(p.nextReviewAt, Date.now(), lang) : p.dueLabel;
+                  return (
+                    <li key={p.id}>
+                      <a class="row rv-prob-row" href={`/problems/${p.id}`}>
+                        <span class="rv-prob-main">
+                          <span class="row-title">{p.title}</span>
+                          <span class="count">
+                            {localizeProblemCat(p.category, lang)} · {pDue}
+                          </span>
                         </span>
-                      </span>
-                      <span class="btn btn-sm">Practice →</span>
-                    </a>
-                  </li>
-                ))}
+                        <span class="btn btn-sm">{L(lang, 'Practice →', 'Luyện tập →')}</span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
           )}
         </div>
       ) : (
-        <section class="rv-all" aria-label="All flashcards">
+        <section class="rv-all" aria-label={L(lang, 'All flashcards', 'Tất cả thẻ flashcard')}>
           <div class="rv-filter-row">
             <input
               class="field"
               type="search"
               value={filter}
               onInput={(e) => setFilter((e.target as HTMLInputElement).value)}
-              placeholder="Filter cards by front, back, or source…"
+              placeholder={L(lang, 'Filter cards by front, back, or source…', 'Lọc thẻ theo mặt trước, mặt sau hoặc nguồn…')}
               style="width:100%;max-width:360px"
             />
             <span class="count">
-              {filteredCards.length} of {allCards.length}
+              {L(lang, `${filteredCards.length} of ${allCards.length}`, `${filteredCards.length} / ${allCards.length} thẻ`)}
             </span>
           </div>
 
           {filteredCards.length === 0 ? (
             <div class="empty">
-              <p class="empty-title">{allCards.length === 0 ? 'No cards yet.' : 'No cards match this filter.'}</p>
+              <p class="empty-title">
+                {allCards.length === 0 ? L(lang, 'No cards yet.', 'Chưa có thẻ nào.') : L(lang, 'No cards match this filter.', 'Không có thẻ khớp bộ lọc.')}
+              </p>
             </div>
           ) : (
             <ol class="rows" role="list">
@@ -425,14 +478,26 @@ export default function ReviewDeck({ initialDueCards, initialAllCards, dueProble
                       </div>
                       <div class="count" style="margin-top:6px">
                         {c.sourceTitle ? `${c.sourceTitle} · ` : ''}
-                        reps {c.reps} · ease {c.ease.toFixed(2)} · {fmtDue(c.dueAt)}
+                        {L(lang, `reps ${c.reps} · ease ${c.ease.toFixed(2)}`, `lần ôn ${c.reps} · hệ số ${c.ease.toFixed(2)}`)} · {fmtDue(c.dueAt, lang)}
                       </div>
                     </div>
                     <div class="rv-list-acts">
-                      <button type="button" class="icon-btn" onClick={() => openEditCard(c)} aria-label="Edit card" title="Edit">
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        onClick={() => openEditCard(c)}
+                        aria-label={L(lang, 'Edit card', 'Sửa thẻ')}
+                        title={L(lang, 'Edit', 'Sửa')}
+                      >
                         <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('pencil') }} />
                       </button>
-                      <button type="button" class="icon-btn" onClick={() => void deleteCardById(c.id)} aria-label="Delete card" title="Delete">
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        onClick={() => void deleteCardById(c.id)}
+                        aria-label={L(lang, 'Delete card', 'Xóa thẻ')}
+                        title={L(lang, 'Delete', 'Xóa')}
+                      >
                         <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('trash') }} />
                       </button>
                     </div>

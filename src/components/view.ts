@@ -1,4 +1,5 @@
 // Presentation helpers shared by pages. Pure functions over lib data; no data is invented here.
+import type { Lang } from '../lib/i18n';
 import type { Progress, ProgressStatus, Source, TocNode } from '../lib/types';
 
 // ---------- domains ----------
@@ -57,13 +58,53 @@ const DOMAIN_LABEL: Record<string, string> = {
   'math/information-theory': 'Information theory',
 };
 
+const DOMAIN_LABEL_VI: Record<string, string> = {
+  'system-design': 'Thiết kế hệ thống',
+  'distributed-systems': 'Hệ phân tán',
+  'software-engineering': 'Kỹ thuật phần mềm',
+  platform: 'Sổ tay kỹ thuật',
+  'papers/systems': 'Bài báo Hệ thống',
+  'papers/ml': 'Bài báo Học máy',
+  ml: 'Học máy',
+  'deep-learning': 'Học sâu',
+  rl: 'Học tăng cường',
+  llm: 'LLM & Tác tử',
+  'ml-systems': 'Hệ thống ML',
+  'cs-fundamentals': 'Nền tảng KHMT',
+  algorithms: 'Thuật toán',
+  programming: 'Lập trình',
+  security: 'Bảo mật',
+  interview: 'Phỏng vấn',
+  catalog: 'Danh mục tham khảo',
+  robotics: 'Robot học',
+  'math/ml-math': 'Toán cho ML',
+  'math/graph-theory': 'Lý thuyết đồ thị',
+  'math/probability-statistics': 'Xác suất & Thống kê',
+  'math/linear-algebra': 'Đại số tuyến tính',
+  'math/discrete': 'Toán rời rạc',
+  'math/optimization': 'Tối ưu hóa',
+  'math/calculus': 'Giải tích',
+  'math/analysis': 'Giải tích thực',
+  'math/algebra': 'Đại số đại cương',
+  'math/information-theory': 'Lý thuyết thông tin',
+};
+
 export function domainHue(domain: string): number {
   return DOMAIN_HUE[domain] ?? DOMAIN_HUE[domain.split('/')[0]!] ?? 8;
 }
 export const domainDot = (domain: string) => `--dot: var(--d${domainHue(domain)})`;
-export const domainLabel = (domain: string) => DOMAIN_LABEL[domain] ?? domain.replace(/-/g, ' ');
-/** `papers/ml` -> `ML`, `papers/systems` -> `Systems`. */
-export const paperDomain = (domain: string) => (domain === 'papers/ml' ? 'ML' : domain === 'papers/systems' ? 'Systems' : domainLabel(domain));
+
+export function domainLabel(domain: string, lang: Lang = 'en'): string {
+  if (lang === 'vi') return DOMAIN_LABEL_VI[domain] ?? DOMAIN_LABEL[domain] ?? domain.replace(/-/g, ' ');
+  return DOMAIN_LABEL[domain] ?? domain.replace(/-/g, ' ');
+}
+
+/** `papers/ml` -> `ML`, `papers/systems` -> `Systems` / `Hệ thống`. */
+export function paperDomain(domain: string, lang: Lang = 'en'): string {
+  if (domain === 'papers/ml') return 'ML';
+  if (domain === 'papers/systems') return lang === 'vi' ? 'Hệ thống' : 'Systems';
+  return domainLabel(domain, lang);
+}
 
 // ---------- licenses and status ----------
 
@@ -74,6 +115,15 @@ export const LICENSE_CLASS_LABEL: Record<LicenseClass, string> = {
   free: 'Free online',
   unstated: 'Not stated',
 };
+const LICENSE_CLASS_LABEL_VI: Record<LicenseClass, string> = {
+  open: 'Mở',
+  ncnd: 'NC/ND',
+  free: 'Đọc miễn phí',
+  unstated: 'Chưa rõ',
+};
+export function licenseClassLabel(cls: LicenseClass, lang: Lang = 'en'): string {
+  return lang === 'vi' ? LICENSE_CLASS_LABEL_VI[cls] : LICENSE_CLASS_LABEL[cls];
+}
 export function licenseClass(license: string | null): LicenseClass {
   if (!license) return 'unstated';
   if (/\b(NC|ND)\b/.test(license)) return 'ncnd';
@@ -89,8 +139,31 @@ export const AVAILABILITY: Record<Source['status'], string> = {
   link: 'Link only',
   pending: 'Downloading',
 };
+const AVAILABILITY_VI: Record<Source['status'], string> = {
+  ok: 'Đã tải',
+  partial: 'Tải một phần',
+  failed: 'Lỗi tải',
+  manual: 'Chưa tải',
+  link: 'Liên kết ngoài',
+  pending: 'Đang tải',
+};
+export function availabilityLabel(status: Source['status'], lang: Lang = 'en'): string {
+  return lang === 'vi' ? (AVAILABILITY_VI[status] ?? status) : (AVAILABILITY[status] ?? status);
+}
 
-export const READING_LABEL: Record<ProgressStatus, string> = { none: 'Not started', reading: 'In progress', done: 'Done' };
+export const READING_LABEL: Record<ProgressStatus, string> = {
+  none: 'Not started',
+  reading: 'In progress',
+  done: 'Done',
+};
+const READING_LABEL_VI: Record<ProgressStatus, string> = {
+  none: 'Chưa đọc',
+  reading: 'Đang đọc',
+  done: 'Đã xong',
+};
+export function readingLabel(status: ProgressStatus, lang: Lang = 'en'): string {
+  return lang === 'vi' ? (READING_LABEL_VI[status] ?? status) : (READING_LABEL[status] ?? status);
+}
 
 // ---------- progress ----------
 
@@ -173,10 +246,19 @@ export function containsPath(n: TocNode, path: string | undefined): boolean {
 
 // ---------- time ----------
 
-export function relTime(iso: string, now = Date.now()): string {
+export function relTime(iso: string, now = Date.now(), lang: Lang = 'en'): string {
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return '';
   const s = Math.max(0, Math.round((now - t) / 1000));
+  if (lang === 'vi') {
+    if (s < 60) return 'vừa xong';
+    if (s < 3600) return `${Math.round(s / 60)} phút trước`;
+    if (s < 86400) return `${Math.round(s / 3600)} giờ trước`;
+    const d = Math.round(s / 86400);
+    if (d === 1) return 'hôm qua';
+    if (d < 30) return `${d} ngày trước`;
+    return iso.slice(0, 10);
+  }
   if (s < 60) return 'just now';
   if (s < 3600) return `${Math.round(s / 60)} min ago`;
   if (s < 86400) return `${Math.round(s / 3600)} h ago`;
@@ -211,10 +293,25 @@ export const CATEGORY_LABEL: Record<string, string> = {
   'object-oriented-design': 'Object-oriented design',
   'low-level-design': 'Low-level design',
 };
+const CATEGORY_LABEL_VI: Record<string, string> = {
+  'system-design': 'Thiết kế hệ thống',
+  'object-oriented-design': 'Thiết kế hướng đối tượng',
+  'low-level-design': 'Thiết kế chi tiết',
+};
+export function categoryLabel(cat: string, lang: Lang = 'en'): string {
+  if (lang === 'vi') return CATEGORY_LABEL_VI[cat] ?? CATEGORY_LABEL[cat] ?? cat;
+  return CATEGORY_LABEL[cat] ?? cat;
+}
 
 /** `due today`, `3 days overdue`, or `in 4 days` for a review date. */
-export function dueLabel(iso: string, now = Date.now()): string {
+export function dueLabel(iso: string, now = Date.now(), lang: Lang = 'en'): string {
   const days = Math.round((Date.parse(iso) - now) / 86_400_000);
+  if (lang === 'vi') {
+    if (days > 1) return `sau ${days} ngày`;
+    if (days === 1) return 'ngày mai';
+    if (days === 0) return 'hôm nay';
+    return days === -1 ? 'trễ 1 ngày' : `trễ ${-days} ngày`;
+  }
   if (days > 1) return `in ${days} days`;
   if (days === 1) return 'tomorrow';
   if (days === 0) return 'due today';
@@ -224,12 +321,42 @@ export function dueLabel(iso: string, now = Date.now()): string {
 /** Search snippets are escaped HTML with <mark>; keep only <mark> tags in case anything else slipped in. */
 export const safeSnippet = (html: string) => html.replace(/<(?!\/?mark>)[^>]*>/gi, '');
 
-export const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
+const VI_NOUN: Record<string, string> = {
+  day: 'ngày',
+  doc: 'tài liệu',
+  source: 'nguồn',
+  paper: 'bài báo',
+  problem: 'bài tập',
+  card: 'thẻ',
+  flashcard: 'thẻ',
+  note: 'ghi chú',
+  highlight: 'đánh dấu',
+  bookmark: 'dấu trang',
+  path: 'lộ trình',
+  step: 'bước',
+  item: 'mục',
+  result: 'kết quả',
+  word: 'từ',
+  page: 'trang',
+  chapter: 'chương',
+  section: 'phần',
+  device: 'thiết bị',
+  week: 'tuần',
+};
+
+export function plural(n: number, word: string, lang: Lang = 'en', viWord?: string): string {
+  if (lang === 'vi') return `${n} ${viWord ?? VI_NOUN[word] ?? word}`;
+  return `${n} ${n === 1 ? word : `${word}s`}`;
+}
 
 /** `10 min`, `2 h`, `1 h 5 min`: zero units dropped. */
-export function fmtMinutes(total: number): string {
+export function fmtMinutes(total: number, lang: Lang = 'en'): string {
   const h = Math.floor(total / 60);
   const m = Math.round(total % 60);
+  if (lang === 'vi') {
+    if (!h) return `${m} phút`;
+    return m ? `${h} giờ ${m} phút` : `${h} giờ`;
+  }
   if (!h) return `${m} min`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }

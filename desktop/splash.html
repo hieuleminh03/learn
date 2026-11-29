@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Learn</title>
+    <title>Lib</title>
     <style>
       :root {
         --bg: #0d0e10;
@@ -78,19 +78,10 @@
         letter-spacing: 0.03em;
       }
       .mark {
-        display: inline-grid;
-        grid-template-columns: repeat(2, 7px);
-        gap: 3px;
-      }
-      .mark i {
         display: block;
-        width: 7px;
-        height: 7px;
-        background: var(--fg);
-        border-radius: 1px;
-      }
-      .mark i:nth-child(4) {
-        background: var(--accent);
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
       }
       .bar-track {
         width: 160px;
@@ -171,8 +162,13 @@
     <div class="drag-bar"></div>
     <main>
       <div class="brand">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>learn</span>
+        <svg class="mark" viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#0d0e10" stroke="#262930" />
+          <rect x="6.5" y="7" width="3.8" height="18" rx="1.1" fill="#f2f4f7" />
+          <rect x="12.1" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#f2f4f7" />
+          <rect x="17.8" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#6ea1ff" transform="rotate(12 17.8 25)" />
+        </svg>
+        <span>lib</span>
       </div>
       <div class="bar-track" id="loader"><div class="bar-fill"></div></div>
       <p class="status" id="statusText">Starting local server on 127.0.0.1:4321…</p>
@@ -201,12 +197,12 @@
           try {
             const info = await window.learnDesktop.getServerInfo();
             if (info?.healthy) {
-              statusEl.textContent = 'Connected — opening Learn…';
+              statusEl.textContent = 'Connected — opening lib…';
               return;
             }
             if (info?.mode === 'error' && info?.lastError) {
               loaderEl.style.display = 'none';
-              statusEl.textContent = 'Could not start the local Learn server.';
+              statusEl.textContent = 'Could not start the local lib server.';
               errorMsg.textContent = info.lastError;
               errorBox.classList.add('visible');
               return;

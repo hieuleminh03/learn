@@ -4,24 +4,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!--
-      4-square 'learn' geometric mark inside the 66dp adaptive safe zone (x=32..76, y=32..76):
-      Three squares in crisp off-white (#F2F4F7) + bottom-right accent square (#6EA1FF).
-    -->
-    <!-- Top-left square -->
+    <!-- Spines mark inside 66dp adaptive safe zone: two upright spines (#F2F4F7) + leaning accent spine (#6EA1FF) -->
     <path
         android:fillColor="#F2F4F7"
-        android:pathData="M34,32 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
-    <!-- Top-right square -->
+        android:pathData="M31.7,30.15 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v41.9 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-41.9 a2.9,2.9 0 0 1 2.9,-2.9 z" />
     <path
         android:fillColor="#F2F4F7"
-        android:pathData="M59,32 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
-    <!-- Bottom-left square -->
-    <path
-        android:fillColor="#F2F4F7"
-        android:pathData="M34,57 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
-    <!-- Bottom-right accent square -->
-    <path
-        android:fillColor="#6EA1FF"
-        android:pathData="M59,57 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
+        android:pathData="M46.56,34.12 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v37.93 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-37.93 a2.9,2.9 0 0 1 2.9,-2.9 z" />
+    <group
+        android:pivotX="58.77"
+        android:pivotY="77.85"
+        android:rotation="12">
+        <path
+            android:fillColor="#6EA1FF"
+            android:pathData="M61.67,34.12 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v37.93 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-37.93 a2.9,2.9 0 0 1 2.9,-2.9 z" />
+    </group>
 </vector>

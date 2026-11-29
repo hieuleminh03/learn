@@ -233,8 +233,8 @@ function convert(lines: string[], ctx: Ctx): string {
       }
       else if (name === 'image' || name === 'figure') {
         const caption = convert(dedent(content), ctx).trim();
-        out.push(`${pad}![${(opts.alt ?? caption.split('\n')[0] ?? '').replace(/[[\]]/g, '')}](${arg})`);
-        if (caption) out.push('', ...caption.split('\n').map((l) => pad + l));
+        out.push('', `${pad}![${(opts.alt ?? caption.split('\n')[0] ?? '').replace(/[[\]]/g, '')}](${arg})`, '');
+        if (caption) out.push(...caption.split('\n').map((l) => pad + l), '');
       } else if (ADMONITIONS[name]) out.push(...`[!${ADMONITIONS[name]}]\n${[arg, inner()].filter(Boolean).join('\n\n')}`.split('\n').map((l) => `${pad}> ${l}`.trimEnd()));
       else if (name === 'admonition') out.push(`${pad}:::note[${inline(arg, ctx)}]`, inner(), `${pad}:::`);
       else if (name === 'option') out.push(...(arg ? [`${pad}- \`${arg}\``, ''] : []), ...inner().split('\n').map((l) => (l ? `${pad}  ${l}` : '')));
@@ -244,7 +244,7 @@ function convert(lines: string[], ctx: Ctx): string {
     }
     const target = trimmed.match(/^\.\.\s+_([^:]+):\s*(\S*)\s*$/);
     if (target) {
-      if (!target[2]) out.push(`${pad}<a id="${target[1]!.trim().replace(/\s+/g, '-').toLowerCase()}"></a>`);
+      if (!target[2]) out.push('', `${pad}<a id="${target[1]!.trim().replace(/\s+/g, '-').toLowerCase()}"></a>`, '');
       i++;
       continue;
     }

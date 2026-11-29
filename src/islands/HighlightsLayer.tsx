@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../components/icons';
 import type { Highlight, HighlightColor } from '../lib/types';
+import { getLang, L, useLang } from './client/i18n';
 import { toast } from './client/toast';
 
 interface Props {
@@ -9,19 +10,30 @@ interface Props {
   sourceTitle: string;
 }
 
+interface SelectionRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
 interface SelectionDraft {
   quote: string;
   prefix: string;
   suffix: string;
   x: number;
   y: number;
+  rect: SelectionRect;
+  range: Range;
 }
 
-const COLORS: { id: HighlightColor; label: string }[] = [
-  { id: 'accent', label: 'Blue' },
-  { id: 'yellow', label: 'Amber' },
-  { id: 'green', label: 'Green' },
-  { id: 'rose', label: 'Rose' },
+const COLORS: { id: HighlightColor; en: string; vi: string }[] = [
+  { id: 'accent', en: 'Blue', vi: 'Xanh dương' },
+  { id: 'yellow', en: 'Amber', vi: 'Vàng hổ phách' },
+  { id: 'green', en: 'Green', vi: 'Xanh lá' },
+  { id: 'rose', en: 'Rose', vi: 'Hồng' },
 ];
 
 const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
@@ -110,7 +122,7 @@ function applyHighlightToDom(root: HTMLElement, hl: Highlight) {
     mark.dataset.hlId = hl.id;
     mark.dataset.color = hl.color || 'accent';
     if (hl.note.trim()) mark.dataset.hasNote = '1';
-    mark.title = hl.note.trim() ? hl.note.trim() : 'Click to edit highlight';
+    mark.title = hl.note.trim() ? hl.note.trim() : L(getLang(), 'Click to edit highlight', 'Bấm để sửa đánh dấu');
     try {
       range.surroundContents(mark);
     } catch {
@@ -120,6 +132,7 @@ function applyHighlightToDom(root: HTMLElement, hl: Highlight) {
 }
 
 export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props) {
+  const lang = useLang();
   const [highlights, setHighlights] = useState<Highlight[]>([]);
   const [selDraft, setSelDraft] = useState<SelectionDraft | null>(null);
   const [editing, setEditing] = useState<Highlight | null>(null);
@@ -135,6 +148,14 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
     unwrapAll(body);
     for (const hl of list) applyHighlightToDom(body, hl);
   }, []);
+
+  useEffect(() => {
+    const body = document.getElementById('appDocBody');
+    if (!body) return;
+    body.querySelectorAll<HTMLElement>('mark.hl:not([data-has-note])').forEach((m) => {
+      m.title = L(lang, 'Click to edit highlight', 'Bấm để sửa đánh dấu');
+    });
+  }, [lang]);
 
   const loadHighlights = useCallback(async () => {
     try {
@@ -192,7 +213,23 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
 
       const x = Math.min(window.innerWidth - 160, Math.max(160, rect.left + rect.width / 2));
       const y = rect.top > 64 ? rect.top - 46 : rect.bottom + 10;
-      setSelDraft({ quote: rawQuote.trim(), prefix, suffix, x, y });
+      const clonedRange = range.cloneRange();
+      setSelDraft({
+        quote: rawQuote.trim(),
+        prefix,
+        suffix,
+        x,
+        y,
+        rect: {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+        },
+        range: clonedRange,
+      });
     };
 
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -269,26 +306,21 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
         setEditNote('');
         setEditColor(created.color);
       } else {
-        toast('Highlighted');
+        toast(L(lang, 'Highlighted', 'Đã đánh dấu'));
       }
     } catch {
-      toast('Could not save highlight', 'error');
+      toast(L(lang, 'Could not save highlight', 'Không lưu được đánh dấu'), 'error');
     }
   }
 
-  function makeCardFromSelection() {
+  function translateSelection() {
     if (!selDraft) return;
-    const quote = selDraft.quote;
+    const { quote, rect, range } = selDraft;
     setSelDraft(null);
     window.getSelection()?.removeAllRanges();
     window.dispatchEvent(
-      new CustomEvent('card:compose', {
-        detail: {
-          docKey,
-          docLabel: `${sourceTitle} · ${docTitle}`,
-          front: '',
-          back: quote,
-        },
+      new CustomEvent('learn:translate', {
+        detail: { text: quote, rect, range },
       }),
     );
   }
@@ -298,8 +330,25 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
     const quote = selDraft.quote;
     setSelDraft(null);
     navigator.clipboard.writeText(quote).then(
-      () => toast('Copied'),
-      () => toast('Copy failed', 'error'),
+      () => toast(L(lang, 'Copied', 'Đã sao chép')),
+      () => toast(L(lang, 'Copy failed', 'Không sao chép được'), 'error'),
+    );
+  }
+
+  function askAiSelection() {
+    if (!selDraft) return;
+    const quote = selDraft.quote;
+    setSelDraft(null);
+    window.getSelection()?.removeAllRanges();
+    window.dispatchEvent(
+      new CustomEvent('ai:ask', {
+        detail: {
+          mode: 'explain',
+          quote,
+          docKey,
+          docTitle: `${sourceTitle} · ${docTitle}`,
+        },
+      }),
     );
   }
 
@@ -318,9 +367,9 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
       setHighlights(next);
       paintMarks(next);
       setEditing(null);
-      toast('Highlight updated');
+      toast(L(lang, 'Highlight updated', 'Đã cập nhật đánh dấu'));
     } catch {
-      toast('Could not update highlight', 'error');
+      toast(L(lang, 'Could not update highlight', 'Không cập nhật được đánh dấu'), 'error');
     } finally {
       setSaving(false);
     }
@@ -336,9 +385,9 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
       setHighlights(next);
       paintMarks(next);
       setEditing(null);
-      toast('Highlight removed');
+      toast(L(lang, 'Highlight removed', 'Đã xóa đánh dấu'));
     } catch {
-      toast('Could not remove highlight', 'error');
+      toast(L(lang, 'Could not remove highlight', 'Không xóa được đánh dấu'), 'error');
     } finally {
       setSaving(false);
     }
@@ -350,29 +399,44 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
         <div
           class="hl-popover"
           role="toolbar"
-          aria-label="Selection actions"
+          aria-label={L(lang, 'Selection actions', 'Thao tác đoạn bôi đen')}
           style={`left:${selDraft.x}px;top:${selDraft.y}px;transform:translateX(-50%)`}
           onMouseDown={(e) => e.preventDefault()}
         >
-          <button type="button" onClick={() => void createHl('accent')} title="Highlight">
+          <button type="button" onClick={() => void createHl('accent')} title={L(lang, 'Highlight', 'Đánh dấu')}>
             <span class="hl-swatch" data-c="accent" />
-            Highlight
+            {L(lang, 'Highlight', 'Đánh dấu')}
           </button>
-          <button type="button" onClick={() => void createHl('yellow')} aria-label="Amber highlight" title="Amber highlight" style="padding:0 6px">
+          <button
+            type="button"
+            onClick={() => void createHl('yellow')}
+            aria-label={L(lang, 'Amber highlight', 'Đánh dấu vàng')}
+            title={L(lang, 'Amber highlight', 'Đánh dấu vàng')}
+            style="padding:0 6px"
+          >
             <span class="hl-swatch" data-c="yellow" />
           </button>
-          <button type="button" onClick={() => void createHl('green')} aria-label="Green highlight" title="Green highlight" style="padding:0 6px">
+          <button
+            type="button"
+            onClick={() => void createHl('green')}
+            aria-label={L(lang, 'Green highlight', 'Đánh dấu xanh lá')}
+            title={L(lang, 'Green highlight', 'Đánh dấu xanh lá')}
+            style="padding:0 6px"
+          >
             <span class="hl-swatch" data-c="green" />
           </button>
           <span class="hl-sep" aria-hidden="true" />
-          <button type="button" onClick={() => void createHl('accent', true)}>
-            Note
+          <button type="button" onClick={translateSelection}>
+            {L(lang, 'Translate', 'Dịch')}
           </button>
-          <button type="button" onClick={makeCardFromSelection}>
-            Make card
+          <button type="button" onClick={askAiSelection} style="color:var(--accent);font-weight:500">
+            {L(lang, 'Ask AI', 'Hỏi AI')}
+          </button>
+          <button type="button" onClick={() => void createHl('accent', true)}>
+            {L(lang, 'Note', 'Ghi chú')}
           </button>
           <button type="button" onClick={copySelection}>
-            Copy
+            {L(lang, 'Copy', 'Chép')}
           </button>
         </div>
       )}
@@ -381,8 +445,8 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
         <div class="modal-root" onMouseDown={(e) => e.target === e.currentTarget && setEditing(null)}>
           <div class="modal overlay" role="dialog" aria-modal="true" aria-labelledby="hlEditTitle">
             <div class="modal-head">
-              <h2 id="hlEditTitle">Highlight</h2>
-              <button type="button" class="icon-btn" onClick={() => setEditing(null)} aria-label="Close">
+              <h2 id="hlEditTitle">{L(lang, 'Highlight', 'Đánh dấu')}</h2>
+              <button type="button" class="icon-btn" onClick={() => setEditing(null)} aria-label={L(lang, 'Close', 'Đóng')}>
                 <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('x') }} />
               </button>
             </div>
@@ -392,7 +456,7 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
               </blockquote>
               <div style="display:flex;align-items:center;gap:8px">
                 <span class="label" style="margin:0">
-                  Tint
+                  {L(lang, 'Tint', 'Màu')}
                 </span>
                 {COLORS.map((c) => (
                   <button
@@ -400,7 +464,8 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
                     type="button"
                     class="icon-btn bordered"
                     aria-pressed={editColor === c.id}
-                    aria-label={c.label}
+                    aria-label={L(lang, c.en, c.vi)}
+                    title={L(lang, c.en, c.vi)}
                     onClick={() => setEditColor(c.id)}
                     style={editColor === c.id ? 'border-color:var(--fg)' : undefined}
                   >
@@ -410,7 +475,7 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
               </div>
               <label style="display:grid;gap:6px">
                 <span class="label" style="margin:0">
-                  Note
+                  {L(lang, 'Note', 'Ghi chú')}
                 </span>
                 <textarea
                   class="textarea mono"
@@ -423,36 +488,16 @@ export default function HighlightsLayer({ docKey, docTitle, sourceTitle }: Props
                       void saveEdit();
                     }
                   }}
-                  placeholder="Add a brief annotation…"
+                  placeholder={L(lang, 'Add a brief annotation…', 'Thêm ghi chú ngắn…')}
                 />
               </label>
             </div>
             <div class="modal-foot">
               <button type="button" class="btn btn-danger btn-sm" style="margin-right:auto" disabled={saving} onClick={() => void deleteEdit()}>
-                Delete
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm"
-                onClick={() => {
-                  const h = editing;
-                  setEditing(null);
-                  window.dispatchEvent(
-                    new CustomEvent('card:compose', {
-                      detail: {
-                        docKey,
-                        docLabel: `${sourceTitle} · ${docTitle}`,
-                        front: h.note || '',
-                        back: h.quote,
-                      },
-                    }),
-                  );
-                }}
-              >
-                Make card
+                {L(lang, 'Delete', 'Xóa')}
               </button>
               <button type="button" class="btn btn-primary btn-sm" disabled={saving} onClick={() => void saveEdit()}>
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? L(lang, 'Saving…', 'Đang lưu…') : L(lang, 'Save', 'Lưu')}
               </button>
             </div>
           </div>

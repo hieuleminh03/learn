@@ -3,6 +3,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/geist/wght.css';
+import 'katex/dist/katex.min.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
@@ -12,11 +13,12 @@ import '../styles/pdf.css';
 import Icon from '../components/Icon.astro';
 import Kbd from '../components/Kbd.astro';
 import CommandPalette from '../islands/CommandPalette';
-import { countDueCards } from '../lib/cards';
+import AiBuddy from '../islands/AiBuddy';
 import { duePractice } from '../lib/practice';
+import { L, resolveRequestLang, tr } from '../lib/i18n';
 import type { IconName } from '../components/icons';
 
-export type NavId = 'desk' | 'library' | 'review' | 'paths' | 'problems' | 'papers' | 'notes' | 'sync';
+export type NavId = 'desk' | 'library' | 'bugle' | 'ask' | 'paths' | 'problems' | 'papers' | 'notes' | 'sync' | 'review';
 interface Props {
   title: string;
   nav?: NavId;
@@ -24,35 +26,35 @@ interface Props {
   variant?: 'index' | 'reader';
 }
 const { title, nav, variant = 'index' } = Astro.props;
+const { lang, setCookie } = resolveRequestLang(Astro.request, Astro.url);
+Astro.response.headers.set('Vary', 'Cookie');
+if (setCookie) Astro.response.headers.append('Set-Cookie', setCookie);
 
 let dueProblems = 0;
-let dueTotal = 0;
 try {
   dueProblems = duePractice().length;
-  dueTotal = dueProblems + countDueCards();
 } catch {}
 
 const NAV: { id: NavId; href: string; label: string }[] = [
   { id: 'desk', href: '/', label: 'Desk' },
   { id: 'library', href: '/library', label: 'Library' },
-  { id: 'review', href: '/review', label: 'Review' },
-  { id: 'paths', href: '/paths', label: 'Paths' },
+  { id: 'bugle', href: '/bugle', label: 'Bugle' },
+  { id: 'ask', href: '/ask', label: 'Ask' },
   { id: 'problems', href: '/problems', label: 'Problems' },
-  { id: 'papers', href: '/papers', label: 'Papers' },
+  { id: 'paths', href: '/paths', label: 'Paths' },
   { id: 'notes', href: '/notes', label: 'Notes' },
 ];
 
 const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] = [
   { id: 'desk', href: '/', label: 'Desk', icon: 'house' },
   { id: 'library', href: '/library', label: 'Library', icon: 'books' },
-  { id: 'review', href: '/review', label: 'Review', icon: 'cards' },
+  { id: 'bugle', href: '/bugle', label: 'Bugle', icon: 'article' },
   { id: 'notes', href: '/notes', label: 'Notes', icon: 'note-pencil' },
-  { id: 'sync', href: '/sync', label: 'Sync', icon: 'arrows-clockwise' },
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -67,33 +69,45 @@ const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] =
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="icon" href="/icons/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <title>{title} · learn</title>
+    <title>{title} · lib</title>
     <!-- Theme & reading prefs before first paint: external so CSP needs no inline hash (public/theme-init.js). -->
     <script is:inline src="/theme-init.js"></script>
     <slot name="head" />
   </head>
   <body class={variant === 'reader' ? 'is-reader' : undefined}>
     <div class="route-bar" id="appRouteBar" aria-hidden="true"></div>
-    <a class="sr-only" href="#appMain">Skip to content</a>
+    <a class="sr-only" href="#appMain" data-en="Skip to content" data-vi="Chuyển đến nội dung">
+      {L(lang, 'Skip to content', 'Chuyển đến nội dung')}
+    </a>
 
     <header class={`topbar shell-${variant}`}>
       <div class="topbar-inner">
         <div class="topbar-start">
           <slot name="bar-start" />
-          <a class="wordmark" href="/" aria-label="learn: Desk">
-            <span class="wordmark-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            learn
+          <a
+            class="wordmark"
+            href="/"
+            aria-label={L(lang, 'lib: Desk', 'lib: Bàn học')}
+            data-aria-en="lib: Desk"
+            data-aria-vi="lib: Bàn học"
+          >
+            <svg class="wordmark-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <rect x="2.2" y="3" width="4.4" height="18" rx="1.2" fill="currentColor" />
+              <rect x="8.4" y="4.6" width="4.4" height="16.4" rx="1.2" fill="currentColor" />
+              <rect x="14.7" y="4.6" width="4.4" height="16.4" rx="1.2" fill="var(--accent)" transform="rotate(12 14.7 21)" />
+            </svg>
+            lib
           </a>
           <span class="vsep" aria-hidden="true"></span>
           {
             variant === 'index' ? (
-              <nav class="mainnav" aria-label="Main">
+              <nav class="mainnav" aria-label={L(lang, 'Main navigation', 'Điều hướng chính')}>
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n.id === nav ? 'page' : undefined}>
-                    {n.label}
-                    {n.id === 'review' && (
-                      <span class="due-pill is-warn" data-due-badge data-base-problems={dueProblems} hidden={dueTotal === 0}>
-                        {dueTotal > 0 ? dueTotal : ''}
+                    <span data-i18n={`nav.${n.id}`}>{tr(lang, `nav.${n.id}`, n.label)}</span>
+                    {n.id === 'problems' && dueProblems > 0 && (
+                      <span class="due-pill is-warn" data-due-badge>
+                        {dueProblems}
                       </span>
                     )}
                   </a>
@@ -106,30 +120,78 @@ const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] =
         </div>
         <div class="topbar-end">
           <slot name="actions" />
-          <button type="button" class="search-field" data-palette-open aria-label="Search (Ctrl K)">
+          <button
+            type="button"
+            class="search-field"
+            data-palette-open
+            aria-label={L(lang, 'Search (Ctrl K)', 'Tìm kiếm (Ctrl K)')}
+            data-aria-en="Search (Ctrl K)"
+            data-aria-vi="Tìm kiếm (Ctrl K)"
+          >
             <Icon name="search" />
-            <span>Search</span>
+            <span data-i18n="nav.search">{tr(lang, 'nav.search', 'Search')}</span>
             <Kbd k="Ctrl K" />
           </button>
           <a
             href="/sync"
             class={`sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}`}
             aria-current={nav === 'sync' ? 'page' : undefined}
-            aria-label="Sync and offline"
-            title="Sync & offline (g s)"
+            aria-label={L(lang, 'Sync & offline (g s)', 'Đồng bộ & ngoại tuyến (g s)')}
+            title={L(lang, 'Sync & offline (g s)', 'Đồng bộ & ngoại tuyến (g s)')}
+            data-aria-en="Sync & offline (g s)"
+            data-aria-vi="Đồng bộ & ngoại tuyến (g s)"
             data-sync-link
           >
             <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>
-            <span class="sync-nav-label" data-sync-label>Sync</span>
+            <span class="sync-nav-label" data-sync-label>{L(lang, 'Sync', 'Đồng bộ')}</span>
           </a>
-          <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Theme">
+          <button
+            type="button"
+            class="icon-btn ai-top-btn"
+            data-ai-toggle
+            aria-label={L(lang, 'Ask AI (a)', 'Hỏi đáp AI (a)')}
+            title={L(lang, 'Ask AI (a)', 'Hỏi đáp AI (a)')}
+            data-aria-en="Ask AI (a)"
+            data-aria-vi="Hỏi đáp AI (a)"
+          >
+            <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn lang-btn mono"
+            data-lang-toggle
+            aria-label={L(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}
+            title={L(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}
+            data-aria-en="Switch language (EN / VI)"
+            data-aria-vi="Đổi ngôn ngữ (EN / VI)"
+          >
+            <span class="l-en">EN</span>
+            <span class="l-vi">VI</span>
+          </button>
+          <button
+            type="button"
+            class="icon-btn theme-btn"
+            data-theme-toggle
+            aria-label={L(lang, 'Theme', 'Giao diện')}
+            data-aria-en="Theme"
+            data-aria-vi="Giao diện"
+          >
             <Icon name="desktop" class="t-system" />
             <Icon name="sun" class="t-light" />
             <Icon name="moon" class="t-dark" />
           </button>
           {
             variant === 'index' && (
-              <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="More navigation">
+              <button
+                type="button"
+                class="icon-btn menu-btn"
+                data-menu-toggle
+                aria-label={L(lang, 'More navigation', 'Menu điều hướng')}
+                data-aria-en="More navigation"
+                data-aria-vi="Menu điều hướng"
+              >
                 <Icon name="list" size={18} />
               </button>
             )
@@ -145,19 +207,13 @@ const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] =
 
     {
       variant === 'index' && (
-        <nav class="mobile-nav" aria-label="Primary">
+        <nav class="mobile-nav" aria-label={L(lang, 'Primary navigation', 'Điều hướng nhanh')}>
           {MOBILE_NAV.map((m) => (
             <a href={m.href} aria-current={m.id === nav ? 'page' : undefined}>
               <span class="mobile-nav-ico">
                 <Icon name={m.icon} size={18} />
-                {m.id === 'review' && (
-                  <span class="mobile-nav-badge" data-due-badge data-base-problems={dueProblems} hidden={dueTotal === 0}>
-                    {dueTotal > 0 ? (dueTotal > 99 ? '99+' : dueTotal) : ''}
-                  </span>
-                )}
-                {m.id === 'sync' && <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true" />}
               </span>
-              <span>{m.label}</span>
+              <span data-i18n={`nav.${m.id}`}>{tr(lang, `nav.${m.id}`, m.label)}</span>
             </a>
           ))}
         </nav>
@@ -167,37 +223,42 @@ const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] =
     <div class="scrim" id="appShortcutsScrim"></div>
     <section class="sheet overlay" id="appShortcuts" role="dialog" aria-modal="true" aria-labelledby="appShortcutsTitle" hidden>
       <h2 id="appShortcutsTitle">
-        Keyboard shortcuts
-        <button type="button" class="icon-btn" data-sheet-close aria-label="Close"><Icon name="x" /></button>
+        <span data-en="Keyboard shortcuts" data-vi="Phím tắt">{L(lang, 'Keyboard shortcuts', 'Phím tắt')}</span>
+        <button type="button" class="icon-btn" data-sheet-close aria-label={L(lang, 'Close', 'Đóng')} data-aria-en="Close" data-aria-vi="Đóng">
+          <Icon name="x" />
+        </button>
       </h2>
-      <p class="label">Anywhere</p>
+      <p class="label" data-en="Anywhere" data-vi="Toàn trang">{L(lang, 'Anywhere', 'Toàn trang')}</p>
       <dl>
-        <dt>Search &amp; commands</dt><dd><Kbd k="Ctrl K" /> or <Kbd k="/" /></dd>
-        <dt>Desk</dt><dd><Kbd k="g" /><Kbd k="d" /></dd>
-        <dt>Library</dt><dd><Kbd k="g" /><Kbd k="l" /></dd>
-        <dt>Review drill</dt><dd><Kbd k="g" /><Kbd k="v" /></dd>
-        <dt>Paths</dt><dd><Kbd k="g" /><Kbd k="r" /></dd>
-        <dt>Problems</dt><dd><Kbd k="g" /><Kbd k="x" /></dd>
-        <dt>Papers</dt><dd><Kbd k="g" /><Kbd k="p" /></dd>
-        <dt>Notes &amp; highlights</dt><dd><Kbd k="g" /><Kbd k="n" /></dd>
-        <dt>Sync &amp; offline</dt><dd><Kbd k="g" /><Kbd k="s" /></dd>
-        <dt>This sheet</dt><dd><Kbd k="?" /></dd>
+        <dt data-en="Search & commands" data-vi="Tìm kiếm & lệnh">{L(lang, 'Search & commands', 'Tìm kiếm & lệnh')}</dt>
+        <dd><Kbd k="Ctrl K" /> <span data-en="or" data-vi="hoặc">{L(lang, 'or', 'hoặc')}</span> <Kbd k="/" /></dd>
+        <dt data-en="Desk" data-vi="Bàn học">{L(lang, 'Desk', 'Bàn học')}</dt><dd><Kbd k="g" /><Kbd k="d" /></dd>
+        <dt data-en="Library" data-vi="Thư viện">{L(lang, 'Library', 'Thư viện')}</dt><dd><Kbd k="g" /><Kbd k="l" /></dd>
+        <dt data-en="The Daily Bugle" data-vi="Nhật báo kỹ thuật">{L(lang, 'The Daily Bugle', 'Nhật báo kỹ thuật')}</dt><dd><Kbd k="g" /><Kbd k="b" /></dd>
+        <dt data-en="Paths" data-vi="Lộ trình">{L(lang, 'Paths', 'Lộ trình')}</dt><dd><Kbd k="g" /><Kbd k="r" /></dd>
+        <dt data-en="Problems" data-vi="Thiết kế">{L(lang, 'Problems', 'Thiết kế')}</dt><dd><Kbd k="g" /><Kbd k="x" /></dd>
+        <dt data-en="Papers" data-vi="Bài báo">{L(lang, 'Papers', 'Bài báo')}</dt><dd><Kbd k="g" /><Kbd k="p" /></dd>
+        <dt data-en="Notes & highlights" data-vi="Ghi chú & tô sáng">{L(lang, 'Notes & highlights', 'Ghi chú & tô sáng')}</dt><dd><Kbd k="g" /><Kbd k="n" /></dd>
+        <dt data-en="Sync & offline" data-vi="Đồng bộ & ngoại tuyến">{L(lang, 'Sync & offline', 'Đồng bộ & ngoại tuyến')}</dt><dd><Kbd k="g" /><Kbd k="s" /></dd>
+        <dt data-en="Ask AI" data-vi="Hỏi đáp AI">{L(lang, 'Ask AI', 'Hỏi đáp AI')}</dt><dd><Kbd k="a" /></dd>
+        <dt data-en="This sheet" data-vi="Bảng phím tắt này">{L(lang, 'This sheet', 'Bảng phím tắt này')}</dt><dd><Kbd k="?" /></dd>
       </dl>
-      <p class="label">Reader</p>
+      <p class="label" data-en="Reader" data-vi="Trình đọc">{L(lang, 'Reader', 'Trình đọc')}</p>
       <dl>
-        <dt>Previous / next doc</dt><dd><Kbd k="[" /><Kbd k="]" /> or <Kbd k="k" /><Kbd k="j" /></dd>
-        <dt>Mark done</dt><dd><Kbd k="m" /></dd>
-        <dt>Bookmark</dt><dd><Kbd k="b" /></dd>
-        <dt>Pin to queue</dt><dd><Kbd k="q" /></dd>
-        <dt>Notes</dt><dd><Kbd k="n" /></dd>
-        <dt>New flashcard</dt><dd><Kbd k="c" /></dd>
-        <dt>Focus mode</dt><dd><Kbd k="f" /></dd>
-        <dt>Toggle contents</dt><dd><Kbd k="t" /></dd>
+        <dt data-en="Previous / next doc" data-vi="Chương trước / sau">{L(lang, 'Previous / next doc', 'Chương trước / sau')}</dt>
+        <dd><Kbd k="[" /><Kbd k="]" /> <span data-en="or" data-vi="hoặc">{L(lang, 'or', 'hoặc')}</span> <Kbd k="k" /><Kbd k="j" /></dd>
+        <dt data-en="Mark done" data-vi="Đánh dấu đã đọc">{L(lang, 'Mark done', 'Đánh dấu đã đọc')}</dt><dd><Kbd k="m" /></dd>
+        <dt data-en="Bookmark" data-vi="Đánh dấu trang">{L(lang, 'Bookmark', 'Đánh dấu trang')}</dt><dd><Kbd k="b" /></dd>
+        <dt data-en="Pin to queue" data-vi="Ghim vào hàng đợi">{L(lang, 'Pin to queue', 'Ghim vào hàng đợi')}</dt><dd><Kbd k="q" /></dd>
+        <dt data-en="Notes" data-vi="Ghi chú">{L(lang, 'Notes', 'Ghi chú')}</dt><dd><Kbd k="n" /></dd>
+        <dt data-en="Focus mode" data-vi="Chế độ tập trung">{L(lang, 'Focus mode', 'Chế độ tập trung')}</dt><dd><Kbd k="f" /></dd>
+        <dt data-en="Toggle contents" data-vi="Ẩn/hiện mục lục">{L(lang, 'Toggle contents', 'Ẩn/hiện mục lục')}</dt><dd><Kbd k="t" /></dd>
       </dl>
     </section>
 
     <div class="toasts" id="appToasts" aria-live="polite"></div>
     <CommandPalette client:load />
+    {nav !== 'ask' && <AiBuddy client:idle />}
 
     <script>
       import '../islands/client/shell';

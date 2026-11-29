@@ -1,0 +1,266 @@
+name: Release Desktop & Android
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0.2)'
+        required: true
+        type: string
+      notes:
+        description: 'Optional short release notes'
+        required: false
+        default: ''
+        type: string
+      deploy_worker:
+        description: 'Also deploy Cloudflare Worker (lib.hieuleminh.com)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      version_code: ${{ steps.v.outputs.version_code }}
+      notes: ${{ steps.v.outputs.notes }}
+    steps:
+      - name: Resolve version metadata
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_NOTES: ${{ inputs.notes }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          RAW="${INPUT_VERSION:-$REF_NAME}"
+          VER="${RAW#v}"
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid semver: $VER" >&2
+            exit 1
+          fi
+          IFS='.' read -r MAJ MIN PAT <<< "$VER"
+          CODE=$((10#$MAJ * 10000 + 10#$MIN * 100 + 10#$PAT))
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF"
+            printf '%s\n' "$INPUT_NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Ensure Android SDK platform-36 & build-tools 36.0.0
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -f "$SDK_ROOT/platforms/android-36/android.jar" ] || [ ! -d "$SDK_ROOT/build-tools/36.0.0" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          fi
+
+      - name: Restore Android signing keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ]; then
+            echo "Missing secret ANDROID_KEYSTORE_B64 (required so Android can update in-place with the same signature)." >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android/learn-release.jks
+
+      - name: Build signed APK
+        env:
+          LEARN_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS || 'learn-local-key' }}
+        run: |
+          mkdir -p dist-release
+          node android/build-apk.mjs \
+            --version "${{ needs.meta.outputs.version }}" \
+            --version-code "${{ needs.meta.outputs.version_code }}" \
+            --out "dist-release/Lib-A14-${{ needs.meta.outputs.version }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist-release/Lib-A14-*.apk
+          if-no-files-found: error
+
+  desktop:
+    needs: meta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install desktop dependencies
+        run: npm --prefix desktop ci --no-audit --no-fund
+
+      - name: Stamp desktop version & build Lib.exe
+        shell: pwsh
+        run: |
+          $ver = '${{ needs.meta.outputs.version }}'
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          $pkg.version = $ver
+          $pkg | ConvertTo-Json -Depth 10 | Set-Content desktop/package.json -Encoding UTF8
+          npm run desktop:build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path dist-release | Out-Null
+          $zip = "dist-release/Lib-win-x64-$ver.zip"
+          & tar.exe -a -c -f $zip -C desktop/dist/lib-win-x64 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-zip
+          path: dist-release/Lib-win-x64-*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [meta, android, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-assets
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-zip
+          path: release-assets
+
+      - name: Generate latest.json with SHA-256 checksums
+        env:
+          VER: ${{ needs.meta.outputs.version }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          CODE: ${{ needs.meta.outputs.version_code }}
+          NOTES: ${{ needs.meta.outputs.notes }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const crypto = require("node:crypto");
+            const path = require("node:path");
+            const dir = "release-assets";
+            const ver = process.env.VER;
+            const apk = `Lib-A14-${ver}.apk`;
+            const zip = `Lib-win-x64-${ver}.zip`;
+            const sha = (p) => crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+            const apkPath = path.join(dir, apk);
+            const zipPath = path.join(dir, zip);
+            const manifest = {
+              version: ver,
+              tag: process.env.TAG,
+              releasedAt: new Date().toISOString(),
+              notes: (process.env.NOTES || "").trim(),
+              desktop: {
+                version: ver,
+                asset: zip,
+                size: fs.statSync(zipPath).size,
+                sha256: sha(zipPath),
+              },
+              android: {
+                version: ver,
+                versionCode: Number(process.env.CODE),
+                asset: apk,
+                size: fs.statSync(apkPath).size,
+                sha256: sha(apkPath),
+              },
+            };
+            fs.writeFileSync(path.join(dir, "latest.json"), JSON.stringify(manifest, null, 2) + "\n");
+            console.log(JSON.stringify(manifest, null, 2));
+          '
+
+      - name: Publish binaries & latest.json to Cloudflare R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VER: ${{ needs.meta.outputs.version }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secrets." >&2
+            exit 1
+          fi
+          npx --yes wrangler@4 r2 object put "learn-content/releases/Lib-A14-${VER}.apk" \
+            --file "release-assets/Lib-A14-${VER}.apk" \
+            --content-type "application/vnd.android.package-archive" --remote
+          npx --yes wrangler@4 r2 object put "learn-content/releases/Lib-win-x64-${VER}.zip" \
+            --file "release-assets/Lib-win-x64-${VER}.zip" \
+            --content-type "application/zip" --remote
+          npx --yes wrangler@4 r2 object put "learn-content/releases/latest.json" \
+            --file "release-assets/latest.json" \
+            --content-type "application/json" --remote
+
+      - name: Deploy Cloudflare Worker (lib.hieuleminh.com)
+        if: github.event_name == 'push' || inputs.deploy_worker == true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix cloud ci --no-audit --no-fund
+          npm --prefix cloud run build:client
+          cd cloud
+          npx --yes wrangler@4 deploy
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VER: ${{ needs.meta.outputs.version }}
+          NOTES: ${{ needs.meta.outputs.notes }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "release-assets/Lib-A14-${VER}.apk" \
+              "release-assets/Lib-win-x64-${VER}.zip" \
+              "release-assets/latest.json" --clobber
+          else
+            if [ -n "$NOTES" ]; then
+              gh release create "$TAG" \
+                "release-assets/Lib-A14-${VER}.apk" \
+                "release-assets/Lib-win-x64-${VER}.zip" \
+                "release-assets/latest.json" \
+                --title "lib $TAG" \
+                --notes "$NOTES"
+            else
+              gh release create "$TAG" \
+                "release-assets/Lib-A14-${VER}.apk" \
+                "release-assets/Lib-win-x64-${VER}.zip" \
+                "release-assets/latest.json" \
+                --title "lib $TAG" \
+                --generate-notes
+            fi
+          fi

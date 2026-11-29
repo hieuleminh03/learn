@@ -58,9 +58,30 @@ export function enhanceTree(tree: Root): void {
     }
     if (node.tagName === 'p') {
       const kids = node.children.filter((c) => !blank(c));
-      const img = kids.length === 1 && kids[0]!.type === 'element' && kids[0]!.tagName === 'img' ? kids[0] : null;
-      const title = img && typeof img.properties.title === 'string' ? img.properties.title : '';
-      if (img && title) parent.children[index] = el('figure', {}, [img, el('figcaption', {}, [text(title)])]);
+      const isEmptyAnchor = (c: ElementContent): boolean =>
+        c.type === 'element' && c.tagName === 'a' && typeof c.properties.id === 'string' && c.properties.id.length > 0 && c.children.every(blank);
+      const anchors: Element[] = [];
+      const nonAnchors: ElementContent[] = [];
+      for (const c of kids) {
+        if (isEmptyAnchor(c)) anchors.push(c as Element);
+        else nonAnchors.push(c);
+      }
+      const first = nonAnchors.length === 1 ? nonAnchors[0] : null;
+      const img = first && first.type === 'element' && first.tagName === 'img' ? first : null;
+      if (img) {
+        const title = typeof img.properties.title === 'string' ? img.properties.title.trim() : '';
+        const alt = typeof img.properties.alt === 'string' ? img.properties.alt.trim() : '';
+        const caption = title || (anchors.length > 0 ? alt : '');
+        if (caption || anchors.length > 0) {
+          const firstId = anchors[0] ? String(anchors[0].properties.id) : undefined;
+          const extraAnchors = anchors.slice(1);
+          parent.children[index] = el('figure', firstId ? { id: firstId } : {}, [
+            ...extraAnchors,
+            img,
+            ...(caption ? [el('figcaption', {}, [text(caption)])] : []),
+          ]);
+        }
+      }
     }
   });
 }

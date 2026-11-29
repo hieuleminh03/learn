@@ -1,5 +1,6 @@
 // Reader behaviour: done/bookmark/queue/offline/focus/card/notes keys, prev/next, position autosave,
 // scrollspy, TOC filter, reading preferences (incl. warm paper), and reading-activity heartbeat.
+import { getLang, L } from './i18n';
 import { overlayOpen, plainKey } from './keys';
 import { toast } from './toast';
 
@@ -18,6 +19,22 @@ function init(el: HTMLElement) {
   const isPdf = cfg.pdf !== undefined;
   let pdfPage: number | null = null;
   addEventListener('pdf:page', (e) => (pdfPage = (e as CustomEvent<{ page: number }>).detail.page));
+
+  const tr = (en: string, vi: string) => L(getLang(), en, vi);
+
+  function setDynamicAria(btn: HTMLElement, en: string, vi: string) {
+    const active = tr(en, vi);
+    btn.setAttribute('aria-label', active);
+    btn.title = active;
+    btn.dataset.ariaEn = en;
+    btn.dataset.ariaVi = vi;
+  }
+
+  function setDynamicText(node: HTMLElement, en: string, vi: string) {
+    node.textContent = tr(en, vi);
+    node.dataset.en = en;
+    node.dataset.vi = vi;
+  }
 
   const apiFetch = (input: RequestInfo | URL, init?: RequestInit) =>
     window.learnSync ? window.learnSync.apiFetch(input, init) : fetch(input, init);
@@ -60,15 +77,18 @@ function init(el: HTMLElement) {
     for (const btn of doneBtns) {
       btn.dataset.state = done ? 'done' : 'open';
       btn.setAttribute('aria-pressed', String(done));
-      const label = done ? 'Done (m to undo)' : 'Mark done (m)';
-      btn.setAttribute('aria-label', label);
-      btn.title = label;
+      if (done) setDynamicAria(btn, 'Done (m to undo)', 'Đã xong (nhấn m để hoàn tác)');
+      else setDynamicAria(btn, 'Mark done (m)', 'Đánh dấu xong (m)');
     }
     const tick = navItem?.querySelector('.tick') ?? navItem?.closest('li')?.querySelector(':scope > a .tick');
     if (tick) tick.className = `tick tick-${done ? 'done' : 'reading'}`;
     const only = document.querySelector<HTMLButtonElement>('[data-act="done-only"]');
-    if (only) only.textContent = done ? 'Done' : 'Mark done';
+    if (only) {
+      if (done) setDynamicText(only, 'Done', 'Đã xong');
+      else setDynamicText(only, 'Mark done', 'Đánh dấu xong');
+    }
   }
+  paintDone();
 
   function bumpCounts(delta: number) {
     if (!delta || !navItem) return;
@@ -102,12 +122,12 @@ function init(el: HTMLElement) {
     haptic(done ? 'confirm' : 'tick');
     try {
       await post('/api/progress', { docKey, status });
-      if (!quiet) toast(done ? 'Marked done' : 'Marked not done');
+      if (!quiet) toast(done ? tr('Marked done', 'Đã đánh dấu xong') : tr('Marked not done', 'Đã bỏ đánh dấu xong'));
     } catch {
       status = prev;
       paintDone();
       bumpCounts(-delta);
-      toast('Could not save', 'error');
+      toast(tr('Could not save', 'Không lưu được'), 'error');
       throw new Error('save failed');
     }
   }
@@ -122,11 +142,11 @@ function init(el: HTMLElement) {
     for (const btn of bmBtns) {
       btn.dataset.bookmarkId = bookmarkId ? String(bookmarkId) : '';
       btn.setAttribute('aria-pressed', String(active));
-      const lbl = active ? 'Remove bookmark (b)' : 'Bookmark (b)';
-      btn.setAttribute('aria-label', lbl);
-      btn.title = lbl;
+      if (active) setDynamicAria(btn, 'Remove bookmark (b)', 'Bỏ đánh dấu trang (b)');
+      else setDynamicAria(btn, 'Bookmark (b)', 'Đánh dấu trang (b)');
     }
   }
+  paintBookmark();
 
   async function bookmark() {
     haptic('tick');
@@ -136,21 +156,27 @@ function init(el: HTMLElement) {
         if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
         bookmarkId = null;
         paintBookmark();
-        toast('Bookmark removed');
+        toast(tr('Bookmark removed', 'Đã bỏ đánh dấu trang'));
       } catch {
-        toast('Could not remove bookmark', 'error');
+        toast(tr('Could not remove bookmark', 'Không bỏ được đánh dấu trang'), 'error');
       }
       return;
     }
     const h = isPdf ? null : currentHeading();
-    const label = h ? (h.textContent ?? '').replace(/^#\s*/, '').trim() : pdfPage ? `${docTitle} · p. ${pdfPage}` : docTitle;
+    const label = h ? (h.textContent ?? '').replace(/^#\s*/, '').trim() : pdfPage ? `${docTitle} · ${tr('p.', 'tr.')} ${pdfPage}` : docTitle;
     try {
       const saved = (await post('/api/bookmarks', { docKey, heading: h?.id ?? null, page: isPdf ? pdfPage : null, label })) as { id?: number };
       if (typeof saved?.id === 'number') bookmarkId = saved.id;
       paintBookmark();
-      toast(h ? `Bookmarked: ${label}` : pdfPage ? `Bookmarked page ${pdfPage}` : 'Bookmarked');
+      toast(
+        h
+          ? tr(`Bookmarked: ${label}`, `Đã đánh dấu: ${label}`)
+          : pdfPage
+            ? tr(`Bookmarked page ${pdfPage}`, `Đã đánh dấu trang ${pdfPage}`)
+            : tr('Bookmarked', 'Đã đánh dấu trang'),
+      );
     } catch {
-      toast('Could not save bookmark', 'error');
+      toast(tr('Could not save bookmark', 'Không lưu được đánh dấu trang'), 'error');
     }
   }
 
@@ -163,9 +189,8 @@ function init(el: HTMLElement) {
     for (const btn of queueBtns) {
       btn.dataset.queued = queued ? 'true' : 'false';
       btn.setAttribute('aria-pressed', String(queued));
-      const lbl = queued ? 'Remove from Up Next queue (q)' : 'Pin to Up Next queue (q)';
-      btn.setAttribute('aria-label', lbl);
-      btn.title = lbl;
+      if (queued) setDynamicAria(btn, 'Remove from Up Next queue (q)', 'Bỏ khỏi hàng đợi (q)');
+      else setDynamicAria(btn, 'Pin to Up Next queue (q)', 'Ghim vào hàng đợi (q)');
     }
   }
   paintQueue();
@@ -178,16 +203,16 @@ function init(el: HTMLElement) {
     try {
       if (queued) {
         await post('/api/queue', { docKey });
-        toast('Pinned to Up Next');
+        toast(tr('Pinned to Up Next', 'Đã ghim vào hàng đợi'));
       } else {
         const r = await apiFetch(`/api/queue?docKey=${encodeURIComponent(docKey)}`, { method: 'DELETE' });
         if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
-        toast('Removed from queue');
+        toast(tr('Removed from queue', 'Đã bỏ khỏi hàng đợi'));
       }
     } catch {
       queued = prev;
       paintQueue();
-      toast('Could not update queue', 'error');
+      toast(tr('Could not update queue', 'Không cập nhật được hàng đợi'), 'error');
     }
   }
 
@@ -200,11 +225,11 @@ function init(el: HTMLElement) {
     for (const btn of offlineBtns) {
       btn.dataset.offline = offlineSaved ? 'saved' : 'none';
       btn.setAttribute('aria-pressed', String(offlineSaved));
-      const lbl = offlineSaved ? 'Saved offline (click to remove)' : 'Save chapter offline';
-      btn.setAttribute('aria-label', lbl);
-      btn.title = lbl;
+      if (offlineSaved) setDynamicAria(btn, 'Saved offline (click to remove)', 'Đã lưu offline (bấm để gỡ)');
+      else setDynamicAria(btn, 'Save chapter offline', 'Lưu chương đọc offline');
     }
   }
+  paintOffline();
 
   async function syncOfflineState() {
     try {
@@ -218,7 +243,7 @@ function init(el: HTMLElement) {
   async function toggleOffline() {
     const api = window.learnSync;
     if (!api?.saveOffline) {
-      toast('Offline cache unavailable in this browser', 'error');
+      toast(tr('Offline cache unavailable in this browser', 'Trình duyệt không hỗ trợ lưu offline'), 'error');
       return;
     }
     haptic('tick');
@@ -227,17 +252,17 @@ function init(el: HTMLElement) {
         await api.removeOffline?.(docKey);
         offlineSaved = false;
         paintOffline();
-        toast('Removed offline copy');
+        toast(tr('Removed offline copy', 'Đã gỡ bản lưu offline'));
       } else {
-        toast('Caching offline…');
+        toast(tr('Caching offline…', 'Đang lưu offline…'));
         await api.saveOffline({ docKey, title: `${sourceTitle} · ${docTitle}` });
         offlineSaved = true;
         paintOffline();
         haptic('confirm');
-        toast('Saved for offline reading');
+        toast(tr('Saved for offline reading', 'Đã lưu để đọc offline'));
       }
     } catch {
-      toast('Could not save offline', 'error');
+      toast(tr('Could not save offline', 'Không lưu được bản offline'), 'error');
     }
   }
 
@@ -248,9 +273,8 @@ function init(el: HTMLElement) {
     const on = root.classList.contains('focus-mode');
     for (const btn of focusBtns) {
       btn.setAttribute('aria-pressed', String(on));
-      const lbl = on ? 'Exit focus mode (f)' : 'Focus mode (f)';
-      btn.setAttribute('aria-label', lbl);
-      btn.title = lbl;
+      if (on) setDynamicAria(btn, 'Exit focus mode (f)', 'Thoát chế độ tập trung (f)');
+      else setDynamicAria(btn, 'Focus mode (f)', 'Chế độ tập trung (f)');
     }
   }
   function toggleFocus(force?: boolean) {
@@ -265,7 +289,19 @@ function init(el: HTMLElement) {
   paintFocus();
   window.addEventListener('reader:toggle-focus', () => toggleFocus());
 
-  // ---------- Quick Flashcard (`c`) ----------
+  // ---------- Quick Flashcard (`c`) & Notes (`n`) static tooltips ----------
+
+  const cardBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-act="card"]')];
+  const notesBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-act="notes"]')];
+  const prefsBtn = document.querySelector<HTMLButtonElement>('[data-prefs-toggle]');
+  const prefsPop = document.getElementById('appReaderPrefs') as HTMLElement | null;
+
+  function paintStaticReaderBtns() {
+    for (const btn of cardBtns) setDynamicAria(btn, 'New flashcard (c)', 'Tạo thẻ flashcard (c)');
+    for (const btn of notesBtns) setDynamicAria(btn, 'Notes (n)', 'Ghi chú (n)');
+    if (prefsBtn) setDynamicAria(prefsBtn, 'Reading settings', 'Tùy chỉnh hiển thị');
+  }
+  paintStaticReaderBtns();
 
   function openCardComposer() {
     haptic('tick');
@@ -281,9 +317,6 @@ function init(el: HTMLElement) {
     );
   }
 
-  // ---------- notes active indicator ----------
-
-  const notesBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-act="notes"]')];
   addEventListener('notes:saved', (e) => {
     const detail = (e as CustomEvent<{ docKey: string; hasNote: boolean }>).detail;
     if (detail?.docKey !== docKey) return;
@@ -294,9 +327,6 @@ function init(el: HTMLElement) {
   });
 
   // ---------- reading preferences ----------
-
-  const prefsBtn = document.querySelector<HTMLButtonElement>('[data-prefs-toggle]');
-  const prefsPop = document.getElementById('appReaderPrefs') as HTMLElement | null;
 
   function syncPrefs() {
     prefsPop?.querySelectorAll<HTMLButtonElement>('[data-pref][data-val]').forEach((b) => {
@@ -339,6 +369,8 @@ function init(el: HTMLElement) {
   const navFilter = document.querySelector<HTMLInputElement>('[data-toc-filter]');
   const navTree = document.getElementById('appNavTree') as HTMLElement | null;
   const navSearch = document.getElementById('appNavSearch') as HTMLUListElement | null;
+  let rerenderTocFilter: (() => void) | null = null;
+
   if (navFilter && navTree && navSearch) {
     type NavEntry = { title: string; href: string; search: string; current: boolean };
     let cache: NavEntry[] | null = null;
@@ -376,7 +408,7 @@ function init(el: HTMLElement) {
     }
 
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    navFilter.addEventListener('input', async () => {
+    const runFilter = async () => {
       const q = navFilter.value.trim().toLowerCase();
       if (!q) {
         navSearch.hidden = true;
@@ -393,16 +425,41 @@ function init(el: HTMLElement) {
       navSearch.hidden = false;
       navSearch.innerHTML =
         shown.length === 0
-          ? '<li><span class="tree-item faint">No matching pages</span></li>'
+          ? `<li><span class="tree-item faint">${esc(tr('No matching pages', 'Không tìm thấy mục nào'))}</span></li>`
           : shown
               .map(
                 (e) =>
                   `<li><a class="tree-item" href="${esc(e.href)}"${e.current ? ' aria-current="page"' : ''}><span class="tree-title">${esc(e.title)}</span></a></li>`,
               )
               .join('') +
-            (hits.length > shown.length ? `<li><span class="tree-item faint">${hits.length - shown.length} more matches…</span></li>` : '');
-    });
+            (hits.length > shown.length
+              ? `<li><span class="tree-item faint">${esc(tr(`${hits.length - shown.length} more matches…`, `Còn ${hits.length - shown.length} kết quả khác…`))}</span></li>`
+              : '');
+    };
+
+    navFilter.addEventListener('input', () => void runFilter());
+    rerenderTocFilter = () => {
+      if (!navFilter.dataset.placeholderVi) {
+        navFilter.dataset.placeholderEn = 'Filter contents…';
+        navFilter.dataset.placeholderVi = 'Lọc mục lục…';
+      }
+      navFilter.placeholder = tr(navFilter.dataset.placeholderEn || 'Filter contents…', navFilter.dataset.placeholderVi || 'Lọc mục lục…');
+      if (navFilter.value.trim()) void runFilter();
+    };
+    rerenderTocFilter();
   }
+
+  function paintAllReaderChrome() {
+    paintDone();
+    paintBookmark();
+    paintQueue();
+    paintOffline();
+    paintFocus();
+    paintStaticReaderBtns();
+    rerenderTocFilter?.();
+  }
+  window.addEventListener('learn:lang', paintAllReaderChrome);
+  window.addEventListener('pageshow', paintAllReaderChrome);
 
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
@@ -463,6 +520,9 @@ function init(el: HTMLElement) {
       case 'f':
         toggleFocus();
         break;
+      case 'w':
+        cycleWidth();
+        break;
       case 'c':
         openCardComposer();
         break;
@@ -486,7 +546,24 @@ function init(el: HTMLElement) {
     e.preventDefault();
   });
 
-  // ---------- scrollspy & scroll progress ----------
+  const WIDTH_ORDER = ['normal', 'wide', 'full', 'narrow'] as const;
+  const WIDTH_LABELS: Record<string, { en: string; vi: string }> = {
+    narrow: { en: 'Narrow', vi: 'Hẹp' },
+    normal: { en: 'Normal', vi: 'Chuẩn' },
+    wide: { en: 'Wide', vi: 'Rộng' },
+    full: { en: 'Full width', vi: 'Toàn màn hình' },
+  };
+  function cycleWidth() {
+    const curW = root.dataset.readerWidth || 'normal';
+    const idx = WIDTH_ORDER.indexOf(curW as (typeof WIDTH_ORDER)[number]);
+    const next = WIDTH_ORDER[(idx + 1) % WIDTH_ORDER.length]!;
+    (window as unknown as { __setReader?: (k: string, v: string) => void }).__setReader?.('readerWidth', next);
+    document.querySelectorAll<HTMLButtonElement>('[data-pref="readerWidth"]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.val === next));
+    });
+    const w = WIDTH_LABELS[next] ?? { en: next, vi: next };
+    toast(tr(`Width: ${w.en}`, `Độ rộng: ${w.vi}`));
+  }
 
   const readBar = document.getElementById('appReadBar') as HTMLElement | null;
   const mobilePct = document.getElementById('appMobilePct') as HTMLElement | null;

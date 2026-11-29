@@ -89,7 +89,7 @@ export function buildCspHeader(): string {
     "connect-src 'self'",
     "worker-src 'self' blob:",
     "object-src 'none'",
-    "frame-src 'none'",
+    "frame-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
     "style-src 'self' 'unsafe-inline'",
@@ -101,6 +101,7 @@ export function isPublicCloudPath(pathname: string): boolean {
   if (
     pathname === '/pair' ||
     pathname === '/pair/' ||
+    pathname === '/canvas-sandbox' ||
     pathname === '/api/sync/claim' ||
     pathname === '/api/sync/health' ||
     pathname === '/manifest.webmanifest' ||
@@ -114,6 +115,7 @@ export function isPublicCloudPath(pathname: string): boolean {
     pathname.startsWith('/icons/') ||
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/pdfjs/') ||
+    pathname.startsWith('/excalidraw/') ||
     pathname.startsWith('/fonts/')
   );
 }

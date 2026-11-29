@@ -21,10 +21,37 @@ import zlib from 'node:zlib';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ANDROID_DIR = __dirname;
+const ROOT_DIR = path.resolve(ANDROID_DIR, '..');
 const SRC_MAIN = path.join(ANDROID_DIR, 'src', 'main');
 const BUILD_DIR = path.join(ANDROID_DIR, 'build');
 const DIST_DIR = path.join(ANDROID_DIR, 'dist');
-const OUT_APK = path.join(DIST_DIR, 'Learn-A14.apk');
+
+function readArg(flag) {
+  const idx = process.argv.indexOf(flag);
+  if (idx !== -1 && idx + 1 < process.argv.length) return process.argv[idx + 1];
+  const eq = process.argv.find((a) => a.startsWith(`${flag}=`));
+  return eq ? eq.slice(flag.length + 1) : null;
+}
+
+function semverToVersionCode(version) {
+  const m = String(version || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return 10001;
+  return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+}
+
+function resolveAppVersion() {
+  const fromArg = readArg('--version') || process.env.LIB_APP_VERSION;
+  if (fromArg) return fromArg.trim().replace(/^v/i, '');
+  try {
+    const desktopPkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'desktop', 'package.json'), 'utf8'));
+    if (desktopPkg?.version) return String(desktopPkg.version).trim();
+  } catch {}
+  return '1.0.1';
+}
+
+const APP_VERSION_NAME = resolveAppVersion();
+const APP_VERSION_CODE = Number(readArg('--version-code') || process.env.LIB_VERSION_CODE) || semverToVersionCode(APP_VERSION_NAME);
+const OUT_APK = path.resolve(readArg('--out') || path.join(DIST_DIR, 'Lib-A14.apk'));
 const KEYSTORE_PATH = path.join(ANDROID_DIR, 'learn-release.jks');
 const KEY_ALIAS = 'learn';
 const KEY_PASS = process.env.LEARN_KEYSTORE_PASS || 'learn-local-key';
@@ -173,29 +200,19 @@ function insideRoundedRect(x, y, x0, y0, w, h, r) {
 }
 
 /**
- * Renders crisp 4x-supersampled launcher PNG matching the 4-square `learn` mark:
- * Background `#0d0e10`, 3 off-white `#f2f4f7` squares + 4th accent `#6ea1ff` square.
+ * Renders crisp 4x-supersampled launcher PNG matching the `lib` Spines mark:
+ * Background `#0d0e10`, two upright `#f2f4f7` spines + leaning `#6ea1ff` spine.
  */
 function renderLauncherPng(size, roundShape) {
   const rgba = Buffer.alloc(size * size * 4);
   const bg = [0x0d, 0x0e, 0x10];
   const fg = [0xf2, 0xf4, 0xf7];
   const accent = [0x6e, 0xa1, 0xff];
+  const cos12 = Math.cos((12 * Math.PI) / 180);
+  const sin12 = Math.sin((12 * Math.PI) / 180);
 
-  const sq = size * 0.22;
-  const gap = size * 0.068;
-  const total = sq * 2 + gap;
-  const start = (size - total) / 2;
-  const sqRadius = Math.max(1.0, size * 0.025);
-  const outerRadius = roundShape ? size * 0.5 : size * 0.22;
+  const outerRadius = roundShape ? size * 0.5 : size * 0.235;
   const pad = size * 0.04;
-
-  const rects = [
-    { x: start, y: start, color: fg },
-    { x: start + sq + gap, y: start, color: fg },
-    { x: start, y: start + sq + gap, color: fg },
-    { x: start + sq + gap, y: start + sq + gap, color: accent },
-  ];
 
   const samples = [-0.375, -0.125, 0.125, 0.375];
   for (let py = 0; py < size; py++) {
@@ -214,11 +231,23 @@ function renderLauncherPng(size, roundShape) {
             : insideRoundedRect(x, y, pad, pad, size - pad * 2, size - pad * 2, outerRadius);
           if (!inOuter) continue;
 
+          // Map to 32x32 Spines coordinate grid
+          const u = (x / size) * 32;
+          const v = (y / size) * 32;
+
           let col = bg;
-          for (const box of rects) {
-            if (insideRoundedRect(x, y, box.x, box.y, sq, sq, sqRadius)) {
-              col = box.color;
-              break;
+          if (
+            insideRoundedRect(u, v, 6.5, 7.0, 3.8, 18.0, 1.1) ||
+            insideRoundedRect(u, v, 12.1, 8.5, 3.8, 16.5, 1.1)
+          ) {
+            col = fg;
+          } else {
+            const dx = u - 17.8;
+            const dy = v - 25.0;
+            const ru = dx * cos12 + dy * sin12 + 17.8;
+            const rv = -dx * sin12 + dy * cos12 + 25.0;
+            if (insideRoundedRect(ru, rv, 17.8, 8.5, 3.8, 16.5, 1.1)) {
+              col = accent;
             }
           }
           rSum += col[0];
@@ -378,6 +407,7 @@ console.log('Building Learn Android Companion APK (Samsung Galaxy A14 5G)...');
 fs.rmSync(BUILD_DIR, { recursive: true, force: true });
 fs.mkdirSync(BUILD_DIR, { recursive: true });
 fs.mkdirSync(DIST_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(OUT_APK), { recursive: true });
 
 // 1. Generate legacy launcher PNGs (mdpi..xxxhdpi)
 const genResDir = path.join(BUILD_DIR, 'generated-res');
@@ -421,9 +451,9 @@ runTool(
     '--target-sdk-version',
     '36',
     '--version-code',
-    '1',
+    String(APP_VERSION_CODE),
     '--version-name',
-    '1.0.0',
+    APP_VERSION_NAME,
     '--auto-add-overlay',
     resZip,
     genResZip,
@@ -544,4 +574,4 @@ runTool(TOOLS.apksigner, ['verify', '--verbose', OUT_APK], 'apksigner verify');
 
 const stat = fs.statSync(OUT_APK);
 const kb = (stat.size / 1024).toFixed(1);
-console.log(`Built & verified ${OUT_APK} (${kb} KB) in ${((Date.now() - t0) / 1000).toFixed(2)}s`);
+console.log(`Built & verified ${OUT_APK} v${APP_VERSION_NAME} (code ${APP_VERSION_CODE}, ${kb} KB) in ${((Date.now() - t0) / 1000).toFixed(2)}s`);

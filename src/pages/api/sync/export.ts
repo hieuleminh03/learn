@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Disposition': `attachment; filename="learn-backup-${today()}.json"`,
+      'Content-Disposition': `attachment; filename="lib-backup-${today()}.json"`,
     },
   });
 };

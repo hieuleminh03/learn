@@ -1,0 +1,2 @@
+globalThis.process = globalThis.process || { env: { NODE_ENV: "production" } };
+import{a as r,c as e}from"./chunk-O4PMIAAW.js";import"./chunk-APYCHESH.js";import"./chunk-2P4IB2QY.js";import"./chunk-32ONO3BE.js";var i=import.meta.url?new URL(import.meta.url):void 0;typeof window>"u"&&typeof self<"u"&&(self.onmessage=async a=>{if(a.data.command===r.Subset){let t=await e(a.data.arrayBuffer,a.data.codePoints);self.postMessage(t,{transfer:[t]})}});export{i as WorkerUrl};

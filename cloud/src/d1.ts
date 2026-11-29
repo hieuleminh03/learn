@@ -216,6 +216,25 @@ export async function upsertNote(
   return { note: await createNote(env, key, body, page, rev), created: true };
 }
 
+/** Appends a block cleanly to an existing `(doc_key, page)` note, or creates a new note if none exists. */
+export async function appendNote(
+  env: Env,
+  key: string,
+  addition: string,
+  page: number | null,
+): Promise<{ note: Note; created: boolean }> {
+  const existing = await env.USER_DB.prepare('SELECT * FROM notes WHERE doc_key = ? AND page IS ? ORDER BY id LIMIT 1')
+    .bind(key, page)
+    .first<NoteRowDb>();
+  const cleanAdd = addition.trim();
+  if (!existing) {
+    return { note: await createNote(env, key, cleanAdd, page, null), created: true };
+  }
+  const nextBody = existing.body.trim() ? `${existing.body.replace(/\s+$/, '')}\n\n${cleanAdd}` : cleanAdd;
+  const updated = await updateNote(env, existing.id, nextBody, null);
+  return { note: updated ?? toNote({ ...existing, body: nextBody, updated_at: nowIso() }), created: false };
+}
+
 export async function deleteNote(env: Env, id: number): Promise<boolean> {
   const r = await env.USER_DB.prepare('DELETE FROM notes WHERE id = ?').bind(id).run();
   const ok = (r.meta.changes ?? 0) > 0;
@@ -800,9 +819,9 @@ export async function listCards(env: Env, opts: { due?: boolean; docKey?: string
   return results.map(toCard);
 }
 
-export async function countDueCards(env: Env, now = new Date()): Promise<number> {
-  const r = await env.USER_DB.prepare('SELECT count(*) AS n FROM cards WHERE due_at <= ?').bind(now.toISOString()).first<{ n: number }>();
-  return Number(r?.n ?? 0);
+export async function countDueCards(_env: Env, _now = new Date()): Promise<number> {
+  // Flashcards removed from active UI; keep `cards` table intact without leaking due counts.
+  return 0;
 }
 
 export async function countCards(env: Env): Promise<number> {
@@ -856,6 +875,49 @@ export async function updateCard(
     .bind(docKey, front, back, sched.ease, sched.intervalDays, sched.reps, sched.lapses, sched.dueAt, sched.lastReviewedAt, now.toISOString(), id)
     .run();
   return getCard(env, id);
+}
+
+export async function createCardsBatch(
+  env: Env,
+  items: { id?: string; docKey?: string | null; front: string; back: string; dueAt?: string }[],
+): Promise<Card[]> {
+  if (!items.length) return [];
+  const t = nowIso();
+  const stmts: D1PreparedStatement[] = [];
+  const created: Card[] = [];
+
+  for (const input of items) {
+    const id = input.id?.trim() || crypto.randomUUID();
+    const dueAt = input.dueAt ?? t;
+    const front = input.front.trim();
+    const back = input.back.trim();
+    const docKey = input.docKey ?? null;
+    stmts.push(
+      env.USER_DB.prepare(
+        `INSERT INTO cards (id, doc_key, front, back, ease, interval_days, reps, lapses, due_at, last_reviewed_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 0, 0, 0, ?, NULL, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET doc_key = excluded.doc_key, front = excluded.front, back = excluded.back, updated_at = excluded.updated_at`,
+      ).bind(id, docKey, front, back, START_EASE, dueAt, t, t),
+    );
+    stmts.push(env.USER_DB.prepare("DELETE FROM sync_tombstones WHERE entity = 'cards' AND entity_id = ?").bind(id));
+    created.push({
+      id,
+      docKey,
+      front,
+      back,
+      ease: START_EASE,
+      intervalDays: 0,
+      reps: 0,
+      lapses: 0,
+      dueAt,
+      lastReviewedAt: null,
+      createdAt: t,
+      updatedAt: t,
+    });
+  }
+
+  await env.USER_DB.batch(stmts);
+  return created;
 }
 
 export async function deleteCard(env: Env, id: string): Promise<boolean> {
@@ -1637,15 +1699,13 @@ export async function getNotesRows(env: Env, catalog: CatalogData, limit = 500, 
 }
 
 export async function getDeskData(env: Env, catalog: CatalogData, ctx?: ExecutionContext): Promise<DeskData> {
-  const [progList, pracMap, reviewDue, activity, bookmarks, goals, dueCardsCount, totalCardsCount, highlightsCount] = await Promise.all([
+  const [progList, pracMap, reviewDue, activity, bookmarks, goals, highlightsCount] = await Promise.all([
     allProgress(env),
     allPractice(env),
     duePractice(env, catalog),
-    recentActivity(env, 182),
+    recentActivity(env, 371),
     getBookmarksRows(env, catalog, 6, ctx),
     getGoalsSummary(env),
-    countDueCards(env),
-    countCards(env),
     countHighlights(env),
   ]);
 
@@ -1679,8 +1739,784 @@ export async function getDeskData(env: Env, catalog: CatalogData, ctx?: Executio
     streakDays: goals.streakDays,
     longestStreak: goals.longestStreak,
     queue,
-    dueCardsCount,
-    totalCardsCount,
+    dueCardsCount: 0,
+    totalCardsCount: 0,
     highlightsCount,
   };
+}
+
+// ---------- AI Study Buddy Persistent Threads & Messages ----------
+
+export interface AiToolTraceEntry {
+  id: string;
+  name: string;
+  label: string;
+  count: number;
+  summary: string;
+}
+
+export interface AiCitationItem {
+  index: number;
+  sourceId: string;
+  sourceTitle: string;
+  title: string;
+  heading?: string;
+  page?: number;
+  href: string;
+  external?: boolean;
+}
+
+export interface AiThread {
+  id: string;
+  title: string;
+  scopeType: string;
+  scopeKey: string | null;
+  model: string | null;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiMessage {
+  id: string;
+  threadId: string;
+  role: 'user' | 'assistant';
+  content: string;
+  model: string | null;
+  mode: string | null;
+  toolTrace: AiToolTraceEntry[];
+  citations: AiCitationItem[];
+  createdAt: string;
+}
+
+interface AiThreadRowDb {
+  id: string;
+  title: string;
+  scope_type: string;
+  scope_key: string | null;
+  model: string | null;
+  pinned: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface AiMessageRowDb {
+  id: string;
+  thread_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  model: string | null;
+  mode: string | null;
+  tool_trace: string | null;
+  citations: string | null;
+  created_at: string;
+}
+
+const toAiThread = (r: AiThreadRowDb): AiThread => ({
+  id: r.id,
+  title: r.title,
+  scopeType: r.scope_type,
+  scopeKey: r.scope_key,
+  model: r.model,
+  pinned: Boolean(r.pinned),
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+function safeJsonArray<T>(raw: string | null): T[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const toAiMessage = (r: AiMessageRowDb): AiMessage => ({
+  id: r.id,
+  threadId: r.thread_id,
+  role: r.role,
+  content: r.content,
+  model: r.model,
+  mode: r.mode,
+  toolTrace: safeJsonArray<AiToolTraceEntry>(r.tool_trace),
+  citations: safeJsonArray<AiCitationItem>(r.citations),
+  createdAt: r.created_at,
+});
+
+let aiTablesReady = false;
+
+export interface AiTaskFile {
+  id: string;
+  threadId: string;
+  path: string;
+  language: string;
+  content: string;
+  source: 'agent' | 'user' | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface AiTaskFileRowDb {
+  id: string;
+  thread_id: string;
+  path: string;
+  language: string;
+  content: string;
+  source: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const toAiTaskFile = (r: AiTaskFileRowDb): AiTaskFile => ({
+  id: r.id,
+  threadId: r.thread_id,
+  path: r.path,
+  language: r.language,
+  content: r.content,
+  source: r.source,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+export async function ensureAiTables(env: Env): Promise<void> {
+  if (aiTablesReady) return;
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS ai_threads (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        scope_type TEXT NOT NULL DEFAULT 'library',
+        scope_key TEXT,
+        model TEXT,
+        pinned INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS ai_threads_updated ON ai_threads (pinned DESC, updated_at DESC)'),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS ai_threads_scope ON ai_threads (scope_key, updated_at DESC)'),
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS ai_messages (
+        id TEXT PRIMARY KEY,
+        thread_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+        content TEXT NOT NULL,
+        model TEXT,
+        mode TEXT,
+        tool_trace TEXT,
+        citations TEXT,
+        created_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS ai_messages_thread ON ai_messages (thread_id, created_at ASC)'),
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS ai_task_files (
+        id TEXT PRIMARY KEY,
+        thread_id TEXT NOT NULL,
+        path TEXT NOT NULL,
+        language TEXT NOT NULL DEFAULT 'text',
+        content TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'agent',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS ai_task_files_thread_path ON ai_task_files (thread_id, path)'),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS ai_task_files_thread ON ai_task_files (thread_id, updated_at DESC)'),
+  ]);
+  aiTablesReady = true;
+}
+
+export async function listAiTaskFiles(env: Env, threadId: string): Promise<AiTaskFile[]> {
+  await ensureAiTables(env);
+  const res = await env.USER_DB.prepare('SELECT * FROM ai_task_files WHERE thread_id = ? ORDER BY updated_at DESC LIMIT 60')
+    .bind(threadId)
+    .all<AiTaskFileRowDb>();
+  return res.results.map(toAiTaskFile);
+}
+
+export async function upsertAiTaskFile(
+  env: Env,
+  input: { threadId: string; path: string; language?: string; content: string; source?: 'agent' | 'user' },
+): Promise<AiTaskFile> {
+  await ensureAiTables(env);
+  const cleanPath = input.path.trim().replace(/^\/+/, '').replace(/\\/g, '/').slice(0, 180) || 'untitled.txt';
+  const ext = cleanPath.split('.').pop()?.toLowerCase() ?? '';
+  const inferredLang =
+    input.language?.trim() ||
+    ({
+      py: 'python',
+      cpp: 'cpp',
+      cc: 'cpp',
+      h: 'cpp',
+      hpp: 'cpp',
+      java: 'java',
+      ts: 'typescript',
+      tsx: 'typescript',
+      js: 'javascript',
+      html: 'html',
+      css: 'css',
+      json: 'json',
+      sql: 'sql',
+      md: 'markdown',
+      svg: 'svg',
+      sh: 'bash',
+    }[ext] ??
+      'text');
+  const source = input.source === 'user' ? 'user' : 'agent';
+  const now = nowIso();
+  const existing = await env.USER_DB.prepare('SELECT * FROM ai_task_files WHERE thread_id = ? AND path = ?')
+    .bind(input.threadId, cleanPath)
+    .first<AiTaskFileRowDb>();
+
+  if (existing) {
+    await env.USER_DB.prepare('UPDATE ai_task_files SET language = ?, content = ?, source = ?, updated_at = ? WHERE id = ?')
+      .bind(inferredLang, input.content, source, now, existing.id)
+      .run();
+    return {
+      id: existing.id,
+      threadId: input.threadId,
+      path: cleanPath,
+      language: inferredLang,
+      content: input.content,
+      source,
+      createdAt: existing.created_at,
+      updatedAt: now,
+    };
+  }
+
+  const id = crypto.randomUUID();
+  await env.USER_DB.prepare(
+    'INSERT INTO ai_task_files (id, thread_id, path, language, content, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+  )
+    .bind(id, input.threadId, cleanPath, inferredLang, input.content, source, now, now)
+    .run();
+  return {
+    id,
+    threadId: input.threadId,
+    path: cleanPath,
+    language: inferredLang,
+    content: input.content,
+    source,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export async function deleteAiTaskFile(env: Env, id: string): Promise<boolean> {
+  await ensureAiTables(env);
+  const res = await env.USER_DB.prepare('DELETE FROM ai_task_files WHERE id = ?').bind(id).run();
+  return (res.meta.changes ?? 0) > 0;
+}
+
+export async function listAiThreads(env: Env, opts: { scopeKey?: string; limit?: number } = {}): Promise<AiThread[]> {
+  await ensureAiTables(env);
+  const limit = Math.min(100, Math.max(1, opts.limit ?? 40));
+  const res = opts.scopeKey
+    ? await env.USER_DB.prepare('SELECT * FROM ai_threads WHERE scope_key = ? ORDER BY pinned DESC, updated_at DESC LIMIT ?')
+        .bind(opts.scopeKey, limit)
+        .all<AiThreadRowDb>()
+    : await env.USER_DB.prepare('SELECT * FROM ai_threads ORDER BY pinned DESC, updated_at DESC LIMIT ?').bind(limit).all<AiThreadRowDb>();
+  return res.results.map(toAiThread);
+}
+
+export async function getAiThreadWithMessages(
+  env: Env,
+  id: string,
+): Promise<{ thread: AiThread; messages: AiMessage[]; files: AiTaskFile[] } | null> {
+  await ensureAiTables(env);
+  const [tRow, mRes, fRes] = await Promise.all([
+    env.USER_DB.prepare('SELECT * FROM ai_threads WHERE id = ?').bind(id).first<AiThreadRowDb>(),
+    env.USER_DB.prepare('SELECT * FROM ai_messages WHERE thread_id = ? ORDER BY created_at ASC LIMIT 200').bind(id).all<AiMessageRowDb>(),
+    env.USER_DB.prepare('SELECT * FROM ai_task_files WHERE thread_id = ? ORDER BY updated_at DESC LIMIT 60').bind(id).all<AiTaskFileRowDb>(),
+  ]);
+  if (!tRow) return null;
+  return {
+    thread: toAiThread(tRow),
+    messages: mRes.results.map(toAiMessage),
+    files: fRes.results.map(toAiTaskFile),
+  };
+}
+
+export async function createAiThread(
+  env: Env,
+  input: { id?: string; title?: string; scopeType?: string; scopeKey?: string | null; model?: string | null },
+): Promise<AiThread> {
+  await ensureAiTables(env);
+  const id = input.id?.trim() || crypto.randomUUID();
+  const t = nowIso();
+  const title = (input.title?.trim() || 'New conversation').slice(0, 140);
+  const scopeType = (input.scopeType?.trim() || 'library').slice(0, 40);
+  const scopeKey = input.scopeKey?.trim() || null;
+  const model = input.model?.trim() || null;
+  await env.USER_DB.prepare(
+    'INSERT INTO ai_threads (id, title, scope_type, scope_key, model, pinned, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
+  )
+    .bind(id, title, scopeType, scopeKey, model, t, t)
+    .run();
+  return { id, title, scopeType, scopeKey, model, pinned: false, createdAt: t, updatedAt: t };
+}
+
+export async function updateAiThread(
+  env: Env,
+  id: string,
+  patch: { title?: string; pinned?: boolean; model?: string | null },
+): Promise<AiThread | null> {
+  await ensureAiTables(env);
+  const cur = await env.USER_DB.prepare('SELECT * FROM ai_threads WHERE id = ?').bind(id).first<AiThreadRowDb>();
+  if (!cur) return null;
+  const title = patch.title !== undefined ? patch.title.trim().slice(0, 140) || cur.title : cur.title;
+  const pinned = patch.pinned !== undefined ? (patch.pinned ? 1 : 0) : cur.pinned;
+  const model = patch.model !== undefined ? patch.model : cur.model;
+  const updatedAt = nowIso();
+  await env.USER_DB.prepare('UPDATE ai_threads SET title = ?, pinned = ?, model = ?, updated_at = ? WHERE id = ?')
+    .bind(title, pinned, model, updatedAt, id)
+    .run();
+  return toAiThread({ ...cur, title, pinned, model, updated_at: updatedAt });
+}
+
+export async function deleteAiThread(env: Env, id: string): Promise<boolean> {
+  await ensureAiTables(env);
+  const [, , res] = await env.USER_DB.batch([
+    env.USER_DB.prepare('DELETE FROM ai_task_files WHERE thread_id = ?').bind(id),
+    env.USER_DB.prepare('DELETE FROM ai_messages WHERE thread_id = ?').bind(id),
+    env.USER_DB.prepare('DELETE FROM ai_threads WHERE id = ?').bind(id),
+  ]);
+  return (res?.meta.changes ?? 0) > 0;
+}
+
+export async function appendAiMessage(
+  env: Env,
+  input: {
+    id?: string;
+    threadId: string;
+    role: 'user' | 'assistant';
+    content: string;
+    model?: string | null;
+    mode?: string | null;
+    toolTrace?: AiToolTraceEntry[];
+    citations?: AiCitationItem[];
+  },
+): Promise<AiMessage> {
+  await ensureAiTables(env);
+  const id = input.id?.trim() || crypto.randomUUID();
+  const createdAt = nowIso();
+  const toolTraceJson = input.toolTrace?.length ? JSON.stringify(input.toolTrace) : null;
+  const citationsJson = input.citations?.length ? JSON.stringify(input.citations) : null;
+
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      'INSERT INTO ai_messages (id, thread_id, role, content, model, mode, tool_trace, citations, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(id, input.threadId, input.role, input.content, input.model ?? null, input.mode ?? null, toolTraceJson, citationsJson, createdAt),
+    env.USER_DB.prepare('UPDATE ai_threads SET updated_at = ?, model = coalesce(?, model) WHERE id = ?').bind(
+      createdAt,
+      input.model ?? null,
+      input.threadId,
+    ),
+  ]);
+
+  return {
+    id,
+    threadId: input.threadId,
+    role: input.role,
+    content: input.content,
+    model: input.model ?? null,
+    mode: input.mode ?? null,
+    toolTrace: input.toolTrace ?? [],
+    citations: input.citations ?? [],
+    createdAt,
+  };
+}
+
+// ---------- DSA Progress, Submissions & Problem Blind Rubric Grades ----------
+
+export interface DsaProgressRow {
+  problemId: string;
+  status: 'solved' | 'attempted' | string;
+  bestLang: string | null;
+  bestRuntimeMs: number | null;
+  bestMemoryKb: number | null;
+  solvedAt: string | null;
+  updatedAt: string;
+}
+
+export interface DsaSubmissionRow {
+  id: string;
+  problemId: string;
+  language: string;
+  code: string;
+  verdict: string;
+  passedCount: number;
+  totalCount: number;
+  runtimeMs: number | null;
+  memoryKb: number | null;
+  createdAt: string;
+}
+
+export interface ProblemGradeRow {
+  id: string;
+  problemId: string;
+  kind: 'design' | 'dsa' | string;
+  score: number;
+  report: Record<string, unknown>;
+  createdAt: string;
+}
+
+let dsaTablesReady = false;
+
+export async function ensureDsaAndGradeTables(env: Env): Promise<void> {
+  if (dsaTablesReady) return;
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS dsa_progress (
+        problem_id TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        best_lang TEXT,
+        best_runtime_ms INTEGER,
+        best_memory_kb INTEGER,
+        solved_at TEXT,
+        updated_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS dsa_submissions (
+        id TEXT PRIMARY KEY,
+        problem_id TEXT NOT NULL,
+        language TEXT NOT NULL,
+        code TEXT NOT NULL,
+        verdict TEXT NOT NULL,
+        passed_count INTEGER NOT NULL,
+        total_count INTEGER NOT NULL,
+        runtime_ms INTEGER,
+        memory_kb INTEGER,
+        created_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS dsa_submissions_problem ON dsa_submissions (problem_id, created_at DESC)'),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS dsa_submissions_problem_lang ON dsa_submissions (problem_id, language, created_at DESC)'),
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS problem_grades (
+        id TEXT PRIMARY KEY,
+        problem_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        report_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS problem_grades_problem ON problem_grades (problem_id, kind, created_at DESC)'),
+  ]);
+  dsaTablesReady = true;
+}
+
+export async function listDsaProgress(env: Env): Promise<Map<string, DsaProgressRow>> {
+  await ensureDsaAndGradeTables(env);
+  const { results } = await env.USER_DB.prepare('SELECT * FROM dsa_progress').all<{
+    problem_id: string;
+    status: string;
+    best_lang: string | null;
+    best_runtime_ms: number | null;
+    best_memory_kb: number | null;
+    solved_at: string | null;
+    updated_at: string;
+  }>();
+  const map = new Map<string, DsaProgressRow>();
+  for (const r of results) {
+    map.set(r.problem_id, {
+      problemId: r.problem_id,
+      status: r.status,
+      bestLang: r.best_lang,
+      bestRuntimeMs: r.best_runtime_ms,
+      bestMemoryKb: r.best_memory_kb,
+      solvedAt: r.solved_at,
+      updatedAt: r.updated_at,
+    });
+  }
+  return map;
+}
+
+export async function getLatestDsaCodeByLang(env: Env, problemId: string): Promise<Record<string, string>> {
+  await ensureDsaAndGradeTables(env);
+  const { results } = await env.USER_DB.prepare(
+    'SELECT language, code FROM dsa_submissions WHERE problem_id = ? ORDER BY created_at DESC LIMIT 30',
+  )
+    .bind(problemId)
+    .all<{ language: string; code: string }>();
+  const out: Record<string, string> = {};
+  for (const r of results) {
+    if (!out[r.language]) out[r.language] = r.code;
+  }
+  return out;
+}
+
+export async function listDsaSubmissions(env: Env, problemId: string, limit = 15): Promise<DsaSubmissionRow[]> {
+  await ensureDsaAndGradeTables(env);
+  const { results } = await env.USER_DB.prepare(
+    'SELECT * FROM dsa_submissions WHERE problem_id = ? ORDER BY created_at DESC LIMIT ?',
+  )
+    .bind(problemId, Math.min(50, Math.max(1, limit)))
+    .all<{
+      id: string;
+      problem_id: string;
+      language: string;
+      code: string;
+      verdict: string;
+      passed_count: number;
+      total_count: number;
+      runtime_ms: number | null;
+      memory_kb: number | null;
+      created_at: string;
+    }>();
+  return results.map((r) => ({
+    id: r.id,
+    problemId: r.problem_id,
+    language: r.language,
+    code: r.code,
+    verdict: r.verdict,
+    passedCount: r.passed_count,
+    totalCount: r.total_count,
+    runtimeMs: r.runtime_ms,
+    memoryKb: r.memory_kb,
+    createdAt: r.created_at,
+  }));
+}
+
+export async function recordDsaSubmission(
+  env: Env,
+  input: {
+    problemId: string;
+    language: string;
+    code: string;
+    verdict: string;
+    passedCount: number;
+    totalCount: number;
+    runtimeMs: number | null;
+    memoryKb: number | null;
+  },
+): Promise<{ submission: DsaSubmissionRow; progress: DsaProgressRow }> {
+  await ensureDsaAndGradeTables(env);
+  const id = crypto.randomUUID();
+  const now = nowIso();
+  const accepted = input.verdict === 'Accepted';
+
+  const cur = await env.USER_DB.prepare('SELECT * FROM dsa_progress WHERE problem_id = ?')
+    .bind(input.problemId)
+    .first<{
+      problem_id: string;
+      status: string;
+      best_lang: string | null;
+      best_runtime_ms: number | null;
+      best_memory_kb: number | null;
+      solved_at: string | null;
+      updated_at: string;
+    }>();
+
+  const nextStatus = accepted || cur?.status === 'solved' ? 'solved' : 'attempted';
+  const solvedAt = cur?.solved_at ?? (accepted ? now : null);
+  let bestLang = cur?.best_lang ?? null;
+  let bestRuntimeMs = cur?.best_runtime_ms ?? null;
+  let bestMemoryKb = cur?.best_memory_kb ?? null;
+
+  if (accepted) {
+    const isFaster =
+      bestRuntimeMs === null ||
+      (input.runtimeMs !== null && input.runtimeMs < bestRuntimeMs);
+    if (isFaster || !bestLang) {
+      bestLang = input.language;
+      if (input.runtimeMs !== null) bestRuntimeMs = input.runtimeMs;
+      if (input.memoryKb !== null) bestMemoryKb = input.memoryKb;
+    }
+  }
+
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      'INSERT INTO dsa_submissions (id, problem_id, language, code, verdict, passed_count, total_count, runtime_ms, memory_kb, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(
+      id,
+      input.problemId,
+      input.language,
+      input.code,
+      input.verdict,
+      input.passedCount,
+      input.totalCount,
+      input.runtimeMs,
+      input.memoryKb,
+      now,
+    ),
+    env.USER_DB.prepare(
+      `INSERT INTO dsa_progress (problem_id, status, best_lang, best_runtime_ms, best_memory_kb, solved_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (problem_id) DO UPDATE SET
+         status = excluded.status,
+         best_lang = excluded.best_lang,
+         best_runtime_ms = excluded.best_runtime_ms,
+         best_memory_kb = excluded.best_memory_kb,
+         solved_at = excluded.solved_at,
+         updated_at = excluded.updated_at`,
+    ).bind(input.problemId, nextStatus, bestLang, bestRuntimeMs, bestMemoryKb, solvedAt, now),
+  ]);
+
+  return {
+    submission: {
+      id,
+      problemId: input.problemId,
+      language: input.language,
+      code: input.code,
+      verdict: input.verdict,
+      passedCount: input.passedCount,
+      totalCount: input.totalCount,
+      runtimeMs: input.runtimeMs,
+      memoryKb: input.memoryKb,
+      createdAt: now,
+    },
+    progress: {
+      problemId: input.problemId,
+      status: nextStatus,
+      bestLang,
+      bestRuntimeMs,
+      bestMemoryKb,
+      solvedAt,
+      updatedAt: now,
+    },
+  };
+}
+
+export async function saveProblemGrade(
+  env: Env,
+  input: { problemId: string; kind: 'design' | 'dsa'; score: number; report: Record<string, unknown> },
+): Promise<ProblemGradeRow> {
+  await ensureDsaAndGradeTables(env);
+  const id = crypto.randomUUID();
+  const now = nowIso();
+  const score = Math.max(0, Math.min(100, Math.round(input.score)));
+  await env.USER_DB.prepare(
+    'INSERT INTO problem_grades (id, problem_id, kind, score, report_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  )
+    .bind(id, input.problemId, input.kind, score, JSON.stringify(input.report), now)
+    .run();
+  return { id, problemId: input.problemId, kind: input.kind, score, report: input.report, createdAt: now };
+}
+
+export async function getLatestProblemGrade(
+  env: Env,
+  problemId: string,
+  kind?: string,
+): Promise<ProblemGradeRow | null> {
+  await ensureDsaAndGradeTables(env);
+  const row = kind
+    ? await env.USER_DB.prepare('SELECT * FROM problem_grades WHERE problem_id = ? AND kind = ? ORDER BY created_at DESC LIMIT 1')
+        .bind(problemId, kind)
+        .first<{ id: string; problem_id: string; kind: string; score: number; report_json: string; created_at: string }>()
+    : await env.USER_DB.prepare('SELECT * FROM problem_grades WHERE problem_id = ? ORDER BY created_at DESC LIMIT 1')
+        .bind(problemId)
+        .first<{ id: string; problem_id: string; kind: string; score: number; report_json: string; created_at: string }>();
+  if (!row) return null;
+  let report: Record<string, unknown> = {};
+  try {
+    report = JSON.parse(row.report_json) as Record<string, unknown>;
+  } catch {}
+  return {
+    id: row.id,
+    problemId: row.problem_id,
+    kind: row.kind,
+    score: row.score,
+    report,
+    createdAt: row.created_at,
+  };
+}
+
+// ---------- The Daily Bugle (10-Day Rolling Editions) ----------
+
+export interface BugleEditionDbRow {
+  edition_date: string;
+  status: string;
+  edition_json: string;
+  item_count: number;
+  sources_meta: string;
+  created_at: string;
+  updated_at: string;
+}
+
+let bugleTablesReady = false;
+
+export async function ensureBugleTables(env: Env): Promise<void> {
+  if (bugleTablesReady) return;
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS bugle_editions (
+        edition_date TEXT PRIMARY KEY,
+        status TEXT NOT NULL DEFAULT 'ready',
+        edition_json TEXT NOT NULL,
+        item_count INTEGER NOT NULL DEFAULT 0,
+        sources_meta TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+    ),
+    env.USER_DB.prepare('CREATE INDEX IF NOT EXISTS bugle_editions_date ON bugle_editions (edition_date DESC)'),
+  ]);
+  bugleTablesReady = true;
+}
+
+export async function pruneExpiredBugleEditions(env: Env): Promise<number> {
+  await ensureBugleTables(env);
+  const res = await env.USER_DB.prepare(
+    "DELETE FROM bugle_editions WHERE edition_date < date('now', '+7 hours', '-9 days')",
+  ).run();
+  return Number(res.meta.changes ?? 0);
+}
+
+export async function saveBugleEditionRow(
+  env: Env,
+  input: {
+    editionDate: string;
+    status?: string;
+    editionJson: string;
+    itemCount: number;
+    sourcesMeta: string;
+  },
+): Promise<void> {
+  await ensureBugleTables(env);
+  const now = nowIso();
+  await env.USER_DB.batch([
+    env.USER_DB.prepare(
+      `INSERT INTO bugle_editions (edition_date, status, edition_json, item_count, sources_meta, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (edition_date) DO UPDATE SET
+         status = excluded.status,
+         edition_json = excluded.edition_json,
+         item_count = excluded.item_count,
+         sources_meta = excluded.sources_meta,
+         updated_at = excluded.updated_at`,
+    ).bind(
+      input.editionDate,
+      input.status ?? 'ready',
+      input.editionJson,
+      input.itemCount,
+      input.sourcesMeta,
+      now,
+      now,
+    ),
+    env.USER_DB.prepare("DELETE FROM bugle_editions WHERE edition_date < date('now', '+7 hours', '-9 days')"),
+  ]);
+}
+
+export async function getBugleEditionRow(env: Env, editionDate?: string | null): Promise<BugleEditionDbRow | null> {
+  await pruneExpiredBugleEditions(env);
+  if (editionDate && /^\d{4}-\d{2}-\d{2}$/.test(editionDate)) {
+    return env.USER_DB.prepare('SELECT * FROM bugle_editions WHERE edition_date = ?')
+      .bind(editionDate)
+      .first<BugleEditionDbRow>();
+  }
+  return env.USER_DB.prepare('SELECT * FROM bugle_editions ORDER BY edition_date DESC LIMIT 1').first<BugleEditionDbRow>();
+}
+
+export async function listBugleArchiveRows(env: Env): Promise<BugleEditionDbRow[]> {
+  await pruneExpiredBugleEditions(env);
+  const { results } = await env.USER_DB.prepare(
+    'SELECT * FROM bugle_editions ORDER BY edition_date DESC LIMIT 10',
+  ).all<BugleEditionDbRow>();
+  return results;
 }

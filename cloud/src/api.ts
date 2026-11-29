@@ -12,8 +12,10 @@ import {
   addActivity,
   addBookmark,
   addToQueue,
+  appendNote,
   countDueCards,
   createCard,
+  createCardsBatch,
   createHighlight,
   DAILY_GOAL_KEY,
   deleteBookmark,
@@ -70,6 +72,26 @@ import {
   splitDocPath,
 } from './r2';
 import { CLOUD_SEARCH_KINDS, cloudSearch, type CloudSearchKind } from './search';
+import { handleReleasesDownload, handleReleasesLatest } from './releases';
+import {
+  handleAiChat,
+  handleAiConfig,
+  handleAiStatus,
+  handleAiTaskFiles,
+  handleAiThreadById,
+  handleAiThreads,
+  handleAiTranslate,
+} from './ai';
+import { isSupportedCodeLang, MAX_CODE_BYTES, MAX_STDIN_BYTES, runCode } from './code-runner';
+import {
+  handleDsaProblem,
+  handleDsaProblems,
+  handleDsaRun,
+  handleDsaSubmit,
+  handleProblemsGrade,
+} from './dsa';
+import { handleBugleGet, handleBugleRefresh } from './bugle';
+import { handleLinkPreview } from './preview';
 
 const APP_VERSION = '0.1.0';
 const STATUSES: ProgressStatus[] = ['none', 'reading', 'done'];
@@ -407,7 +429,7 @@ export async function handleApiRequest(
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        'Content-Disposition': `attachment; filename="learn-backup-${today()}.json"`,
+        'Content-Disposition': `attachment; filename="lib-backup-${today()}.json"`,
       },
     });
   }
@@ -472,6 +494,10 @@ export async function handleApiRequest(
       if (typeof b.body !== 'string' || b.body.length > MAX_BODY) return fail(400, 'body must be a string');
       if (b.page !== undefined && b.page !== null && !(isInt(b.page) && b.page >= 1)) return fail(400, 'page must be a positive integer');
       if (badRev(b.rev)) return fail(400, 'rev must be a number');
+      if (b.append === true) {
+        const { note, created } = await appendNote(env, b.docKey, b.body, (b.page as number | null | undefined) ?? null);
+        return json(note, created ? 201 : 200);
+      }
       const { note, created } = await upsertNote(
         env,
         b.docKey,
@@ -726,6 +752,26 @@ export async function handleApiRequest(
     if (method === 'POST') {
       const b = await readJson(request);
       if (b instanceof Response) return b;
+      if (Array.isArray(b.cards)) {
+        if (b.cards.length === 0 || b.cards.length > 50) return fail(400, 'cards batch must contain 1 to 50 items');
+        const cleaned: { id?: string; docKey?: string | null; front: string; back: string; dueAt?: string }[] = [];
+        for (const rawItem of b.cards) {
+          if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) return fail(400, 'each card must be an object');
+          const item = rawItem as Record<string, unknown>;
+          if (item.docKey !== undefined && item.docKey !== null && !isDocKey(item.docKey)) return fail(400, 'invalid docKey');
+          if (typeof item.front !== 'string' || !item.front.trim() || item.front.length > MAX_CARD_TEXT) return fail(400, 'front must be a non-empty string');
+          if (typeof item.back !== 'string' || !item.back.trim() || item.back.length > MAX_CARD_TEXT) return fail(400, 'back must be a non-empty string');
+          cleaned.push({
+            id: typeof item.id === 'string' && item.id.length <= 128 ? item.id : undefined,
+            docKey: (item.docKey as string | null | undefined) ?? null,
+            front: item.front.trim(),
+            back: item.back.trim(),
+            dueAt: typeof item.dueAt === 'string' ? item.dueAt : undefined,
+          });
+        }
+        const created = await createCardsBatch(env, cleaned);
+        return json({ ok: true, created }, 201);
+      }
       if (b.docKey !== undefined && b.docKey !== null && !isDocKey(b.docKey)) return fail(400, 'invalid docKey');
       if (typeof b.front !== 'string' || !b.front.trim() || b.front.length > MAX_CARD_TEXT) return fail(400, 'front must be a non-empty string');
       if (typeof b.back !== 'string' || !b.back.trim() || b.back.length > MAX_CARD_TEXT) return fail(400, 'back must be a non-empty string');
@@ -792,19 +838,18 @@ export async function handleApiRequest(
   if (pathname === '/api/quick') {
     if (method !== 'GET') return fail(405, 'method not allowed');
     const catalog = await getCatalog(env, ctx);
-    const [recent, bookmarks, queue, dueCards, dueProbs] = await Promise.all([
+    const [recent, bookmarks, queue, dueProbs] = await Promise.all([
       getContinueItems(env, catalog, 5, ctx),
       getBookmarksRows(env, catalog, 5, ctx),
       getQueueRows(env, catalog, ctx),
-      countDueCards(env),
       duePractice(env, catalog),
     ]);
     return json({
       recent,
       bookmarks,
       queue: queue.slice(0, 5),
-      dueCount: dueCards + dueProbs.length,
-      dueCardsCount: dueCards,
+      dueCount: dueProbs.length,
+      dueCardsCount: 0,
       dueProblemsCount: dueProbs.length,
     });
   }
@@ -843,8 +888,9 @@ export async function handleApiRequest(
     return children ? json({ source, node: node ?? null, children }) : fail(404, 'unknown node');
   }
 
-  // ---- /api/preview ----
+  // ---- /api/preview (GET = SSRF-safe external link reader preview, POST = lightweight markdown preview) ----
   if (pathname === '/api/preview') {
+    if (method === 'GET') return handleLinkPreview(request, url, env, ctx);
     if (method !== 'POST') return fail(405, 'method not allowed');
     const b = await readJson(request);
     if (b instanceof Response) return b;
@@ -940,6 +986,79 @@ export async function handleApiRequest(
     }
 
     return fail(400, 'docKey or source is required');
+  }
+
+  // ---- /api/code/run (Triple-redundant isolated C++20 / Python 3 / Java 21 sandbox) ----
+  if (pathname === '/api/code/run') {
+    if (method !== 'POST') return fail(405, 'method not allowed');
+    if (!auth.authenticated) return fail(401, 'unauthorized');
+    const b = await readJson(request);
+    if (b instanceof Response) return b;
+    if (!isSupportedCodeLang(b.language)) return fail(400, 'language must be one of cpp, python, java');
+    if (typeof b.code !== 'string' || !b.code.trim()) return fail(400, 'code is required');
+    const enc = new TextEncoder();
+    if (enc.encode(b.code).byteLength > MAX_CODE_BYTES) return fail(400, 'code exceeds 64 KiB limit');
+    const stdin = typeof b.stdin === 'string' ? b.stdin : '';
+    if (enc.encode(stdin).byteLength > MAX_STDIN_BYTES) return fail(400, 'stdin exceeds 128 KiB limit');
+    const res = await runCode({ language: b.language, code: b.code, stdin });
+    return json(res, res.status === 'engine_error' ? 503 : 200);
+  }
+
+  // ---- /api/ai/* (AI Study Buddy: Gemini 4 Agentic Interactions + Task Mode + Workers AI fallback + D1 Threads) ----
+  if (pathname === '/api/ai/status') {
+    return handleAiStatus(request, env, ctx);
+  }
+  if (pathname === '/api/ai/config') {
+    return handleAiConfig(request, env, auth);
+  }
+  if (pathname === '/api/ai/translate') {
+    return handleAiTranslate(request, env);
+  }
+  if (pathname === '/api/ai/chat') {
+    return handleAiChat(request, env, ctx);
+  }
+  if (pathname === '/api/ai/threads') {
+    return handleAiThreads(request, url, env);
+  }
+  if (pathname.startsWith('/api/ai/threads/')) {
+    const id = decodeURIComponent(pathname.slice('/api/ai/threads/'.length));
+    return handleAiThreadById(request, env, id);
+  }
+  if (pathname === '/api/ai/task-files') {
+    return handleAiTaskFiles(request, url, env);
+  }
+
+  // ---- /api/dsa/* & /api/problems/grade (DSA 200-Problem Judge + Strict Blind Rubric Grader) ----
+  if (pathname === '/api/dsa/problems') {
+    return handleDsaProblems(request, env, ctx);
+  }
+  if (pathname === '/api/dsa/problem') {
+    return handleDsaProblem(request, url, env, ctx);
+  }
+  if (pathname === '/api/dsa/run') {
+    return handleDsaRun(request, env, ctx);
+  }
+  if (pathname === '/api/dsa/submit') {
+    return handleDsaSubmit(request, env, ctx);
+  }
+  if (pathname === '/api/problems/grade') {
+    return handleProblemsGrade(request, url, env, ctx);
+  }
+
+  // ---- /api/bugle* (The Daily Bugle 10-Day Rolling Broadsheet) ----
+  if (pathname === '/api/bugle') {
+    return handleBugleGet(request, url, env);
+  }
+  if (pathname === '/api/bugle/refresh') {
+    return handleBugleRefresh(request, env);
+  }
+
+  // ---- /api/releases/* (Desktop & Android auto-update feed via R2) ----
+  if (pathname === '/api/releases/latest') {
+    return handleReleasesLatest(request, env);
+  }
+  if (pathname.startsWith('/api/releases/download/')) {
+    return handleReleasesDownload(request, url, env);
   }
 
   return fail(404, 'unknown API route');

@@ -52,9 +52,9 @@
   justify-content: center;
   gap: 6px;
   flex: none;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 8px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
   border: 1px solid transparent;
   border-radius: var(--r-control);
   background: transparent;
@@ -63,6 +63,7 @@
   line-height: 1;
   transition:
     background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease);
 }
 .pdf-stage .pdfv-toolbar button:hover {
@@ -78,8 +79,8 @@
   padding: 0 !important;
 }
 .pdf-stage .pdfv-toolbar input {
-  height: 28px;
-  padding: 0 8px;
+  height: 30px;
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: var(--r-control);
   background: var(--surface);
@@ -115,8 +116,9 @@
   color: var(--fg-3);
 }
 .pdf-stage .pdfv-fit[aria-pressed='true'] {
-  color: var(--fg);
-  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+  background: var(--accent-weak) !important;
+  border-color: var(--accent-border) !important;
 }
 .pdf-stage .pdfv-find {
   flex: none;
@@ -146,8 +148,9 @@
   border: 1.5px solid currentColor;
 }
 .pdf-stage .pdfv-dark-toggle[aria-pressed='true'] {
-  color: var(--fg) !important;
-  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+  background: var(--accent-weak) !important;
+  border-color: var(--accent-border) !important;
 }
 .pdf-stage .pdfv-dark-toggle[aria-pressed='true']::before {
   background: var(--accent);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../../src/components/icons';
 import type { SyncDevice, SyncStatus } from '../../src/lib/types';
+import { L, useLang, type Lang } from '../../src/islands/client/i18n';
 import { toast } from '../../src/islands/client/toast';
 
 interface CloudSyncStatus extends SyncStatus {
@@ -26,6 +27,24 @@ interface OfflineEntry {
   savedAt?: string;
 }
 
+interface ReleaseArtifactInfo {
+  version: string;
+  versionCode?: number;
+  asset: string;
+  size: number;
+  sha256: string;
+  downloadUrl: string;
+}
+
+interface ReleaseFeed {
+  available: boolean;
+  version?: string;
+  releasedAt?: string;
+  notes?: string;
+  desktop?: ReleaseArtifactInfo | null;
+  android?: ReleaseArtifactInfo | null;
+}
+
 interface Props {
   initialStatus: CloudSyncStatus | null;
 }
@@ -37,16 +56,31 @@ const fmtBytes = (n?: number) => {
   return `${n} B`;
 };
 
-const fmtRel = (iso?: string | null) => {
+const fmtRel = (iso: string | null | undefined, lang: Lang) => {
   if (!iso) return '—';
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  if (s < 60) return L(lang, 'just now', 'vừa xong');
+  if (s < 3600) {
+    const m = Math.round(s / 60);
+    return L(lang, `${m}m ago`, `${m} phút trước`);
+  }
+  if (s < 86400) {
+    const h = Math.round(s / 3600);
+    return L(lang, `${h}h ago`, `${h} giờ trước`);
+  }
   return iso.slice(0, 10);
 };
 
+const stateLabel = (state: string, lang: Lang): string => {
+  if (state === 'offline') return L(lang, 'Offline', 'Ngoại tuyến');
+  if (state === 'syncing') return L(lang, 'Syncing…', 'Đang đồng bộ…');
+  if (state === 'pending') return L(lang, 'Pending changes', 'Có thay đổi chờ gửi');
+  if (state === 'error') return L(lang, 'Sync issue', 'Lỗi đồng bộ');
+  return L(lang, 'Synced', 'Đã đồng bộ');
+};
+
 export default function CloudSyncHub({ initialStatus }: Props) {
+  const lang = useLang();
   const [status, setStatus] = useState<CloudSyncStatus | null>(initialStatus);
   const [syncState, setSyncState] = useState<string>(typeof window !== 'undefined' && navigator.onLine === false ? 'offline' : 'synced');
   const [pending, setPending] = useState<number>(0);
@@ -55,14 +89,18 @@ export default function CloudSyncHub({ initialStatus }: Props) {
 
   const [pair, setPair] = useState<PairResult | null>(null);
   const [pairBusy, setPairBusy] = useState(false);
-  const [pairCountdown, setPairCountdown] = useState('');
+  const [pairSecondsLeft, setPairSecondsLeft] = useState<number | null>(null);
 
   const [offlineList, setOfflineList] = useState<OfflineEntry[]>([]);
   const [cachingQueue, setCachingQueue] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [release, setRelease] = useState<ReleaseFeed | null>(null);
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isAndroid = typeof window !== 'undefined' && Boolean(window.learnAndroid);
+  const isDesktop = typeof window !== 'undefined' && Boolean(window.learnDesktop?.isDesktop);
   const liveOrigin = typeof window !== 'undefined' ? window.location.origin : (status?.cloudUrl ?? status?.localUrl ?? '');
   const canAdmin = status?.canAdmin ?? status?.isLoopback ?? true;
 
@@ -83,6 +121,25 @@ export default function CloudSyncHub({ initialStatus }: Props) {
   useEffect(() => {
     void refreshStatus();
     void refreshOffline();
+    void fetch('/api/releases/latest', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d === 'object') setRelease(d as ReleaseFeed);
+      })
+      .catch(() => {});
+    if (window.learnDesktop?.getVersion) {
+      void window.learnDesktop
+        .getVersion()
+        .then((v) => {
+          if (v?.version) setAppVersion(v.version);
+        })
+        .catch(() => {});
+    } else if (window.learnAndroid?.getAppVersion) {
+      try {
+        const v = window.learnAndroid.getAppVersion();
+        if (v) setAppVersion(v);
+      } catch {}
+    }
     const st = window.learnSync?.getStatus?.();
     if (st) {
       setSyncState(st.online === false ? 'offline' : st.state);
@@ -103,37 +160,50 @@ export default function CloudSyncHub({ initialStatus }: Props) {
   }, [refreshStatus, refreshOffline]);
 
   useEffect(() => {
-    if (!pair?.expiresAt) return;
+    if (!pair?.expiresAt) {
+      setPairSecondsLeft(null);
+      return;
+    }
     const tick = () => {
       const left = Math.max(0, Math.round((Date.parse(pair.expiresAt) - Date.now()) / 1000));
-      if (left <= 0) {
-        setPairCountdown('Expired');
-        return;
-      }
-      const m = Math.floor(left / 60);
-      const s = left % 60;
-      setPairCountdown(`${m}:${String(s).padStart(2, '0')}`);
+      setPairSecondsLeft(left);
     };
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [pair]);
 
+  const pairCountdownText =
+    pairSecondsLeft === null
+      ? ''
+      : pairSecondsLeft <= 0
+        ? L(lang, 'Expired', 'Đã hết hạn')
+        : `${L(lang, 'Expires in', 'Hết hạn sau')} ${Math.floor(pairSecondsLeft / 60)}:${String(pairSecondsLeft % 60).padStart(2, '0')}`;
+
   async function doSyncNow() {
     if (syncing) return;
     setSyncing(true);
     setSyncState('syncing');
     try {
-      if (window.learnSync?.syncNow) await window.learnSync.syncNow();
+      const ok = window.learnSync?.syncNow ? await window.learnSync.syncNow() : navigator.onLine;
       await refreshStatus();
       await refreshOffline();
-      setLastSynced(new Date().toISOString());
-      setSyncState(navigator.onLine ? 'synced' : 'offline');
-      window.learnAndroid?.haptic?.('confirm');
-      toast('Synced');
+      const latest = window.learnSync?.getStatus?.();
+      if (ok) {
+        setLastSynced(latest?.lastSyncedAt || new Date().toISOString());
+        setSyncState(navigator.onLine ? 'synced' : 'offline');
+        window.learnAndroid?.haptic?.('confirm');
+        toast(L(lang, 'Synced', 'Đã đồng bộ'));
+      } else {
+        setSyncState(latest ? (latest.online === false ? 'offline' : latest.state) : navigator.onLine ? 'error' : 'offline');
+        toast(
+          navigator.onLine ? L(lang, 'Sync failed', 'Đồng bộ thất bại') : L(lang, 'You are offline', 'Đang ngoại tuyến'),
+          'error',
+        );
+      }
     } catch {
       setSyncState('error');
-      toast('Sync failed', 'error');
+      toast(L(lang, 'Sync failed', 'Đồng bộ thất bại'), 'error');
     } finally {
       setSyncing(false);
     }
@@ -151,7 +221,7 @@ export default function CloudSyncHub({ initialStatus }: Props) {
       setPair((await r.json()) as PairResult);
       window.learnAndroid?.haptic?.('tick');
     } catch (e) {
-      toast((e as Error).message || 'Could not generate pairing QR', 'error');
+      toast((e as Error).message || L(lang, 'Could not generate pairing QR', 'Không tạo được mã QR ghép nối'), 'error');
     } finally {
       setPairBusy(false);
     }
@@ -161,10 +231,10 @@ export default function CloudSyncHub({ initialStatus }: Props) {
     try {
       const r = await fetch(`/api/sync/devices?id=${encodeURIComponent(dev.id)}`, { method: 'DELETE', credentials: 'same-origin' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      toast(`Revoked ${dev.name}`);
+      toast(L(lang, `Revoked ${dev.name}`, `Đã thu hồi quyền của ${dev.name}`));
       void refreshStatus();
     } catch {
-      toast('Could not revoke device', 'error');
+      toast(L(lang, 'Could not revoke device', 'Không thu hồi được thiết bị'), 'error');
     }
   }
 
@@ -177,11 +247,11 @@ export default function CloudSyncHub({ initialStatus }: Props) {
       const raw = (await r.json()) as { docKey: string; title?: string }[] | { items?: { docKey: string; title?: string }[] };
       const items = Array.isArray(raw) ? raw : (raw.items ?? []);
       if (!items.length) {
-        toast('Your queue is empty');
+        toast(L(lang, 'Your queue is empty', 'Hàng đợi đang trống'));
         return;
       }
       if (!window.learnSync?.saveOffline) {
-        toast('Offline cache unavailable in this browser', 'error');
+        toast(L(lang, 'Offline cache unavailable in this browser', 'Trình duyệt không hỗ trợ lưu ngoại tuyến'), 'error');
         return;
       }
       for (const it of items) {
@@ -189,9 +259,15 @@ export default function CloudSyncHub({ initialStatus }: Props) {
       }
       await refreshOffline();
       window.learnAndroid?.haptic?.('confirm');
-      toast(`Cached ${items.length} queued ${items.length === 1 ? 'doc' : 'docs'} offline`);
+      toast(
+        L(
+          lang,
+          `Cached ${items.length} queued ${items.length === 1 ? 'doc' : 'docs'} offline`,
+          `Đã lưu ngoại tuyến ${items.length} tài liệu trong hàng đợi`,
+        ),
+      );
     } catch {
-      toast('Could not cache queue', 'error');
+      toast(L(lang, 'Could not cache queue', 'Không lưu ngoại tuyến được hàng đợi'), 'error');
     } finally {
       setCachingQueue(false);
     }
@@ -201,9 +277,9 @@ export default function CloudSyncHub({ initialStatus }: Props) {
     try {
       await window.learnSync?.removeOffline?.(key);
       await refreshOffline();
-      toast('Removed offline copy');
+      toast(L(lang, 'Removed offline copy', 'Đã xóa bản ngoại tuyến'));
     } catch {
-      toast('Could not remove offline copy', 'error');
+      toast(L(lang, 'Could not remove offline copy', 'Không xóa được bản ngoại tuyến'), 'error');
     }
   }
 
@@ -220,20 +296,20 @@ export default function CloudSyncHub({ initialStatus }: Props) {
         body: JSON.stringify(parsed),
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      toast('Backup imported cleanly');
+      toast(L(lang, 'Backup imported cleanly', 'Đã nhập bản sao lưu thành công'));
       void refreshStatus();
     } catch {
-      toast('Invalid backup file', 'error');
+      toast(L(lang, 'Invalid backup file', 'Tệp sao lưu không hợp lệ'), 'error');
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   }
 
-  const copyText = (value: string, label: string) =>
+  const copyText = (value: string, labelEn: string, labelVi: string) =>
     navigator.clipboard.writeText(value).then(
-      () => toast(`Copied ${label}`),
-      () => toast('Copy failed', 'error'),
+      () => toast(L(lang, `Copied ${labelEn}`, `Đã chép ${labelVi}`)),
+      () => toast(L(lang, 'Copy failed', 'Không thể chép'), 'error'),
     );
 
   const cloudUrl = status?.cloudUrl || liveOrigin;
@@ -242,63 +318,61 @@ export default function CloudSyncHub({ initialStatus }: Props) {
   return (
     <div class="sync-hub">
       <section class="panel sync-card" aria-labelledby="sync-st-h">
-        <div class="sync-head">
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
           <div>
             <p class="label" id="sync-st-h" style="margin-bottom:4px">
-              Cloud connection
+              {L(lang, 'Status', 'Trạng thái')}
             </p>
             <div class="sync-status-line">
               <span class="sync-dot" data-sync={syncState} />
-              <strong style="text-transform:capitalize">{syncState}</strong>
-              {pending > 0 && <span class="count">· {pending} pending changes</span>}
-              {lastSynced && <span class="count">· last {fmtRel(lastSynced)}</span>}
-              <span class="count">· Cloudflare Edge + D1 + R2</span>
+              <strong>{stateLabel(syncState, lang)}</strong>
+              {pending > 0 && <span class="count">· {L(lang, `${pending} pending`, `${pending} chờ gửi`)}</span>}
+              {lastSynced && <span class="count">· {fmtRel(lastSynced, lang)}</span>}
             </div>
           </div>
           <div class="sync-head-acts">
             {isAndroid && (
               <button type="button" class="btn btn-sm" onClick={() => window.learnAndroid?.openServerSettings?.()}>
-                Endpoints
+                {L(lang, 'Endpoints', 'Máy chủ')}
               </button>
             )}
             <button type="button" class="btn btn-primary btn-sm" disabled={syncing} onClick={() => void doSyncNow()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('arrows-clockwise') }} />
-              {syncing ? 'Syncing…' : 'Sync now'}
+              {syncing ? L(lang, 'Syncing…', 'Đang đồng bộ…') : L(lang, 'Sync now', 'Đồng bộ ngay')}
             </button>
           </div>
         </div>
       </section>
 
       <section class="panel sync-card" aria-labelledby="sync-pair-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-pair-h" style="margin-bottom:4px">
-              Pair Android phone (Samsung Galaxy A14 5G)
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Scan the QR code from your phone camera or sign in at <code>/pair</code> with the 6-character code or owner passcode.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-pair-h">
+            {L(lang, 'Devices', 'Thiết bị')}
+          </p>
           {canAdmin && (
             <button type="button" class="btn btn-sm" disabled={pairBusy} onClick={() => void generatePair()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('qr-code') }} />
-              {pairBusy ? 'Generating…' : pair ? 'Regenerate QR' : 'Generate pairing QR'}
+              {pairBusy
+                ? L(lang, 'Generating…', 'Đang tạo…')
+                : pair
+                  ? L(lang, 'New QR', 'Mã QR mới')
+                  : L(lang, 'Pair device', 'Ghép thiết bị')}
             </button>
           )}
         </div>
 
         {pair && (
           <div class="pair-box">
-            <div class="pair-qr" aria-label="Pairing QR code" dangerouslySetInnerHTML={{ __html: pair.qrSvg }} />
+            <div class="pair-qr" aria-label={L(lang, 'Pairing QR code', 'Mã QR ghép nối')} dangerouslySetInnerHTML={{ __html: pair.qrSvg }} />
             <div class="pair-info">
-              <p class="label">One-time pairing code · expires {pairCountdown}</p>
+              <p class="label">{pairCountdownText}</p>
               <div class="pair-code-row">
                 <span class="pair-code mono">{pair.code}</span>
-                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.code, 'code')}>
-                  Copy code
+                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.code, 'code', 'mã')}>
+                  {L(lang, 'Copy code', 'Chép mã')}
                 </button>
-                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.pairUrl, 'pair URL')}>
-                  Copy link
+                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.pairUrl, 'pair URL', 'liên kết')}>
+                  {L(lang, 'Copy link', 'Chép liên kết')}
                 </button>
               </div>
               <p class="count" style="word-break:break-all">
@@ -311,7 +385,7 @@ export default function CloudSyncHub({ initialStatus }: Props) {
         {cloudUrl && (
           <div class="sync-urls">
             <p class="label" style="margin-top:16px">
-              Live cloud address
+              {L(lang, 'Address', 'Địa chỉ')}
             </p>
             <ol class="rows" role="list">
               <li>
@@ -320,10 +394,9 @@ export default function CloudSyncHub({ initialStatus }: Props) {
                     <span class="row-title mono" style="display:block;font-size:13px">
                       {cloudUrl}
                     </span>
-                    <span class="count">Global HTTPS · works over 5G &amp; Wi-Fi even when PC is off</span>
                   </span>
-                  <button type="button" class="btn btn-sm" onClick={() => void copyText(cloudUrl, 'URL')}>
-                    Copy
+                  <button type="button" class="btn btn-sm" onClick={() => void copyText(cloudUrl, 'URL', 'địa chỉ')}>
+                    {L(lang, 'Copy', 'Chép')}
                   </button>
                 </div>
               </li>
@@ -333,12 +406,12 @@ export default function CloudSyncHub({ initialStatus }: Props) {
 
         <div style="margin-top:18px">
           <p class="label">
-            <span>Paired devices</span>
+            <span>{L(lang, 'Paired', 'Đã ghép nối')}</span>
             <span class="count">{activeDevices.length}</span>
           </p>
           {activeDevices.length === 0 ? (
             <p class="muted" style="font-size:13px">
-              No paired devices yet.
+              {L(lang, 'No paired devices yet.', 'Chưa có thiết bị nào.')}
             </p>
           ) : (
             <ol class="rows" role="list">
@@ -350,13 +423,11 @@ export default function CloudSyncHub({ initialStatus }: Props) {
                       <span class="row-title" style="display:block">
                         {d.name}
                       </span>
-                      <span class="count">
-                        paired {fmtRel(d.createdAt)} · last seen {fmtRel(d.lastSeenAt)}
-                      </span>
+                      <span class="count">{fmtRel(d.lastSeenAt, lang)}</span>
                     </span>
                     {canAdmin && (
                       <button type="button" class="btn btn-danger btn-sm" onClick={() => void revokeDevice(d)}>
-                        Revoke
+                        {L(lang, 'Revoke', 'Thu hồi')}
                       </button>
                     )}
                   </div>
@@ -368,24 +439,19 @@ export default function CloudSyncHub({ initialStatus }: Props) {
       </section>
 
       <section class="panel sync-card" aria-labelledby="sync-off-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-off-h" style="margin-bottom:4px">
-              Offline library (this device)
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Chapters and PDFs saved here open instantaneously even with no cellular signal.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-off-h">
+            {L(lang, 'Offline cache', 'Lưu ngoại tuyến')}
+          </p>
           <button type="button" class="btn btn-sm" disabled={cachingQueue} onClick={() => void cacheQueueOffline()}>
             <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('cloud-down') }} />
-            {cachingQueue ? 'Caching…' : 'Cache my Queue offline'}
+            {cachingQueue ? L(lang, 'Caching…', 'Đang lưu…') : L(lang, 'Cache queue', 'Lưu hàng đợi')}
           </button>
         </div>
 
         {offlineList.length === 0 ? (
           <p class="muted" style="font-size:13px;margin-top:12px">
-            Nothing cached on this device yet. Tap the cloud icon in any chapter or cache your queue above.
+            {L(lang, 'No cached chapters yet.', 'Chưa lưu chương nào ngoại tuyến.')}
           </p>
         ) : (
           <ol class="rows" role="list" style="margin-top:14px">
@@ -397,12 +463,18 @@ export default function CloudSyncHub({ initialStatus }: Props) {
                       {item.title || item.key}
                     </span>
                     <span class="count">
-                      {item.urls ? `${item.urls.length} files` : 'cached'}
+                      {item.urls ? L(lang, `${item.urls.length} files`, `${item.urls.length} tệp`) : L(lang, 'cached', 'đã lưu')}
                       {item.bytes ? ` · ${fmtBytes(item.bytes)}` : ''}
-                      {item.savedAt ? ` · ${fmtRel(item.savedAt)}` : ''}
+                      {item.savedAt ? ` · ${fmtRel(item.savedAt, lang)}` : ''}
                     </span>
                   </span>
-                  <button type="button" class="icon-btn" onClick={() => void removeOfflineItem(item.key)} aria-label="Remove offline copy" title="Remove">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    onClick={() => void removeOfflineItem(item.key)}
+                    aria-label={L(lang, 'Remove offline copy', 'Xóa bản ngoại tuyến')}
+                    title={L(lang, 'Remove', 'Xóa')}
+                  >
                     <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('trash') }} />
                   </button>
                 </div>
@@ -413,28 +485,89 @@ export default function CloudSyncHub({ initialStatus }: Props) {
       </section>
 
       <section class="panel sync-card" aria-labelledby="sync-bak-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-bak-h" style="margin-bottom:4px">
-              Backup &amp; restore
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Full personal snapshot: progress, notes, bookmarks, highlights, flashcards, queue, practice, and reading activity.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-bak-h">
+            {L(lang, 'Backup', 'Sao lưu')}
+          </p>
           <div class="sync-head-acts">
             <a class="btn btn-sm" href="/api/sync/export" download>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('download') }} />
-              Export JSON
+              {L(lang, 'Export JSON', 'Xuất JSON')}
             </a>
             <button type="button" class="btn btn-sm" disabled={importing} onClick={() => fileRef.current?.click()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('upload') }} />
-              {importing ? 'Importing…' : 'Import JSON'}
+              {importing ? L(lang, 'Importing…', 'Đang nhập…') : L(lang, 'Import JSON', 'Nhập JSON')}
             </button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void handleImport((e.target as HTMLInputElement).files?.[0])} />
           </div>
         </div>
       </section>
+
+      {(isDesktop || isAndroid || release?.available) && (
+        <section class="panel sync-card" aria-labelledby="sync-apps-h">
+          <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+            <p class="label" id="sync-apps-h">
+              <span>{L(lang, 'Apps', 'Ứng dụng')}</span>
+              {appVersion && <span class="count mono">v{appVersion}</span>}
+            </p>
+            {(isDesktop || isAndroid) && (
+              <button
+                type="button"
+                class="btn btn-sm"
+                disabled={checkingUpdate}
+                onClick={() => {
+                  if (isDesktop && window.learnDesktop?.checkForUpdates) {
+                    setCheckingUpdate(true);
+                    void window.learnDesktop.checkForUpdates().finally(() => setCheckingUpdate(false));
+                  } else if (isAndroid && window.learnAndroid?.checkForUpdates) {
+                    window.learnAndroid.checkForUpdates();
+                  }
+                }}
+              >
+                {checkingUpdate ? L(lang, 'Checking…', 'Đang kiểm tra…') : L(lang, 'Check updates', 'Kiểm tra cập nhật')}
+              </button>
+            )}
+          </div>
+          {release?.available && (release.desktop || release.android) && (
+            <ol class="rows" role="list" style="margin-top:14px">
+              {release.desktop && (
+                <li>
+                  <div class="row sync-url-row">
+                    <span style="min-width:0">
+                      <span class="row-title" style="display:block">
+                        Windows · v{release.desktop.version}
+                      </span>
+                      <span class="count mono">
+                        {release.desktop.asset} · {fmtBytes(release.desktop.size)}
+                      </span>
+                    </span>
+                    <a class="btn btn-sm" href={release.desktop.downloadUrl} download>
+                      {L(lang, 'Download', 'Tải xuống')}
+                    </a>
+                  </div>
+                </li>
+              )}
+              {release.android && (
+                <li>
+                  <div class="row sync-url-row">
+                    <span style="min-width:0">
+                      <span class="row-title" style="display:block">
+                        Android · v{release.android.version}
+                      </span>
+                      <span class="count mono">
+                        {release.android.asset} · {fmtBytes(release.android.size)}
+                      </span>
+                    </span>
+                    <a class="btn btn-sm" href={release.android.downloadUrl} download>
+                      {L(lang, 'Download', 'Tải xuống')}
+                    </a>
+                  </div>
+                </li>
+              )}
+            </ol>
+          )}
+        </section>
+      )}
     </div>
   );
 }

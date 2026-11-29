@@ -66,8 +66,13 @@
   --font-serif: 'Source Serif 4 Variable', Georgia, serif;
   --font-pixel: 'Departure Mono', var(--font-mono);
 
-  --r-control: 6px;
-  --r-panel: 10px;
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-control: 10px;
+  --r-panel: 16px;
+  --r-sheet: 20px;
+  --r-pill: 999px;
+  --shadow-seg: 0 1px 2px rgb(0 0 0 / 0.06), 0 0.5px 1px rgb(0 0 0 / 0.04);
   --shadow-overlay: 0 10px 28px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.04);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-fast: 130ms;
@@ -125,7 +130,105 @@
   --d7: #c98ca3;
   --d8: #a0aa7b;
 
+  --shadow-seg: 0 1px 2px rgb(0 0 0 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+/* Apple Continuous Corners (Squircle) progressive enhancement with optical ~1.25x radius scaling */
+@supports (corner-shape: squircle) {
+  :root {
+    --r-xs: 5px;
+    --r-sm: 10px;
+    --r-control: 12px;
+    --r-panel: 20px;
+    --r-sheet: 26px;
+  }
+
+  .panel,
+  .doc-panel,
+  .hub-card,
+  .activity-card,
+  .btn,
+  .icon-btn,
+  .field,
+  .select,
+  .textarea,
+  .tabs,
+  .tabs > *,
+  .popover,
+  .modal,
+  .palette,
+  .palette-tabs button,
+  .palette-hit,
+  .palette-more,
+  .palette-more-toggle,
+  .sheet,
+  .pair-card,
+  .pair-box,
+  .pair-qr,
+  .pair-code,
+  .pair-field input,
+  .pair-btn,
+  .pair-error,
+  .rv-card,
+  .codeblock,
+  .codeblock-copy,
+  .table-wrap,
+  .callout,
+  .empty,
+  .state,
+  .notice,
+  .notice pre,
+  .toast,
+  .pager,
+  .toc-dropdown,
+  .tree-item,
+  .mainnav a,
+  .search-field,
+  .sync-nav-btn,
+  .lang-btn,
+  .hl-popover,
+  .hl-popover button,
+  .heat i,
+  .act-matrix i,
+  .act-legend-swatches i,
+  .act-goal-btn,
+  .grade,
+  .kbd,
+  kbd.kbd,
+  .fmt,
+  .ai-chip,
+  .ai-trace,
+  .ai-user-bubble,
+  .ai-code,
+  .ai-code-copy,
+  .ai-prose .table-scroll,
+  .ai-cite,
+  .ai-source-chip,
+  .ai-cards-import,
+  .ai-mini-btn,
+  .ai-followup-chip,
+  .ai-pill,
+  .ai-pin-chip,
+  .ai-at-pop,
+  .ai-at-item,
+  .ai-foot textarea,
+  .ai-thread-item,
+  .ai-model-chip,
+  .pdf-stage .pdfv-toolbar button,
+  .pdf-stage .pdfv-toolbar input,
+  .pdf-stage .pdfv-outline-link,
+  .pdf-stage .pdfv-pagelist-link,
+  .pdf-stage .pdfv-error,
+  .pdf-more-pop,
+  .lib-hub-bar,
+  .prose details,
+  .prose :not(pre) > code,
+  .hit-more summary,
+  .hit-more li a,
+  .mobile-nav a[aria-current='page'] .mobile-nav-ico {
+    corner-shape: squircle;
+  }
 }
 
 /* Optional Warm Paper reading surface (light + warm night dark variant) */

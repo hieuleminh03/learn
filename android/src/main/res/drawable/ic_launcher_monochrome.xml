@@ -4,18 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Monochrome layer for One UI / Android 13-16 Themed Icons (4th square stroked for distinction) -->
+    <!-- Monochrome Spines layer for One UI / Android 13-16 Themed Icons -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,32 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
+        android:pathData="M31.7,30.15 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v41.9 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-41.9 a2.9,2.9 0 0 1 2.9,-2.9 z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M59,32 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,57 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
-    <path
-        android:fillAlpha="0.45"
-        android:fillColor="#FFFFFF"
-        android:pathData="M59,57 h15 a2,2 0 0 1 2,2 v15 a2,2 0 0 1 -2,2 h-15 a2,2 0 0 1 -2,-2 v-15 a2,2 0 0 1 2,-2 z" />
+        android:pathData="M46.56,34.12 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v37.93 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-37.93 a2.9,2.9 0 0 1 2.9,-2.9 z" />
+    <group
+        android:pivotX="58.77"
+        android:pivotY="77.85"
+        android:rotation="12">
+        <path
+            android:fillAlpha="0.55"
+            android:fillColor="#FFFFFF"
+            android:pathData="M61.67,34.12 h4.27 a2.9,2.9 0 0 1 2.9,2.9 v37.93 a2.9,2.9 0 0 1 -2.9,2.9 h-4.27 a2.9,2.9 0 0 1 -2.9,-2.9 v-37.93 a2.9,2.9 0 0 1 2.9,-2.9 z" />
+    </group>
 </vector>

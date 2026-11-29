@@ -7,12 +7,12 @@ type AnyComp = ComponentType<any>;
 
 const LOADERS: Record<string, () => Promise<{ default: AnyComp }>> = {
   CommandPalette: () => Promise.resolve({ default: CommandPalette }),
+  AiBuddy: () => import('../../src/islands/AiBuddy'),
   NotesPanel: () => import('../../src/islands/NotesPanel'),
   Practice: () => import('../../src/islands/Practice'),
-  ReviewDeck: () => import('../../src/islands/ReviewDeck'),
+  DsaWorkspace: () => import('../../src/islands/DsaWorkspace'),
   SyncHub: () => import('./CloudSyncHub'),
   HighlightsLayer: () => import('../../src/islands/HighlightsLayer'),
-  CardComposer: () => import('../../src/islands/CardComposer'),
   PdfViewer: () => import('../../src/islands/pdf/PdfViewer'),
 };
 

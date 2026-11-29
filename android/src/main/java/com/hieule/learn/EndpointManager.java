@@ -34,12 +34,12 @@ import java.util.concurrent.TimeUnit;
  */
 public final class EndpointManager {
 
-    public static final String DEFAULT_LAN_URL = "http://192.168.100.78:4321";
-    public static final String DEFAULT_TAILSCALE_HTTPS_URL = "https://hieule.tail12764f.ts.net";
-    public static final String DEFAULT_TAILSCALE_IP_URL = "http://100.108.29.21:4321";
+    public static final String DEFAULT_LAN_URL = "https://lib.hieuleminh.com";
+    public static final String DEFAULT_TAILSCALE_HTTPS_URL = "http://192.168.100.78:4321";
+    public static final String DEFAULT_TAILSCALE_IP_URL = "https://hieule.tail12764f.ts.net";
 
-    public static final int PROBE_TIMEOUT_MS = 1200;
-    private static final long LAN_GRACE_WINDOW_MS = 45L;
+    public static final int PROBE_TIMEOUT_MS = 2200;
+    private static final long LAN_GRACE_WINDOW_MS = 350L;
 
     public static final String HEALTH_PATH = "/api/sync/health";
     public static final String CLAIM_PATH = "/api/sync/claim";
@@ -172,9 +172,9 @@ public final class EndpointManager {
 
     public List<EndpointSlot> getConfiguredSlots() {
         List<EndpointSlot> list = new ArrayList<>(3);
-        addSlotIfValid(list, "lan", "Wi-Fi LAN", getLanUrl(), 0);
-        addSlotIfValid(list, "ts_https", "Tailscale HTTPS", getTailscaleHttpsUrl(), 1);
-        addSlotIfValid(list, "ts_ip", "Tailscale Direct IP", getTailscaleIpUrl(), 2);
+        addSlotIfValid(list, "lan", "Cloud (lib.hieuleminh.com)", getLanUrl(), 0);
+        addSlotIfValid(list, "ts_https", "Wi-Fi LAN (PC)", getTailscaleHttpsUrl(), 1);
+        addSlotIfValid(list, "ts_ip", "Tailscale HTTPS (PC)", getTailscaleIpUrl(), 2);
         return list;
     }
 
@@ -449,8 +449,9 @@ public final class EndpointManager {
                     lanFinished = true;
                 }
                 if (res.reachable) {
-                    if (bestWinner == null || res.latencyMs < bestWinner.latencyMs
-                            || (res.slot.priority == 0 && res.latencyMs <= bestWinner.latencyMs + 25L)) {
+                    if (bestWinner == null
+                            || res.slot.priority == 0
+                            || (bestWinner.slot.priority != 0 && res.latencyMs < bestWinner.latencyMs)) {
                         bestWinner = res;
                     }
                 }
@@ -476,9 +477,9 @@ public final class EndpointManager {
      */
     public List<ProbeResult> probeAllForDiagnostics() {
         List<EndpointSlot> slots = new ArrayList<>(3);
-        slots.add(new EndpointSlot("lan", "Wi-Fi LAN", normalizeOrigin(getLanUrl()), 0));
-        slots.add(new EndpointSlot("ts_https", "Tailscale HTTPS", normalizeOrigin(getTailscaleHttpsUrl()), 1));
-        slots.add(new EndpointSlot("ts_ip", "Tailscale Direct IP", normalizeOrigin(getTailscaleIpUrl()), 2));
+        slots.add(new EndpointSlot("lan", "Cloud HTTPS", normalizeOrigin(getLanUrl()), 0));
+        slots.add(new EndpointSlot("ts_https", "Wi-Fi LAN", normalizeOrigin(getTailscaleHttpsUrl()), 1));
+        slots.add(new EndpointSlot("ts_ip", "Tailscale HTTPS", normalizeOrigin(getTailscaleIpUrl()), 2));
 
         List<Future<ProbeResult>> futures = new ArrayList<>(slots.size());
         for (EndpointSlot slot : slots) {
@@ -565,7 +566,8 @@ public final class EndpointManager {
         String code = null;
         String hintOrigin = normalizeOrigin(preferredOrigin);
 
-        if (trimmed.startsWith("learn://") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+        if (trimmed.startsWith("lib://") || trimmed.startsWith("kern://") || trimmed.startsWith("learn://")
+                || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
             try {
                 Uri uri = Uri.parse(trimmed);
                 String qToken = uri.getQueryParameter("token");

@@ -1,11 +1,12 @@
-// Standalone CSP-compliant client script for /pair (supports ?token=, 6-char pairing code, AND owner Passcode login).
+// Standalone CSP-compliant bilingual client script for /pair (supports ?token=, 6-char pairing code, AND owner Passcode login).
+import { applyDomI18n, getLang, L, setLang } from '../../src/islands/client/i18n';
+
 const wrap = document.querySelector<HTMLElement>('.pair-wrap');
 const form = document.getElementById('pairForm') as HTMLFormElement | null;
 const codeGroup = document.getElementById('pairCodeGroup') as HTMLElement | null;
 const passGroup = document.getElementById('pairPassGroup') as HTMLElement | null;
 const codeInput = document.getElementById('pairCode') as HTMLInputElement | null;
 const passInput = document.getElementById('pairPasscode') as HTMLInputElement | null;
-const nameInput = document.getElementById('pairName') as HTMLInputElement | null;
 const submitBtn = document.getElementById('pairSubmit') as HTMLButtonElement | null;
 const statusEl = document.getElementById('pairStatus');
 const errorEl = document.getElementById('pairError');
@@ -16,10 +17,16 @@ const urlToken = wrap?.dataset.token || '';
 let mode: 'passcode' | 'code' = (wrap?.dataset.defaultMode as 'passcode' | 'code') || 'passcode';
 
 function guessDeviceName(): string {
+  const w = window as unknown as { learnDesktop?: { isDesktop?: boolean }; learnAndroid?: unknown };
+  if (w.learnDesktop?.isDesktop) return 'Lib Desktop';
   const ua = navigator.userAgent || '';
+  if (w.learnAndroid || /LearnAndroid/i.test(ua)) {
+    const m = ua.match(/Android [^;]+;\s*([^)]+?)\s*(?:Build\/|\))/i)?.[1]?.trim();
+    return m ? `Lib · ${m.slice(0, 48)}` : 'Lib Android';
+  }
   const model = ua.match(/Android [^;]+;\s*([^)]+?)\s*(?:Build\/|\))/i)?.[1]?.trim();
   if (model) return model.slice(0, 60);
-  if (/Android/i.test(ua)) return 'Android Phone';
+  if (/Android/i.test(ua)) return 'Android Browser';
   if (/iPhone/i.test(ua)) return 'iPhone';
   if (/iPad/i.test(ua)) return 'iPad';
   if (/Windows/i.test(ua)) return 'Windows Browser';
@@ -27,8 +34,34 @@ function guessDeviceName(): string {
   return 'Web Browser';
 }
 
-if (nameInput && !nameInput.value) {
-  nameInput.value = guessDeviceName();
+function setStatus(msg: string | null) {
+  if (!statusEl) return;
+  if (msg) {
+    statusEl.textContent = msg;
+    statusEl.hidden = false;
+  } else {
+    statusEl.textContent = '';
+    statusEl.hidden = true;
+  }
+}
+
+function syncSubmitLabel() {
+  if (!submitBtn) return;
+  const lang = getLang();
+  submitBtn.textContent = mode === 'passcode' ? L(lang, 'Sign in', 'Đăng nhập') : L(lang, 'Pair', 'Ghép nối');
+}
+
+function syncPairI18n() {
+  const lang = getLang();
+  applyDomI18n();
+  syncSubmitLabel();
+  document.title = `${L(lang, 'Sign in', 'Đăng nhập')} · lib`;
+  document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) => {
+    const label = L(lang, 'Language: English (switch to Vietnamese)', 'Ngôn ngữ: Tiếng Việt (chuyển sang Tiếng Anh)');
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.dataset.activeLang = lang;
+  });
 }
 
 function setMode(next: 'passcode' | 'code') {
@@ -37,19 +70,41 @@ function setMode(next: 'passcode' | 'code') {
   if (codeGroup) codeGroup.hidden = next !== 'code';
   if (passGroup) passGroup.hidden = next !== 'passcode';
   if (errorEl) errorEl.hidden = true;
-  if (statusEl && !urlToken) {
-    statusEl.textContent =
-      next === 'passcode'
-        ? 'Enter your owner passcode to sign in on this device.'
-        : 'Enter the 6-character pairing code generated under Sync → Pair phone.';
-  }
-  if (submitBtn) submitBtn.textContent = next === 'passcode' ? 'Sign in' : 'Pair device';
+  if (!urlToken) setStatus(null);
+  syncSubmitLabel();
   requestAnimationFrame(() => (next === 'passcode' ? passInput?.focus() : codeInput?.focus()));
 }
 
 modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.pairMode as 'passcode' | 'code')));
 
+document.addEventListener('click', (e) => {
+  const tEl = e.target as HTMLElement;
+  if (tEl.closest('[data-lang-toggle]')) {
+    const next = getLang() === 'vi' ? 'en' : 'vi';
+    setLang(next);
+    syncPairI18n();
+  }
+});
+
+window.addEventListener('learn:lang', syncPairI18n);
+window.addEventListener('pageshow', syncPairI18n);
+window.addEventListener('storage', (e) => {
+  if (e.key === 'lang') syncPairI18n();
+});
+
+function localizeServerError(raw: string | undefined, status: number): string {
+  const lang = getLang();
+  if (lang !== 'vi') return raw || `Sign-in failed (HTTP ${status})`;
+  const low = (raw || '').toLowerCase();
+  if (low.includes('invalid passcode')) return 'Sai mật mã.';
+  if (low.includes('already used')) return 'Mã ghép nối đã được sử dụng.';
+  if (low.includes('expired') || low.includes('invalid')) return 'Mã ghép nối không đúng hoặc đã hết hạn.';
+  if (status === 429) return 'Quá nhiều lần thử. Vui lòng đợi một lát.';
+  return `Đăng nhập thất bại (HTTP ${status}).`;
+}
+
 function showError(msg: string) {
+  setStatus(null);
   if (errorEl) {
     errorEl.textContent = msg;
     errorEl.hidden = false;
@@ -58,9 +113,10 @@ function showError(msg: string) {
 }
 
 async function claim(payload: { token?: string; code?: string; passcode?: string; deviceName?: string }) {
+  const lang = getLang();
   if (errorEl) errorEl.hidden = true;
   if (submitBtn) submitBtn.disabled = true;
-  if (statusEl) statusEl.textContent = 'Signing in…';
+  setStatus(L(lang, 'Signing in…', 'Đang đăng nhập…'));
   try {
     const res = await fetch('/api/sync/claim', {
       method: 'POST',
@@ -70,24 +126,19 @@ async function claim(payload: { token?: string; code?: string; passcode?: string
     });
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (!res.ok || !data.ok) {
-      showError(data.error || `Sign-in failed (HTTP ${res.status})`);
-      if (statusEl) {
-        statusEl.textContent =
-          mode === 'passcode'
-            ? 'Check your owner passcode and try again.'
-            : 'Enter a fresh 6-character code from Sync on your PC.';
-      }
+      showError(localizeServerError(data.error, res.status));
       return;
     }
-    if (statusEl) statusEl.textContent = 'Signed in. Opening learn…';
+    setStatus(L(getLang(), 'Signed in.', 'Đã đăng nhập.'));
     window.location.replace(nextUrl);
   } catch {
-    showError('Could not reach the learn cloud service. Check your connection and try again.');
-    if (statusEl) statusEl.textContent = 'Connection error.';
+    showError(L(getLang(), 'Connection failed.', 'Không thể kết nối máy chủ.'));
   } finally {
     if (submitBtn) submitBtn.disabled = false;
   }
 }
+
+syncPairI18n();
 
 if (urlToken) {
   void claim({ token: urlToken, deviceName: guessDeviceName() });
@@ -101,11 +152,12 @@ codeInput?.addEventListener('input', () => {
 
 form?.addEventListener('submit', (e) => {
   e.preventDefault();
-  const deviceName = (nameInput?.value ?? '').trim() || guessDeviceName();
+  const lang = getLang();
+  const deviceName = guessDeviceName();
   if (mode === 'passcode') {
     const passcode = (passInput?.value ?? '').trim();
     if (!passcode) {
-      showError('Enter your owner passcode.');
+      showError(L(lang, 'Enter your owner passcode.', 'Nhập mật mã chủ sở hữu.'));
       passInput?.focus();
       return;
     }
@@ -114,7 +166,7 @@ form?.addEventListener('submit', (e) => {
   }
   const code = (codeInput?.value ?? '').trim().toUpperCase();
   if (code.length < 6) {
-    showError('Enter all 6 characters of the pairing code.');
+    showError(L(lang, 'Enter all 6 characters of the pairing code.', 'Nhập đủ 6 ký tự mã ghép nối.'));
     codeInput?.focus();
     return;
   }

@@ -14,13 +14,16 @@ import {
   Tray,
 } from 'electron';
 import { ServerManager } from './server-manager.mjs';
+import { DesktopUpdater } from './updater.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_PORT = Number(process.env.LEARN_PORT) || 4321;
-const APP_URL_ORIGIN = `http://127.0.0.1:${APP_PORT}`;
+const LOCAL_URL_ORIGIN = `http://127.0.0.1:${APP_PORT}`;
+const CLOUD_URL_ORIGIN = process.env.LEARN_CLOUD_URL || 'https://lib.hieuleminh.com';
 const ALLOWED_LOCAL_ORIGINS = new Set([
   `http://127.0.0.1:${APP_PORT}`,
   `http://localhost:${APP_PORT}`,
+  CLOUD_URL_ORIGIN,
 ]);
 
 const THEMES = {
@@ -36,6 +39,7 @@ const ZOOM_STEP = 0.1;
 
 const args = process.argv.slice(1);
 const IS_SMOKE_TEST = args.includes('--smoke-test');
+const FORCE_LOCAL = args.includes('--local') || IS_SMOKE_TEST;
 const IS_DEV = args.includes('--dev') || (!app.isPackaged && !IS_SMOKE_TEST);
 const SMOKE_OUT_ARG = args.find((a) => a.startsWith('--smoke-out='));
 const SMOKE_OUT_PATH = SMOKE_OUT_ARG ? SMOKE_OUT_ARG.slice('--smoke-out='.length) : null;
@@ -52,6 +56,8 @@ let tray = null;
 let isQuitting = false;
 let saveStateTimer = null;
 let serverManager = null;
+let updater = null;
+let hasAutoCheckedUpdate = false;
 let windowState = loadWindowState();
 let pendingDeepLinkPath = extractDeepLinkPath(process.argv);
 
@@ -69,6 +75,15 @@ function clampZoom(z) {
   return Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) * 100) / 100;
 }
 
+function activeOrigin() {
+  if (FORCE_LOCAL) return LOCAL_URL_ORIGIN;
+  return windowState.targetMode === 'local' ? LOCAL_URL_ORIGIN : CLOUD_URL_ORIGIN;
+}
+
+function isCloudMode() {
+  return activeOrigin() === CLOUD_URL_ORIGIN;
+}
+
 function loadWindowState() {
   const fallback = {
     width: 1360,
@@ -78,6 +93,8 @@ function loadWindowState() {
     isMaximized: false,
     theme: defaultTheme(),
     zoomFactor: 1,
+    targetMode: 'cloud',
+    dismissedUpdateVersion: null,
   };
   try {
     if (!fs.existsSync(STATE_PATH)) return fallback;
@@ -90,6 +107,8 @@ function loadWindowState() {
       isMaximized: Boolean(raw.isMaximized),
       theme: resolveThemeName(raw.theme),
       zoomFactor: clampZoom(raw.zoomFactor ?? 1),
+      targetMode: raw.targetMode === 'local' ? 'local' : 'cloud',
+      dismissedUpdateVersion: typeof raw.dismissedUpdateVersion === 'string' ? raw.dismissedUpdateVersion : null,
     };
   } catch {
     return fallback;
@@ -127,10 +146,10 @@ function isBoundsVisible(bounds) {
 }
 
 function parseDeepLink(raw) {
-  if (typeof raw !== 'string' || !raw.startsWith('learn://')) return null;
+  if (typeof raw !== 'string' || (!raw.startsWith('lib://') && !raw.startsWith('kern://') && !raw.startsWith('learn://'))) return null;
   try {
     const u = new URL(raw);
-    if (u.protocol !== 'learn:') return null;
+    if (u.protocol !== 'lib:' && u.protocol !== 'kern:' && u.protocol !== 'learn:') return null;
     const hostPart = u.hostname ? `/${u.hostname}` : '';
     const pathPart = u.pathname && u.pathname !== '/' ? u.pathname : '';
     const combined = `${hostPart}${pathPart}` || '/';
@@ -144,7 +163,7 @@ function parseDeepLink(raw) {
 
 function extractDeepLinkPath(argv) {
   for (const arg of argv) {
-    if (typeof arg === 'string' && arg.startsWith('learn://')) {
+    if (typeof arg === 'string' && (arg.startsWith('lib://') || arg.startsWith('kern://') || arg.startsWith('learn://'))) {
       const parsed = parseDeepLink(arg);
       if (parsed) return parsed;
     }
@@ -185,8 +204,9 @@ function sanitizeLocalPath(targetPath) {
     return null;
   }
   try {
-    const resolved = new URL(trimmed, APP_URL_ORIGIN);
-    if (resolved.origin !== APP_URL_ORIGIN) return null;
+    const origin = activeOrigin();
+    const resolved = new URL(trimmed, origin);
+    if (resolved.origin !== origin) return null;
     return `${resolved.pathname}${resolved.search}${resolved.hash}`;
   } catch {
     return null;
@@ -235,22 +255,25 @@ function showAndFocusWindow() {
 function navigateToPath(targetPath) {
   const clean = sanitizeLocalPath(targetPath) || '/';
   if (!mainWindow || mainWindow.isDestroyed()) return;
-  const targetUrl = `${APP_URL_ORIGIN}${clean}`;
+  const targetUrl = `${activeOrigin()}${clean}`;
   mainWindow.loadURL(targetUrl).catch(() => {});
 }
 
 function updateTrayMenu() {
   if (!tray || tray.isDestroyed()) return;
+  const cloud = isCloudMode();
   const info = serverManager?.getInfo();
-  const statusLabel = info?.healthy
-    ? `Server: Running (${info.mode === 'managed' ? `managed · PID ${info.pid}` : 'external'})`
-    : info?.mode === 'starting'
-      ? 'Server: Starting…'
-      : 'Server: Offline';
+  const statusLabel = cloud
+    ? `Source: Cloud (lib.hieuleminh.com)`
+    : info?.healthy
+      ? `Server: Local (${info.mode === 'managed' ? `managed · PID ${info.pid}` : 'external'})`
+      : info?.mode === 'starting'
+        ? 'Server: Starting…'
+        : 'Server: Offline';
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Open Learn',
+      label: 'Open Lib',
       click: () => showAndFocusWindow(),
     },
     {
@@ -263,7 +286,7 @@ function updateTrayMenu() {
     {
       label: 'Open in Browser',
       click: () => {
-        shell.openExternal(APP_URL_ORIGIN).catch(() => {});
+        shell.openExternal(activeOrigin()).catch(() => {});
       },
     },
     { type: 'separator' },
@@ -272,19 +295,60 @@ function updateTrayMenu() {
       enabled: false,
     },
     {
-      label: info?.mode === 'managed' ? 'Restart Server' : 'Reconnect / Start Server',
+      label: cloud ? 'Switch to Local PC (127.0.0.1:4321)' : 'Switch to Cloud (lib.hieuleminh.com)',
       click: async () => {
-        if (!serverManager) return;
-        const res = await serverManager.restart();
+        windowState.targetMode = cloud ? 'local' : 'cloud';
+        saveWindowStateImmediate();
         updateTrayMenu();
-        if (res.healthy && mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.reload();
-        }
+        showAndFocusWindow();
+        await bootAppContent('/');
       },
     },
+    ...(!cloud
+      ? [
+          {
+            label: info?.mode === 'managed' ? 'Restart Local Server' : 'Reconnect / Start Local Server',
+            click: async () => {
+              if (!serverManager) return;
+              const res = await serverManager.restart();
+              updateTrayMenu();
+              if (res.healthy && mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.reload();
+              }
+            },
+          },
+        ]
+      : []),
+    { type: 'separator' },
+    (() => {
+      const u = updater?.getState();
+      if (u?.status === 'downloading') {
+        const pct = Math.round((u.progress || 0) * 100);
+        return { label: `Downloading v${u.latest?.version || ''} (${pct}%)…`, enabled: false };
+      }
+      if (u?.status === 'applying') {
+        return { label: 'Installing update…', enabled: false };
+      }
+      if (u?.status === 'available' && u.latest?.version) {
+        return {
+          label: `Update available: v${u.latest.version}`,
+          click: () => {
+            showAndFocusWindow();
+            void updater?.downloadAndInstall(u.latest);
+          },
+        };
+      }
+      return {
+        label: `Check for Updates (v${app.getVersion()})…`,
+        click: () => {
+          showAndFocusWindow();
+          void updater?.check({ silent: false });
+        },
+      };
+    })(),
     { type: 'separator' },
     {
-      label: 'Quit Learn',
+      label: 'Quit Lib',
       click: () => {
         isQuitting = true;
         app.quit();
@@ -300,7 +364,7 @@ function createTray() {
   const icon = loadAssetImage('tray-32.png');
   const fallbackIcon = icon.isEmpty() ? loadAssetImage('learn.ico') : icon;
   tray = new Tray(fallbackIcon);
-  tray.setToolTip('Learn — Local Study Hub');
+  tray.setToolTip('Lib — Personal Study Library');
   tray.on('click', () => showAndFocusWindow());
   tray.on('double-click', () => showAndFocusWindow());
   updateTrayMenu();
@@ -390,7 +454,7 @@ function createWindow() {
   const validPos = isBoundsVisible(windowState);
 
   const winOptions = {
-    title: 'Learn',
+    title: 'Lib',
     width: windowState.width,
     height: windowState.height,
     minWidth: 520,
@@ -602,16 +666,48 @@ function registerIpcHandlers() {
     if (!clean) {
       return { ok: false, error: 'Invalid local path' };
     }
-    if (serverManager && !serverManager.getInfo().healthy) {
+    if (!isCloudMode() && serverManager && !serverManager.getInfo().healthy) {
       await serverManager.ensureRunning();
     }
     navigateToPath(clean);
     return { ok: true, path: clean };
   });
+
+  ipcMain.handle('learn:get-version', (event) => {
+    if (!isTrustedIpcSender(event)) return null;
+    return {
+      version: app.getVersion(),
+      packaged: app.isPackaged,
+      updateState: updater?.getState() ?? null,
+    };
+  });
+
+  ipcMain.handle('learn:check-updates', async (event) => {
+    if (!isTrustedIpcSender(event)) return { ok: false, error: 'Untrusted sender' };
+    if (!updater) return { ok: false, error: 'Updater unavailable' };
+    return await updater.check({ silent: false });
+  });
+
+  ipcMain.handle('learn:install-update', async (event) => {
+    if (!isTrustedIpcSender(event)) return { ok: false, error: 'Untrusted sender' };
+    if (!updater) return { ok: false, error: 'Updater unavailable' };
+    return await updater.downloadAndInstall();
+  });
 }
 
 async function bootAppContent(initialPath = '/') {
   const cleanInitial = sanitizeLocalPath(initialPath) || '/';
+
+  if (isCloudMode()) {
+    try {
+      await mainWindow.loadURL(`${CLOUD_URL_ORIGIN}${cleanInitial}`);
+      updateTrayMenu();
+      return { url: CLOUD_URL_ORIGIN, mode: 'cloud', healthy: true, port: 443 };
+    } catch {
+      // Offline on desktop? Fall through cleanly to local server so study never stops!
+    }
+  }
+
   const startPromise = serverManager.ensureRunning();
 
   // Only show splash screen if server takes >300ms to respond
@@ -621,7 +717,7 @@ async function bootAppContent(initialPath = '/') {
   ]);
 
   if (raceResult.type === 'ready' && raceResult.info.healthy) {
-    await mainWindow.loadURL(`${APP_URL_ORIGIN}${cleanInitial}`);
+    await mainWindow.loadURL(`${LOCAL_URL_ORIGIN}${cleanInitial}`);
     return raceResult.info;
   }
 
@@ -631,7 +727,7 @@ async function bootAppContent(initialPath = '/') {
 
   const finalInfo = await startPromise;
   if (finalInfo.healthy && mainWindow && !mainWindow.isDestroyed()) {
-    await mainWindow.loadURL(`${APP_URL_ORIGIN}${cleanInitial}`);
+    await mainWindow.loadURL(`${LOCAL_URL_ORIGIN}${cleanInitial}`);
   }
   return finalInfo;
 }
@@ -750,6 +846,7 @@ app.setAppUserModelId('com.hieule.learn.desktop');
 app.whenReady().then(async () => {
   if (!IS_SMOKE_TEST && process.platform === 'win32') {
     try {
+      app.setAsDefaultProtocolClient('lib');
       app.setAsDefaultProtocolClient('learn');
     } catch {
       // non-fatal
@@ -761,6 +858,21 @@ app.whenReady().then(async () => {
   serverManager = new ServerManager({ port: APP_PORT, bindHost: '0.0.0.0', probeHost: '127.0.0.1' });
   serverManager.on('status', () => updateTrayMenu());
 
+  updater = new DesktopUpdater({
+    cloudOrigin: CLOUD_URL_ORIGIN,
+    getWindow: () => mainWindow,
+    getDismissedVersion: () => windowState.dismissedUpdateVersion,
+    setDismissedVersion: (v) => {
+      windowState.dismissedUpdateVersion = v;
+      saveWindowStateImmediate();
+    },
+    onStateChange: () => updateTrayMenu(),
+    quitForInstall: () => {
+      isQuitting = true;
+      app.quit();
+    },
+  });
+
   registerIpcHandlers();
   createWindow();
   createTray();
@@ -770,9 +882,31 @@ app.whenReady().then(async () => {
     return;
   }
 
+  // Re-check once right after signing in from /pair -> /
+  mainWindow.webContents.on('did-navigate', (_e, url) => {
+    if (hasAutoCheckedUpdate || !isCloudMode()) return;
+    if (url.startsWith(CLOUD_URL_ORIGIN) && !url.includes('/pair')) {
+      hasAutoCheckedUpdate = true;
+      setTimeout(() => {
+        void updater?.check({ silent: true });
+      }, 4000);
+    }
+  });
+
   const initial = pendingDeepLinkPath || '/';
   pendingDeepLinkPath = null;
   await bootAppContent(initial);
+
+  // Silent background check at startup if already signed in
+  setTimeout(() => {
+    if (!hasAutoCheckedUpdate && isCloudMode() && mainWindow && !mainWindow.isDestroyed()) {
+      const cur = mainWindow.webContents.getURL();
+      if (cur.startsWith(CLOUD_URL_ORIGIN) && !cur.includes('/pair')) {
+        hasAutoCheckedUpdate = true;
+        void updater?.check({ silent: true });
+      }
+    }
+  }, 6000);
 });
 
 app.on('window-all-closed', () => {

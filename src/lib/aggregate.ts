@@ -380,7 +380,7 @@ export function getDesk(): Desk {
     reviewDue: duePractice(),
     paths: getPathsWithProgress(),
     paperOfDay: paperOfDay(),
-    activity: recentActivity(182),
+    activity: recentActivity(371),
     bookmarks: getBookmarksList(6),
     doneDocs,
     solidProblems,

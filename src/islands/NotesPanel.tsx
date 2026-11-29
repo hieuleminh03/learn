@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../components/icons';
 import type { Note } from '../lib/types';
+import { L, useLang } from './client/i18n';
 import { createSaver, type Saver } from './client/saver';
 
 interface Props {
@@ -13,19 +14,20 @@ interface Props {
 }
 type SaveState = 'loading' | 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 
-const LABEL: Record<SaveState, string> = {
-  loading: 'Loading',
-  idle: 'No changes',
-  dirty: 'Unsaved',
-  saving: 'Saving',
-  saved: 'Saved',
-  error: 'Not saved',
+const LABEL: Record<SaveState, { en: string; vi: string }> = {
+  loading: { en: 'Loading', vi: 'Đang tải' },
+  idle: { en: 'No changes', vi: 'Chưa thay đổi' },
+  dirty: { en: 'Unsaved', vi: 'Chưa lưu' },
+  saving: { en: 'Saving', vi: 'Đang lưu' },
+  saved: { en: 'Saved', vi: 'Đã lưu' },
+  error: { en: 'Not saved', vi: 'Lỗi lưu' },
 };
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-/** Right slide-over with one markdown note per doc (page null), or per page for PDFs. Autosaves. */
+/** Right slide-over with one plain-text note per doc (page null), or per page for PDFs. Autosaves. */
 export default function NotesPanel({ docKey, docTitle, sourceTitle, paged = false, initialPage = 1 }: Props) {
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState('');
   const [state, setState] = useState<SaveState>('loading');
@@ -200,10 +202,18 @@ export default function NotesPanel({ docKey, docTitle, sourceTitle, paged = fals
   };
 
   return (
-    <aside class={`notes overlay${open ? ' is-open' : ''}`} aria-label="Notes" aria-hidden={!open}>
+    <aside class={`notes overlay${open ? ' is-open' : ''}`} aria-label={L(lang, 'Notes', 'Ghi chú')} aria-hidden={!open}>
       <div class="notes-head">
-        <h2>Notes</h2>
-        <button ref={closeBtn} type="button" class="icon-btn" aria-label="Close notes (Esc)" title="Close (Esc)" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+        <h2>{L(lang, 'Notes', 'Ghi chú')}</h2>
+        <button
+          ref={closeBtn}
+          type="button"
+          class="icon-btn"
+          aria-label={L(lang, 'Close notes (Esc)', 'Đóng ghi chú (Esc)')}
+          title={L(lang, 'Close (Esc)', 'Đóng (Esc)')}
+          onClick={() => setOpen(false)}
+          tabIndex={open ? 0 : -1}
+        >
           <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('x') }} />
         </button>
       </div>
@@ -211,25 +221,25 @@ export default function NotesPanel({ docKey, docTitle, sourceTitle, paged = fals
         <p class="kicker">{sourceTitle}</p>
         <div>
           {docTitle}
-          {page !== null && <span class="mono faint"> · p. {page}</span>}
+          {page !== null && <span class="mono faint"> · {L(lang, `p. ${page}`, `tr. ${page}`)}</span>}
         </div>
       </div>
       <textarea
         ref={area}
         value={body}
         onInput={(e) => onInput((e.target as HTMLTextAreaElement).value)}
-        placeholder="Markdown. Saved as you type."
-        aria-label={page !== null ? `Note for page ${page}` : 'Note for this document'}
+        placeholder={L(lang, 'Plain text notes · Saved automatically', 'Ghi chú văn bản thuần · Tự động lưu')}
+        aria-label={page !== null ? L(lang, `Note for page ${page}`, `Ghi chú trang ${page}`) : L(lang, 'Note for this document', 'Ghi chú tài liệu này')}
         disabled={!loaded.current}
         tabIndex={open ? 0 : -1}
         spellcheck
       />
       <div class="notes-foot">
         <span class="save-state" data-state={state} title={state === 'error' ? error : undefined}>
-          {LABEL[state]}
+          {LABEL[state][lang]}
           {state === 'error' && error ? `: ${error}` : ''}
         </span>
-        <span>{savedAt ? `Last saved ${time(savedAt)}` : 'Not saved yet'}</span>
+        <span>{savedAt ? L(lang, `Last saved ${time(savedAt)}`, `Lưu lúc ${time(savedAt)}`) : L(lang, 'Not saved yet', 'Chưa lưu lần nào')}</span>
       </div>
     </aside>
   );

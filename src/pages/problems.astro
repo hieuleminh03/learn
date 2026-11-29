@@ -24,9 +24,8 @@ const practiced = [...states.values()].filter((s) => s.status !== 'new').length;
 <AppShell title="Problems" nav="problems">
   <main class="page">
     <header class="page-head">
-      <p class="kicker">Problems</p>
-      <h1 class="page-title">Design problems</h1>
-      <p class="meta page-sub">{problems.length} problems · {practiced} practiced · {dueItems.length} due for review</p>
+      <h1 class="page-title">Problems</h1>
+      <p class="meta page-sub">{problems.length} problems · {practiced} practiced · {dueItems.length} due</p>
     </header>
     {
       problems.length === 0 ? (

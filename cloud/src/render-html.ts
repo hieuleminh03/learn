@@ -1,10 +1,11 @@
 // Pure TypeScript SSR HTML shell & component primitives for Cloudflare Workers (1:1 parity with Astro UI).
 import type { Progress, ProgressStatus, TocNode } from '../../src/lib/types';
 import { containsPath, domainDot, domainLabel, pad2, type Tally } from '../../src/components/view';
+import { i18nAria, i18nAttrs, L, tr, tx, type Lang } from '../../src/lib/i18n';
 import { buildCspHeader } from './auth';
 import { docHref } from './r2';
 
-export type NavId = 'desk' | 'library' | 'review' | 'paths' | 'problems' | 'papers' | 'notes' | 'sync';
+export type NavId = 'desk' | 'library' | 'bugle' | 'ask' | 'paths' | 'problems' | 'papers' | 'notes' | 'sync';
 
 export const ICON_PATHS = {
   'arrow-left': '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>',
@@ -19,6 +20,7 @@ export const ICON_PATHS = {
   'caret-down': '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
   'caret-left': '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>',
   'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>',
+  'chat-circle-text': '<path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/>',
   check: '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>',
   'check-circle': '<path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/>',
   clock: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/>',
@@ -90,43 +92,56 @@ export function progressBar(value: number, max: number, label?: string): string 
   return `<span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"${label ? ` aria-label="${esc(label)}"` : ''}><span style="width:${p}%"></span></span>`;
 }
 
-const TICK_LABEL: Record<ProgressStatus | 'missing' | 'failed', string> = {
-  none: 'Not started',
-  reading: 'In progress',
-  done: 'Done',
-  missing: 'Not downloaded',
-  failed: 'Download failed',
+const TICK_LABEL: Record<ProgressStatus | 'missing' | 'failed', { en: string; vi: string }> = {
+  none: { en: 'Not started', vi: 'Chưa đọc' },
+  reading: { en: 'In progress', vi: 'Đang đọc' },
+  done: { en: 'Done', vi: 'Đã xong' },
+  missing: { en: 'Not downloaded', vi: 'Chưa tải' },
+  failed: { en: 'Download failed', vi: 'Lỗi tải' },
 };
 
-export function statusTick(status: ProgressStatus | 'missing' | 'failed', label?: string): string {
-  const text = label ?? TICK_LABEL[status];
-  return `<span class="tick tick-${status}" role="img" aria-label="${esc(text)}" title="${esc(text)}"></span>`;
+export function statusTick(
+  status: ProgressStatus | 'missing' | 'failed',
+  label?: string,
+  lang: Lang = 'en',
+  labelVi?: string,
+): string {
+  const enText = label ?? TICK_LABEL[status].en;
+  const viText = labelVi ?? (label ? label : TICK_LABEL[status].vi);
+  return `<span class="tick tick-${status}" role="img" ${i18nAria(lang, enText, viText)}></span>`;
 }
 
-export function tagHtml(domain: string, label?: string): string {
-  return `<span class="tag"><span class="dot" style="${domainDot(domain)}" aria-hidden="true"></span><span class="tag-label">${esc(label ?? domainLabel(domain))}</span></span>`;
+export function tagHtml(domain: string, labelEn?: string, lang: Lang = 'en', labelVi?: string): string {
+  const en = labelEn ?? domainLabel(domain, 'en');
+  const vi = labelVi ?? (labelEn ? labelEn : domainLabel(domain, 'vi'));
+  return `<span class="tag"><span class="dot" style="${domainDot(domain)}" aria-hidden="true"></span>${tx(lang, en, vi, 'span', 'tag-label')}</span>`;
 }
 
-export function breadcrumbs(raw: { label: string; href?: string }[]): string {
-  const items = raw.reduce<{ label: string; href?: string }[]>((out, it) => {
+export function breadcrumbs(raw: { label: string; labelVi?: string; href?: string }[], lang: Lang = 'en'): string {
+  const items = raw.reduce<{ label: string; labelVi?: string; href?: string }[]>((out, it) => {
     if (out.length && out[out.length - 1]!.label === it.label) out[out.length - 1] = it;
     else out.push(it);
     return out;
   }, []);
-  return `<nav class="crumbs" aria-label="Breadcrumbs">${items
+  return `<nav class="crumbs" ${i18nAria(lang, 'Breadcrumbs', 'Đường dẫn', false)}>${items
     .map((it, i) => {
       const sep = i > 0 ? '<span class="sep" aria-hidden="true">/</span>' : '';
+      const attrs = it.labelVi ? ` ${i18nAttrs(it.label, it.labelVi)}` : '';
+      const text = esc(it.labelVi ? L(lang, it.label, it.labelVi) : it.label);
       const node =
         it.href && i < items.length - 1
-          ? `<a href="${esc(it.href)}">${esc(it.label)}</a>`
-          : `<span aria-current="page">${esc(it.label)}</span>`;
+          ? `<a href="${esc(it.href)}"${attrs}>${text}</a>`
+          : `<span aria-current="page"${attrs}>${text}</span>`;
       return sep + node;
     })
     .join('')}</nav>`;
 }
 
-export function emptyState(title: string, bodyHtml = '', actionsHtml = ''): string {
-  return `<div class="empty"><p class="empty-title">${esc(title)}</p>${bodyHtml}${actionsHtml ? `<div class="empty-actions">${actionsHtml}</div>` : ''}</div>`;
+export function emptyState(title: string, bodyHtml = '', actionsHtml = '', lang: Lang = 'en', titleVi?: string): string {
+  const titleHtml = titleVi
+    ? `<p class="empty-title" ${i18nAttrs(title, titleVi)}>${esc(L(lang, title, titleVi))}</p>`
+    : `<p class="empty-title">${esc(title)}</p>`;
+  return `<div class="empty">${titleHtml}${bodyHtml}${actionsHtml ? `<div class="empty-actions">${actionsHtml}</div>` : ''}</div>`;
 }
 
 export function island(name: string, props?: Record<string, unknown>, cls?: string): string {
@@ -144,10 +159,11 @@ export interface TocTreeOpts {
   variant?: 'nav' | 'lg';
   openAll?: boolean;
   nested?: boolean;
+  lang?: Lang;
 }
 
 export function tocTree(o: TocTreeOpts): string {
-  const { nodes, sourceId, current, focus, progress, counts, variant = 'nav', openAll = false, nested = false } = o;
+  const { nodes, sourceId, current, focus, progress, counts, variant = 'nav', openAll = false, nested = false, lang = 'en' } = o;
   const cls = nested ? '' : ` class="tree${variant === 'lg' ? ' tree-lg' : ''}"`;
   const srcAttr = nested ? '' : ` data-source="${esc(sourceId)}"`;
   const statusOf = (p: string): ProgressStatus => progress?.get(p)?.status ?? 'none';
@@ -173,7 +189,7 @@ export function tocTree(o: TocTreeOpts): string {
       if (n.path) {
         const chevSpace = !nested ? '<span class="chev-space"></span>' : '';
         const num = n.number ? `<span class="num">${esc(n.number)}</span>` : '';
-        return `<li><a class="tree-item" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}"${curAttr}>${chevSpace}${num}<span class="tree-title">${esc(n.title)}</span>${statusTick(statusOf(n.path))}</a></li>`;
+        return `<li><a class="tree-item" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}"${curAttr}>${chevSpace}${num}<span class="tree-title">${esc(n.title)}</span>${statusTick(statusOf(n.path), undefined, lang)}</a></li>`;
       }
       return `<li><span class="tree-item"><span class="tree-title">${esc(n.title)}</span></span></li>`;
     })
@@ -187,25 +203,25 @@ export function tocTree(o: TocTreeOpts): string {
 const NAV: { id: NavId; href: string; label: string }[] = [
   { id: 'desk', href: '/', label: 'Desk' },
   { id: 'library', href: '/library', label: 'Library' },
-  { id: 'review', href: '/review', label: 'Review' },
-  { id: 'paths', href: '/paths', label: 'Paths' },
+  { id: 'bugle', href: '/bugle', label: 'Bugle' },
+  { id: 'ask', href: '/ask', label: 'Ask' },
   { id: 'problems', href: '/problems', label: 'Problems' },
-  { id: 'papers', href: '/papers', label: 'Papers' },
+  { id: 'paths', href: '/paths', label: 'Paths' },
   { id: 'notes', href: '/notes', label: 'Notes' },
 ];
 
 const MOBILE_NAV: { id: NavId; href: string; label: string; icon: IconName }[] = [
   { id: 'desk', href: '/', label: 'Desk', icon: 'house' },
   { id: 'library', href: '/library', label: 'Library', icon: 'books' },
-  { id: 'review', href: '/review', label: 'Review', icon: 'cards' },
+  { id: 'bugle', href: '/bugle', label: 'Bugle', icon: 'article' },
   { id: 'notes', href: '/notes', label: 'Notes', icon: 'note-pencil' },
-  { id: 'sync', href: '/sync', label: 'Sync', icon: 'arrows-clockwise' },
 ];
 
 export interface AppShellOpts {
   title: string;
   nav?: NavId;
   variant?: 'index' | 'reader';
+  lang?: Lang;
   dueProblems?: number;
   dueCards?: number;
   barStartHtml?: string;
@@ -220,49 +236,44 @@ export function renderAppShell(o: AppShellOpts): string {
     title,
     nav,
     variant = 'index',
+    lang = 'en',
     dueProblems = 0,
-    dueCards = 0,
     barStartHtml = '',
     barHtml = '',
     actionsHtml = '',
     barBottomHtml = '',
     bodyHtml,
   } = o;
-  const dueTotal = dueProblems + dueCards;
 
   const navHtml =
     variant === 'index'
-      ? `<nav class="mainnav" aria-label="Main">${NAV.map((n) => {
+      ? `<nav class="mainnav" ${i18nAria(lang, 'Main navigation', 'Điều hướng chính', false)}>${NAV.map((n) => {
           const cur = n.id === nav ? ' aria-current="page"' : '';
           const badge =
-            n.id === 'review'
-              ? `<span class="due-pill is-warn" data-due-badge data-base-problems="${dueProblems}"${dueTotal === 0 ? ' hidden' : ''}>${dueTotal > 0 ? dueTotal : ''}</span>`
+            n.id === 'problems' && dueProblems > 0
+              ? `<span class="due-pill is-warn" data-due-badge>${dueProblems}</span>`
               : '';
-          return `<a href="${n.href}"${cur}>${n.label}${badge}</a>`;
+          return `<a href="${n.href}"${cur}><span data-i18n="nav.${n.id}">${esc(tr(lang, `nav.${n.id}`, n.label))}</span>${badge}</a>`;
         }).join('')}</nav>`
       : barHtml;
 
   const mobileNavHtml =
     variant === 'index'
-      ? `<nav class="mobile-nav" aria-label="Primary">${MOBILE_NAV.map((m) => {
+      ? `<nav class="mobile-nav" ${i18nAria(lang, 'Primary navigation', 'Điều hướng nhanh', false)}>${MOBILE_NAV.map((m) => {
           const cur = m.id === nav ? ' aria-current="page"' : '';
-          const extra =
-            m.id === 'review'
-              ? `<span class="mobile-nav-badge" data-due-badge data-base-problems="${dueProblems}"${dueTotal === 0 ? ' hidden' : ''}>${dueTotal > 0 ? (dueTotal > 99 ? '99+' : dueTotal) : ''}</span>`
-              : m.id === 'sync'
-                ? '<span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>'
-                : '';
-          return `<a href="${m.href}"${cur}><span class="mobile-nav-ico">${icon(m.icon, 18)}${extra}</span><span>${m.label}</span></a>`;
+          return `<a href="${m.href}"${cur}><span class="mobile-nav-ico">${icon(m.icon, 18)}</span><span data-i18n="nav.${m.id}">${esc(tr(lang, `nav.${m.id}`, m.label))}</span></a>`;
         }).join('')}</nav>`
       : '';
 
   const menuBtn =
     variant === 'index'
-      ? `<button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="More navigation">${icon('list', 18)}</button>`
+      ? `<button type="button" class="icon-btn menu-btn" data-menu-toggle ${i18nAria(lang, 'More navigation', 'Menu điều hướng', false)}>${icon('list', 18)}</button>`
       : '';
 
+  const orSpan = tx(lang, 'or', 'hoặc');
+
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}" data-lang="${lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -277,37 +288,48 @@ export function renderAppShell(o: AppShellOpts): string {
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="icon" href="/icons/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <title>${esc(title)} · learn</title>
+    <title>${esc(title)} · lib</title>
     <script src="/theme-init.js"></script>
     <link rel="stylesheet" href="/assets/app.css" />
   </head>
   <body${variant === 'reader' ? ' class="is-reader"' : ''}>
     <div class="route-bar" id="appRouteBar" aria-hidden="true"></div>
-    <a class="sr-only" href="#appMain">Skip to content</a>
+    <a class="sr-only" href="#appMain" ${i18nAttrs('Skip to content', 'Chuyển đến nội dung')}>${esc(L(lang, 'Skip to content', 'Chuyển đến nội dung'))}</a>
 
     <header class="topbar shell-${variant}">
       <div class="topbar-inner">
         <div class="topbar-start">
           ${barStartHtml}
-          <a class="wordmark" href="/" aria-label="learn: Desk">
-            <span class="wordmark-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            learn
+          <a class="wordmark" href="/" ${i18nAria(lang, 'lib: Desk', 'lib: Bàn học', false)}>
+            <svg class="wordmark-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <rect x="2.2" y="3" width="4.4" height="18" rx="1.2" fill="currentColor" />
+              <rect x="8.4" y="4.6" width="4.4" height="16.4" rx="1.2" fill="currentColor" />
+              <rect x="14.7" y="4.6" width="4.4" height="16.4" rx="1.2" fill="var(--accent)" transform="rotate(12 14.7 21)" />
+            </svg>
+            lib
           </a>
           <span class="vsep" aria-hidden="true"></span>
           ${navHtml}
         </div>
         <div class="topbar-end">
           ${actionsHtml}
-          <button type="button" class="search-field" data-palette-open aria-label="Search (Ctrl K)">
+          <button type="button" class="search-field" data-palette-open ${i18nAria(lang, 'Search (Ctrl K)', 'Tìm kiếm (Ctrl K)', false)}>
             ${icon('search')}
-            <span>Search</span>
+            <span data-i18n="nav.search">${esc(tr(lang, 'nav.search', 'Search'))}</span>
             ${kbd('Ctrl K')}
           </button>
-          <a href="/sync" class="sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}"${nav === 'sync' ? ' aria-current="page"' : ''} aria-label="Sync and offline" title="Sync &amp; offline (g s)" data-sync-link>
+          <a href="/sync" class="sync-nav-btn${variant === 'reader' ? ' hide-sm' : ''}"${nav === 'sync' ? ' aria-current="page"' : ''} ${i18nAria(lang, 'Sync & offline (g s)', 'Đồng bộ & ngoại tuyến (g s)')} data-sync-link>
             <span class="sync-dot" data-sync="synced" data-sync-dot aria-hidden="true"></span>
-            <span class="sync-nav-label" data-sync-label>Sync</span>
+            <span class="sync-nav-label" data-sync-label>${esc(L(lang, 'Sync', 'Đồng bộ'))}</span>
           </a>
-          <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Theme">
+          <button type="button" class="icon-btn ai-top-btn" data-ai-toggle ${i18nAria(lang, 'Ask AI (a)', 'Hỏi đáp AI (a)')}>
+            ${icon('chat-circle-text', 16)}
+          </button>
+          <button type="button" class="icon-btn lang-btn mono" data-lang-toggle ${i18nAria(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}>
+            <span class="l-en">EN</span>
+            <span class="l-vi">VI</span>
+          </button>
+          <button type="button" class="icon-btn theme-btn" data-theme-toggle ${i18nAria(lang, 'Theme', 'Giao diện', false)}>
             ${icon('desktop', 16, 't-system')}
             ${icon('sun', 16, 't-light')}
             ${icon('moon', 16, 't-dark')}
@@ -324,49 +346,51 @@ export function renderAppShell(o: AppShellOpts): string {
     <div class="scrim" id="appShortcutsScrim"></div>
     <section class="sheet overlay" id="appShortcuts" role="dialog" aria-modal="true" aria-labelledby="appShortcutsTitle" hidden>
       <h2 id="appShortcutsTitle">
-        Keyboard shortcuts
-        <button type="button" class="icon-btn" data-sheet-close aria-label="Close">${icon('x')}</button>
+        ${tx(lang, 'Keyboard shortcuts', 'Phím tắt')}
+        <button type="button" class="icon-btn" data-sheet-close ${i18nAria(lang, 'Close', 'Đóng', false)}>${icon('x')}</button>
       </h2>
-      <p class="label">Anywhere</p>
+      <p class="label" ${i18nAttrs('Anywhere', 'Toàn trang')}>${esc(L(lang, 'Anywhere', 'Toàn trang'))}</p>
       <dl>
-        <dt>Search &amp; commands</dt><dd>${kbd('Ctrl K')} or ${kbd('/')}</dd>
-        <dt>Desk</dt><dd>${kbd('g')}${kbd('d')}</dd>
-        <dt>Library</dt><dd>${kbd('g')}${kbd('l')}</dd>
-        <dt>Review drill</dt><dd>${kbd('g')}${kbd('v')}</dd>
-        <dt>Paths</dt><dd>${kbd('g')}${kbd('r')}</dd>
-        <dt>Problems</dt><dd>${kbd('g')}${kbd('x')}</dd>
-        <dt>Papers</dt><dd>${kbd('g')}${kbd('p')}</dd>
-        <dt>Notes &amp; highlights</dt><dd>${kbd('g')}${kbd('n')}</dd>
-        <dt>Sync &amp; offline</dt><dd>${kbd('g')}${kbd('s')}</dd>
-        <dt>This sheet</dt><dd>${kbd('?')}</dd>
+        <dt ${i18nAttrs('Search & commands', 'Tìm kiếm & lệnh')}>${esc(L(lang, 'Search & commands', 'Tìm kiếm & lệnh'))}</dt><dd>${kbd('Ctrl K')} ${orSpan} ${kbd('/')}</dd>
+        <dt ${i18nAttrs('Desk', 'Bàn học')}>${esc(L(lang, 'Desk', 'Bàn học'))}</dt><dd>${kbd('g')}${kbd('d')}</dd>
+        <dt ${i18nAttrs('Library', 'Thư viện')}>${esc(L(lang, 'Library', 'Thư viện'))}</dt><dd>${kbd('g')}${kbd('l')}</dd>
+        <dt ${i18nAttrs('The Daily Bugle', 'Nhật báo kỹ thuật')}>${esc(L(lang, 'The Daily Bugle', 'Nhật báo kỹ thuật'))}</dt><dd>${kbd('g')}${kbd('b')}</dd>
+        <dt ${i18nAttrs('Paths', 'Lộ trình')}>${esc(L(lang, 'Paths', 'Lộ trình'))}</dt><dd>${kbd('g')}${kbd('r')}</dd>
+        <dt ${i18nAttrs('Problems', 'Thiết kế')}>${esc(L(lang, 'Problems', 'Thiết kế'))}</dt><dd>${kbd('g')}${kbd('x')}</dd>
+        <dt ${i18nAttrs('Papers', 'Bài báo')}>${esc(L(lang, 'Papers', 'Bài báo'))}</dt><dd>${kbd('g')}${kbd('p')}</dd>
+        <dt ${i18nAttrs('Notes & highlights', 'Ghi chú & tô sáng')}>${esc(L(lang, 'Notes & highlights', 'Ghi chú & tô sáng'))}</dt><dd>${kbd('g')}${kbd('n')}</dd>
+        <dt ${i18nAttrs('Sync & offline', 'Đồng bộ & ngoại tuyến')}>${esc(L(lang, 'Sync & offline', 'Đồng bộ & ngoại tuyến'))}</dt><dd>${kbd('g')}${kbd('s')}</dd>
+        <dt ${i18nAttrs('Ask AI', 'Hỏi đáp AI')}>${esc(L(lang, 'Ask AI', 'Hỏi đáp AI'))}</dt><dd>${kbd('a')}</dd>
+        <dt ${i18nAttrs('This sheet', 'Bảng phím tắt này')}>${esc(L(lang, 'This sheet', 'Bảng phím tắt này'))}</dt><dd>${kbd('?')}</dd>
       </dl>
-      <p class="label">Reader</p>
+      <p class="label" ${i18nAttrs('Reader', 'Trình đọc')}>${esc(L(lang, 'Reader', 'Trình đọc'))}</p>
       <dl>
-        <dt>Previous / next doc</dt><dd>${kbd('[')}${kbd(']')} or ${kbd('k')}${kbd('j')}</dd>
-        <dt>Mark done</dt><dd>${kbd('m')}</dd>
-        <dt>Bookmark</dt><dd>${kbd('b')}</dd>
-        <dt>Pin to queue</dt><dd>${kbd('q')}</dd>
-        <dt>Notes</dt><dd>${kbd('n')}</dd>
-        <dt>New flashcard</dt><dd>${kbd('c')}</dd>
-        <dt>Focus mode</dt><dd>${kbd('f')}</dd>
-        <dt>Toggle contents</dt><dd>${kbd('t')}</dd>
+        <dt ${i18nAttrs('Previous / next doc', 'Chương trước / sau')}>${esc(L(lang, 'Previous / next doc', 'Chương trước / sau'))}</dt><dd>${kbd('[')}${kbd(']')} ${orSpan} ${kbd('k')}${kbd('j')}</dd>
+        <dt ${i18nAttrs('Mark done', 'Đánh dấu đã đọc')}>${esc(L(lang, 'Mark done', 'Đánh dấu đã đọc'))}</dt><dd>${kbd('m')}</dd>
+        <dt ${i18nAttrs('Bookmark', 'Đánh dấu trang')}>${esc(L(lang, 'Bookmark', 'Đánh dấu trang'))}</dt><dd>${kbd('b')}</dd>
+        <dt ${i18nAttrs('Pin to queue', 'Ghim vào hàng đợi')}>${esc(L(lang, 'Pin to queue', 'Ghim vào hàng đợi'))}</dt><dd>${kbd('q')}</dd>
+        <dt ${i18nAttrs('Notes', 'Ghi chú')}>${esc(L(lang, 'Notes', 'Ghi chú'))}</dt><dd>${kbd('n')}</dd>
+        <dt ${i18nAttrs('Focus mode', 'Chế độ tập trung')}>${esc(L(lang, 'Focus mode', 'Chế độ tập trung'))}</dt><dd>${kbd('f')}</dd>
+        <dt ${i18nAttrs('Toggle contents', 'Ẩn/hiện mục lục')}>${esc(L(lang, 'Toggle contents', 'Ẩn/hiện mục lục'))}</dt><dd>${kbd('t')}</dd>
       </dl>
     </section>
 
     <div class="toasts" id="appToasts" aria-live="polite"></div>
     ${island('CommandPalette')}
+    ${nav === 'ask' ? '' : island('AiBuddy')}
     <script type="module" src="/assets/app.js"></script>
   </body>
 </html>`;
 }
 
-export function renderPairPage(opts: { next: string; token: string; defaultMode?: 'passcode' | 'code' }): string {
+export function renderPairPage(opts: { next: string; token: string; defaultMode?: 'passcode' | 'code'; lang?: Lang }): string {
   const safeNext = opts.next.startsWith('/') && !opts.next.startsWith('//') ? opts.next : '/';
   const token = opts.token;
   const defaultMode = opts.defaultMode ?? 'passcode';
+  const lang: Lang = opts.lang ?? 'en';
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}" data-lang="${lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -377,7 +401,7 @@ export function renderPairPage(opts: { next: string; token: string; defaultMode?
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <title>Sign in · learn</title>
+    <title>${esc(L(lang, 'Sign in', 'Đăng nhập'))} · lib</title>
     <script src="/theme-init.js"></script>
     <link rel="stylesheet" href="/assets/app.css" />
   </head>
@@ -385,46 +409,47 @@ export function renderPairPage(opts: { next: string; token: string; defaultMode?
     <main class="pair-wrap" data-next="${esc(safeNext)}" data-token="${esc(token)}" data-default-mode="${defaultMode}">
       <section class="pair-card" aria-labelledby="pair-title">
         <header class="pair-head">
-          <span class="pair-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <p class="pair-kicker">learn · cloud</p>
-            <h1 id="pair-title" class="pair-title">Sign in to learn</h1>
+          <div class="pair-head-brand">
+            <svg class="pair-mark" viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="#0d0e10" stroke="#262930" />
+              <rect x="6.5" y="7" width="3.8" height="18" rx="1.1" fill="#f2f4f7" />
+              <rect x="12.1" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#f2f4f7" />
+              <rect x="17.8" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#6ea1ff" transform="rotate(12 17.8 25)" />
+            </svg>
+            <h1 id="pair-title" class="pair-title" ${i18nAttrs('Sign in', 'Đăng nhập')}>${esc(L(lang, 'Sign in', 'Đăng nhập'))}</h1>
           </div>
+          <button type="button" class="icon-btn lang-btn mono" data-lang-toggle ${i18nAria(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}>
+            <span class="l-en">EN</span>
+            <span class="l-vi">VI</span>
+          </button>
         </header>
 
-        <p class="pair-desc" id="pairStatus">
-          ${token ? 'Verifying pairing link…' : 'Enter your owner passcode or a 6-character pairing code from Sync.'}
-        </p>
+        <p class="pair-desc" id="pairStatus"${token ? '' : ' hidden'}>${token ? esc(L(lang, 'Verifying…', 'Đang xác thực…')) : ''}</p>
 
-        <div class="tabs pair-tabs" role="tablist" aria-label="Sign-in method"${token ? ' hidden' : ''}>
-          <button type="button" role="tab" data-pair-mode="passcode" aria-selected="${defaultMode === 'passcode' ? 'true' : 'false'}">Owner passcode</button>
-          <button type="button" role="tab" data-pair-mode="code" aria-selected="${defaultMode === 'code' ? 'true' : 'false'}">Pairing code</button>
+        <div class="tabs pair-tabs" role="tablist" ${i18nAria(lang, 'Sign-in method', 'Phương thức đăng nhập', false)}${token ? ' hidden' : ''}>
+          <button type="button" role="tab" data-pair-mode="passcode" aria-selected="${defaultMode === 'passcode' ? 'true' : 'false'}" ${i18nAttrs('Passcode', 'Mã truy cập')}>${esc(L(lang, 'Passcode', 'Mã truy cập'))}</button>
+          <button type="button" role="tab" data-pair-mode="code" aria-selected="${defaultMode === 'code' ? 'true' : 'false'}" ${i18nAttrs('Pairing code', 'Mã ghép nối')}>${esc(L(lang, 'Pairing code', 'Mã ghép nối'))}</button>
         </div>
 
         <form id="pairForm" class="pair-form"${token ? ' hidden' : ''} novalidate>
           <label class="pair-field" id="pairPassGroup"${defaultMode !== 'passcode' ? ' hidden' : ''}>
-            <span class="pair-label">Owner passcode</span>
-            <input id="pairPasscode" name="passcode" type="password" autocomplete="current-password" placeholder="Enter passcode" />
+            <span class="pair-label" ${i18nAttrs('Passcode', 'Mã truy cập')}>${esc(L(lang, 'Passcode', 'Mã truy cập'))}</span>
+            <input id="pairPasscode" name="passcode" type="password" autocomplete="current-password" placeholder="••••••••" />
           </label>
 
           <label class="pair-field" id="pairCodeGroup"${defaultMode !== 'code' ? ' hidden' : ''}>
-            <span class="pair-label">6-character pairing code</span>
+            <span class="pair-label" ${i18nAttrs('Pairing code', 'Mã ghép nối')}>${esc(L(lang, 'Pairing code', 'Mã ghép nối'))}</span>
             <input id="pairCode" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="A7K9X2" />
           </label>
 
-          <label class="pair-field">
-            <span class="pair-label">Device name</span>
-            <input id="pairName" name="deviceName" type="text" maxlength="80" placeholder="Galaxy A14 5G" />
-          </label>
-
-          <button id="pairSubmit" type="submit" class="pair-btn">${defaultMode === 'passcode' ? 'Sign in' : 'Pair device'}</button>
+          <button id="pairSubmit" type="submit" class="pair-btn" ${
+            defaultMode === 'passcode'
+              ? i18nAttrs('Sign in', 'Đăng nhập')
+              : i18nAttrs('Pair', 'Ghép thiết bị')
+          }>${esc(defaultMode === 'passcode' ? L(lang, 'Sign in', 'Đăng nhập') : L(lang, 'Pair', 'Ghép thiết bị'))}</button>
         </form>
 
         <p id="pairError" class="pair-error" role="alert" hidden></p>
-
-        <footer class="pair-foot">
-          <span>Private personal workspace · session stored in an HttpOnly Secure cookie.</span>
-        </footer>
       </section>
     </main>
     <script type="module" src="/assets/pair.js"></script>
@@ -432,15 +457,17 @@ export function renderPairPage(opts: { next: string; token: string; defaultMode?
 </html>`;
 }
 
-export function htmlResponse(html: string, status = 200): Response {
+export function htmlResponse(html: string, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(html, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'private, no-store',
+      Vary: 'Cookie',
       'Content-Security-Policy': buildCspHeader(),
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
+      ...(extraHeaders ?? {}),
     },
   });
 }

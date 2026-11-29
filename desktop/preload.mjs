@@ -29,6 +29,15 @@ const learnDesktop = Object.freeze({
     }
     return ipcRenderer.invoke('learn:navigate', targetPath);
   },
+  getVersion() {
+    return ipcRenderer.invoke('learn:get-version');
+  },
+  checkForUpdates() {
+    return ipcRenderer.invoke('learn:check-updates');
+  },
+  installUpdate() {
+    return ipcRenderer.invoke('learn:install-update');
+  },
 });
 
 contextBridge.exposeInMainWorld('learnDesktop', learnDesktop);

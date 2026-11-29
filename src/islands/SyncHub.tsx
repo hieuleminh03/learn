@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { iconBody } from '../components/icons';
 import type { SyncDevice, SyncStatus } from '../lib/types';
+import { L, useLang, type Lang } from './client/i18n';
 import { toast } from './client/toast';
 
 interface PairResult {
@@ -31,16 +32,31 @@ const fmtBytes = (n?: number) => {
   return `${n} B`;
 };
 
-const fmtRel = (iso?: string | null) => {
+const fmtRel = (iso: string | null | undefined, lang: Lang) => {
   if (!iso) return '—';
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  if (s < 60) return L(lang, 'just now', 'vừa xong');
+  if (s < 3600) {
+    const m = Math.round(s / 60);
+    return L(lang, `${m}m ago`, `${m} phút trước`);
+  }
+  if (s < 86400) {
+    const h = Math.round(s / 3600);
+    return L(lang, `${h}h ago`, `${h} giờ trước`);
+  }
   return iso.slice(0, 10);
 };
 
+const stateLabel = (state: string, lang: Lang): string => {
+  if (state === 'offline') return L(lang, 'Offline', 'Ngoại tuyến');
+  if (state === 'syncing') return L(lang, 'Syncing…', 'Đang đồng bộ…');
+  if (state === 'pending') return L(lang, 'Pending changes', 'Có thay đổi chờ gửi');
+  if (state === 'error') return L(lang, 'Sync issue', 'Lỗi đồng bộ');
+  return L(lang, 'Synced', 'Đã đồng bộ');
+};
+
 export default function SyncHub({ initialStatus }: Props) {
+  const lang = useLang();
   const [status, setStatus] = useState<SyncStatus | null>(initialStatus);
   const [syncState, setSyncState] = useState<string>(typeof window !== 'undefined' && navigator.onLine === false ? 'offline' : 'synced');
   const [pending, setPending] = useState<number>(0);
@@ -49,7 +65,7 @@ export default function SyncHub({ initialStatus }: Props) {
 
   const [pair, setPair] = useState<PairResult | null>(null);
   const [pairBusy, setPairBusy] = useState(false);
-  const [pairCountdown, setPairCountdown] = useState('');
+  const [pairSecondsLeft, setPairSecondsLeft] = useState<number | null>(null);
 
   const [offlineList, setOfflineList] = useState<OfflineEntry[]>([]);
   const [cachingQueue, setCachingQueue] = useState(false);
@@ -95,37 +111,50 @@ export default function SyncHub({ initialStatus }: Props) {
   }, [refreshStatus, refreshOffline]);
 
   useEffect(() => {
-    if (!pair?.expiresAt) return;
+    if (!pair?.expiresAt) {
+      setPairSecondsLeft(null);
+      return;
+    }
     const tick = () => {
       const left = Math.max(0, Math.round((Date.parse(pair.expiresAt) - Date.now()) / 1000));
-      if (left <= 0) {
-        setPairCountdown('Expired');
-        return;
-      }
-      const m = Math.floor(left / 60);
-      const s = left % 60;
-      setPairCountdown(`${m}:${String(s).padStart(2, '0')}`);
+      setPairSecondsLeft(left);
     };
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [pair]);
 
+  const pairCountdownText =
+    pairSecondsLeft === null
+      ? ''
+      : pairSecondsLeft <= 0
+        ? L(lang, 'Expired', 'Đã hết hạn')
+        : `${L(lang, 'Expires in', 'Hết hạn sau')} ${Math.floor(pairSecondsLeft / 60)}:${String(pairSecondsLeft % 60).padStart(2, '0')}`;
+
   async function doSyncNow() {
     if (syncing) return;
     setSyncing(true);
     setSyncState('syncing');
     try {
-      if (window.learnSync?.syncNow) await window.learnSync.syncNow();
+      const ok = window.learnSync?.syncNow ? await window.learnSync.syncNow() : navigator.onLine;
       await refreshStatus();
       await refreshOffline();
-      setLastSynced(new Date().toISOString());
-      setSyncState(navigator.onLine ? 'synced' : 'offline');
-      window.learnAndroid?.haptic?.('confirm');
-      toast('Synced');
+      const latest = window.learnSync?.getStatus?.();
+      if (ok) {
+        setLastSynced(latest?.lastSyncedAt || new Date().toISOString());
+        setSyncState(navigator.onLine ? 'synced' : 'offline');
+        window.learnAndroid?.haptic?.('confirm');
+        toast(L(lang, 'Synced', 'Đã đồng bộ'));
+      } else {
+        setSyncState(latest ? (latest.online === false ? 'offline' : latest.state) : navigator.onLine ? 'error' : 'offline');
+        toast(
+          navigator.onLine ? L(lang, 'Sync failed', 'Đồng bộ thất bại') : L(lang, 'You are offline', 'Đang ngoại tuyến'),
+          'error',
+        );
+      }
     } catch {
       setSyncState('error');
-      toast('Sync failed', 'error');
+      toast(L(lang, 'Sync failed', 'Đồng bộ thất bại'), 'error');
     } finally {
       setSyncing(false);
     }
@@ -143,7 +172,7 @@ export default function SyncHub({ initialStatus }: Props) {
       setPair((await r.json()) as PairResult);
       window.learnAndroid?.haptic?.('tick');
     } catch (e) {
-      toast((e as Error).message || 'Could not start pairing', 'error');
+      toast((e as Error).message || L(lang, 'Could not start pairing', 'Không tạo được mã QR ghép nối'), 'error');
     } finally {
       setPairBusy(false);
     }
@@ -153,10 +182,10 @@ export default function SyncHub({ initialStatus }: Props) {
     try {
       const r = await fetch(`/api/sync/devices?id=${encodeURIComponent(dev.id)}`, { method: 'DELETE' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      toast(`Revoked ${dev.name}`);
+      toast(L(lang, `Revoked ${dev.name}`, `Đã thu hồi quyền của ${dev.name}`));
       void refreshStatus();
     } catch {
-      toast('Could not revoke device', 'error');
+      toast(L(lang, 'Could not revoke device', 'Không thu hồi được thiết bị'), 'error');
     }
   }
 
@@ -169,11 +198,11 @@ export default function SyncHub({ initialStatus }: Props) {
       const raw = (await r.json()) as { docKey: string; title?: string }[] | { items?: { docKey: string; title?: string }[] };
       const items = Array.isArray(raw) ? raw : (raw.items ?? []);
       if (!items.length) {
-        toast('Your queue is empty');
+        toast(L(lang, 'Your queue is empty', 'Hàng đợi đang trống'));
         return;
       }
       if (!window.learnSync?.saveOffline) {
-        toast('Offline cache unavailable in this browser', 'error');
+        toast(L(lang, 'Offline cache unavailable in this browser', 'Trình duyệt không hỗ trợ lưu ngoại tuyến'), 'error');
         return;
       }
       for (const it of items) {
@@ -181,9 +210,15 @@ export default function SyncHub({ initialStatus }: Props) {
       }
       await refreshOffline();
       window.learnAndroid?.haptic?.('confirm');
-      toast(`Cached ${items.length} queued ${items.length === 1 ? 'doc' : 'docs'} offline`);
+      toast(
+        L(
+          lang,
+          `Cached ${items.length} queued ${items.length === 1 ? 'doc' : 'docs'} offline`,
+          `Đã lưu ngoại tuyến ${items.length} tài liệu trong hàng đợi`,
+        ),
+      );
     } catch {
-      toast('Could not cache queue', 'error');
+      toast(L(lang, 'Could not cache queue', 'Không lưu ngoại tuyến được hàng đợi'), 'error');
     } finally {
       setCachingQueue(false);
     }
@@ -193,9 +228,9 @@ export default function SyncHub({ initialStatus }: Props) {
     try {
       await window.learnSync?.removeOffline?.(key);
       await refreshOffline();
-      toast('Removed offline copy');
+      toast(L(lang, 'Removed offline copy', 'Đã xóa bản ngoại tuyến'));
     } catch {
-      toast('Could not remove offline copy', 'error');
+      toast(L(lang, 'Could not remove offline copy', 'Không xóa được bản ngoại tuyến'), 'error');
     }
   }
 
@@ -211,91 +246,99 @@ export default function SyncHub({ initialStatus }: Props) {
         body: JSON.stringify(parsed),
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      toast('Backup imported cleanly');
+      toast(L(lang, 'Backup imported cleanly', 'Đã nhập bản sao lưu thành công'));
       void refreshStatus();
     } catch {
-      toast('Invalid backup file', 'error');
+      toast(L(lang, 'Invalid backup file', 'Tệp sao lưu không hợp lệ'), 'error');
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   }
 
-  const copyText = (value: string, label: string) =>
+  const copyText = (value: string, labelEn: string, labelVi: string) =>
     navigator.clipboard.writeText(value).then(
-      () => toast(`Copied ${label}`),
-      () => toast('Copy failed', 'error'),
+      () => toast(L(lang, `Copied ${labelEn}`, `Đã chép ${labelVi}`)),
+      () => toast(L(lang, 'Copy failed', 'Không thể chép'), 'error'),
     );
 
   const remoteUrls: { label: string; url: string }[] = [];
-  if (status?.tailscaleHttpsUrl) remoteUrls.push({ label: 'Tailscale HTTPS (5G / anywhere)', url: status.tailscaleHttpsUrl });
-  if (status?.tailscaleIpUrl) remoteUrls.push({ label: 'Tailscale direct IP', url: status.tailscaleIpUrl });
-  for (const lan of status?.lanUrls ?? []) remoteUrls.push({ label: 'Wi-Fi LAN (fastest at home)', url: lan });
+  if (status?.tailscaleHttpsUrl)
+    remoteUrls.push({
+      label: L(lang, 'Tailscale HTTPS (5G / anywhere)', 'Tailscale HTTPS (5G / mọi nơi)'),
+      url: status.tailscaleHttpsUrl,
+    });
+  if (status?.tailscaleIpUrl)
+    remoteUrls.push({
+      label: L(lang, 'Tailscale direct IP', 'IP trực tiếp Tailscale'),
+      url: status.tailscaleIpUrl,
+    });
+  for (const lan of status?.lanUrls ?? [])
+    remoteUrls.push({
+      label: L(lang, 'Wi-Fi LAN (fastest at home)', 'Mạng Wi-Fi LAN (nhanh nhất ở nhà)'),
+      url: lan,
+    });
 
   const activeDevices = (status?.pairedDevices ?? []).filter((d) => !d.revokedAt);
 
   return (
     <div class="sync-hub">
-      {/* Status strip */}
       <section class="panel sync-card" aria-labelledby="sync-st-h">
-        <div class="sync-head">
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
           <div>
             <p class="label" id="sync-st-h" style="margin-bottom:4px">
-              Connection
+              {L(lang, 'Status', 'Trạng thái')}
             </p>
             <div class="sync-status-line">
               <span class="sync-dot" data-sync={syncState} />
-              <strong style="text-transform:capitalize">{syncState}</strong>
-              {pending > 0 && <span class="count">· {pending} pending changes</span>}
-              {lastSynced && <span class="count">· last {fmtRel(lastSynced)}</span>}
-              {status && <span class="count">· {status.remoteEnabled ? 'LAN/Tailscale active' : 'Local loopback only'}</span>}
+              <strong>{stateLabel(syncState, lang)}</strong>
+              {pending > 0 && <span class="count">· {L(lang, `${pending} pending`, `${pending} chờ gửi`)}</span>}
+              {lastSynced && <span class="count">· {fmtRel(lastSynced, lang)}</span>}
             </div>
           </div>
           <div class="sync-head-acts">
             {isAndroid && (
               <button type="button" class="btn btn-sm" onClick={() => window.learnAndroid?.openServerSettings?.()}>
-                Endpoints
+                {L(lang, 'Endpoints', 'Máy chủ')}
               </button>
             )}
             <button type="button" class="btn btn-primary btn-sm" disabled={syncing} onClick={() => void doSyncNow()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('arrows-clockwise') }} />
-              {syncing ? 'Syncing…' : 'Sync now'}
+              {syncing ? L(lang, 'Syncing…', 'Đang đồng bộ…') : L(lang, 'Sync now', 'Đồng bộ ngay')}
             </button>
           </div>
         </div>
       </section>
 
-      {/* Pair Phone (Desktop/Loopback) */}
       <section class="panel sync-card" aria-labelledby="sync-pair-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-pair-h" style="margin-bottom:4px">
-              Pair Android phone (Samsung Galaxy A14 5G)
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Scan the QR code from your phone camera or enter the 6-character code on <code>/pair</code>. Loopback desktop stays frictionless.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-pair-h">
+            {L(lang, 'Devices', 'Thiết bị')}
+          </p>
           {status?.isLoopback !== false && (
             <button type="button" class="btn btn-sm" disabled={pairBusy} onClick={() => void generatePair()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('qr-code') }} />
-              {pairBusy ? 'Generating…' : pair ? 'Regenerate QR' : 'Generate pairing QR'}
+              {pairBusy
+                ? L(lang, 'Generating…', 'Đang tạo…')
+                : pair
+                  ? L(lang, 'New QR', 'Mã QR mới')
+                  : L(lang, 'Pair device', 'Ghép thiết bị')}
             </button>
           )}
         </div>
 
         {pair && (
           <div class="pair-box">
-            <div class="pair-qr" aria-label="Pairing QR code" dangerouslySetInnerHTML={{ __html: pair.qrSvg }} />
+            <div class="pair-qr" aria-label={L(lang, 'Pairing QR code', 'Mã QR ghép nối')} dangerouslySetInnerHTML={{ __html: pair.qrSvg }} />
             <div class="pair-info">
-              <p class="label">One-time pairing code · expires {pairCountdown}</p>
+              <p class="label">{pairCountdownText}</p>
               <div class="pair-code-row">
                 <span class="pair-code mono">{pair.code}</span>
-                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.code, 'code')}>
-                  Copy code
+                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.code, 'code', 'mã')}>
+                  {L(lang, 'Copy code', 'Chép mã')}
                 </button>
-                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.pairUrl, 'pair URL')}>
-                  Copy link
+                <button type="button" class="btn btn-sm" onClick={() => void copyText(pair.pairUrl, 'pair URL', 'liên kết')}>
+                  {L(lang, 'Copy link', 'Chép liên kết')}
                 </button>
               </div>
               <p class="count" style="word-break:break-all">
@@ -308,7 +351,7 @@ export default function SyncHub({ initialStatus }: Props) {
         {remoteUrls.length > 0 && (
           <div class="sync-urls">
             <p class="label" style="margin-top:16px">
-              Reachable addresses
+              {L(lang, 'Addresses', 'Địa chỉ kết nối')}
             </p>
             <ol class="rows" role="list">
               {remoteUrls.map((u) => (
@@ -320,8 +363,8 @@ export default function SyncHub({ initialStatus }: Props) {
                       </span>
                       <span class="count">{u.label}</span>
                     </span>
-                    <button type="button" class="btn btn-sm" onClick={() => void copyText(u.url, 'URL')}>
-                      Copy
+                    <button type="button" class="btn btn-sm" onClick={() => void copyText(u.url, 'URL', 'địa chỉ')}>
+                      {L(lang, 'Copy', 'Chép')}
                     </button>
                   </div>
                 </li>
@@ -332,12 +375,12 @@ export default function SyncHub({ initialStatus }: Props) {
 
         <div style="margin-top:18px">
           <p class="label">
-            <span>Paired devices</span>
+            <span>{L(lang, 'Paired', 'Đã ghép nối')}</span>
             <span class="count">{activeDevices.length}</span>
           </p>
           {activeDevices.length === 0 ? (
             <p class="muted" style="font-size:13px">
-              No paired devices yet.
+              {L(lang, 'No paired devices yet.', 'Chưa có thiết bị nào.')}
             </p>
           ) : (
             <ol class="rows" role="list">
@@ -349,13 +392,11 @@ export default function SyncHub({ initialStatus }: Props) {
                       <span class="row-title" style="display:block">
                         {d.name}
                       </span>
-                      <span class="count">
-                        paired {fmtRel(d.createdAt)} · last seen {fmtRel(d.lastSeenAt)}
-                      </span>
+                      <span class="count">{fmtRel(d.lastSeenAt, lang)}</span>
                     </span>
                     {status?.isLoopback !== false && (
                       <button type="button" class="btn btn-danger btn-sm" onClick={() => void revokeDevice(d)}>
-                        Revoke
+                        {L(lang, 'Revoke', 'Thu hồi')}
                       </button>
                     )}
                   </div>
@@ -366,26 +407,20 @@ export default function SyncHub({ initialStatus }: Props) {
         </div>
       </section>
 
-      {/* Offline Library */}
       <section class="panel sync-card" aria-labelledby="sync-off-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-off-h" style="margin-bottom:4px">
-              Offline library (this device)
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Chapters and PDFs saved here open cleanly without network or when your PC is asleep.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-off-h">
+            {L(lang, 'Offline cache', 'Lưu ngoại tuyến')}
+          </p>
           <button type="button" class="btn btn-sm" disabled={cachingQueue} onClick={() => void cacheQueueOffline()}>
             <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('cloud-down') }} />
-            {cachingQueue ? 'Caching…' : 'Cache my Queue offline'}
+            {cachingQueue ? L(lang, 'Caching…', 'Đang lưu…') : L(lang, 'Cache queue', 'Lưu hàng đợi')}
           </button>
         </div>
 
         {offlineList.length === 0 ? (
           <p class="muted" style="font-size:13px;margin-top:12px">
-            Nothing cached on this device yet. Click the cloud icon in any chapter or cache your reading queue above.
+            {L(lang, 'No cached chapters yet.', 'Chưa lưu chương nào ngoại tuyến.')}
           </p>
         ) : (
           <ol class="rows" role="list" style="margin-top:14px">
@@ -397,12 +432,18 @@ export default function SyncHub({ initialStatus }: Props) {
                       {item.title || item.key}
                     </span>
                     <span class="count">
-                      {item.urls ? `${item.urls.length} files` : 'cached'}
+                      {item.urls ? L(lang, `${item.urls.length} files`, `${item.urls.length} tệp`) : L(lang, 'cached', 'đã lưu')}
                       {item.bytes ? ` · ${fmtBytes(item.bytes)}` : ''}
-                      {item.savedAt ? ` · ${fmtRel(item.savedAt)}` : ''}
+                      {item.savedAt ? ` · ${fmtRel(item.savedAt, lang)}` : ''}
                     </span>
                   </span>
-                  <button type="button" class="icon-btn" onClick={() => void removeOfflineItem(item.key)} aria-label="Remove offline copy" title="Remove">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    onClick={() => void removeOfflineItem(item.key)}
+                    aria-label={L(lang, 'Remove offline copy', 'Xóa bản ngoại tuyến')}
+                    title={L(lang, 'Remove', 'Xóa')}
+                  >
                     <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('trash') }} />
                   </button>
                 </div>
@@ -412,25 +453,19 @@ export default function SyncHub({ initialStatus }: Props) {
         )}
       </section>
 
-      {/* Backup */}
       <section class="panel sync-card" aria-labelledby="sync-bak-h">
-        <div class="sync-head">
-          <div>
-            <p class="label" id="sync-bak-h" style="margin-bottom:4px">
-              Backup &amp; restore
-            </p>
-            <p class="muted" style="font-size:13.5px">
-              Full personal snapshot: progress, notes, bookmarks, highlights, flashcards, queue, practice, and reading activity.
-            </p>
-          </div>
+        <div class="sync-head" style="width:100%;justify-content:space-between;align-items:center">
+          <p class="label" id="sync-bak-h">
+            {L(lang, 'Backup', 'Sao lưu')}
+          </p>
           <div class="sync-head-acts">
             <a class="btn btn-sm" href="/api/sync/export" download>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('download') }} />
-              Export JSON
+              {L(lang, 'Export JSON', 'Xuất JSON')}
             </a>
             <button type="button" class="btn btn-sm" disabled={importing} onClick={() => fileRef.current?.click()}>
               <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconBody('upload') }} />
-              {importing ? 'Importing…' : 'Import JSON'}
+              {importing ? L(lang, 'Importing…', 'Đang nhập…') : L(lang, 'Import JSON', 'Nhập JSON')}
             </button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void handleImport((e.target as HTMLInputElement).files?.[0])} />
           </div>

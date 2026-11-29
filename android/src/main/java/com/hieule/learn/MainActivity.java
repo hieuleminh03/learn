@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInstaller;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -15,6 +16,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -23,7 +25,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.text.InputType;
 import android.util.Base64;
 import android.util.TypedValue;
@@ -62,6 +66,7 @@ import android.window.OnBackInvokedDispatcher;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -80,6 +85,7 @@ public final class MainActivity extends Activity {
 
     private static final int REQ_FILE_UPLOAD = 1001;
     private static final int REQ_CREATE_EXPORT = 1002;
+    private static final int REQ_UNKNOWN_SOURCES = 1003;
     private static final long DOUBLE_BACK_EXIT_MS = 2000L;
 
     private EndpointManager endpointManager;
@@ -90,9 +96,13 @@ public final class MainActivity extends Activity {
     private View topProgressLine;
     private ImageButton floatingGearBtn;
     private Dialog connectionSheet;
+    private Dialog updateDialog;
 
     private ValueCallback<Uri[]> fileUploadCallback;
     private byte[] pendingExportBytes;
+    private volatile boolean updateBusy = false;
+    private boolean hasAutoCheckedUpdate = false;
+    private AppUpdater.UpdateInfo pendingInstallAfterPermission;
 
     private volatile String activeEndpoint = EndpointManager.DEFAULT_LAN_URL;
     private volatile boolean offlineMode = false;
@@ -100,11 +110,13 @@ public final class MainActivity extends Activity {
     private boolean isDarkTheme = true;
     private int currentBgColor = 0xFF0D0E10;
     private long lastBackPressMs = 0L;
+    private long lastTickHapticMs = 0L;
     private OnBackInvokedCallback backInvokedCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
         endpointManager = new EndpointManager(this);
         activeEndpoint = endpointManager.getLastActiveOrigin();
@@ -126,6 +138,10 @@ public final class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (intent != null && AppUpdater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
+            handleInstallSessionResult(intent);
+            return;
+        }
         handleIncomingIntent(intent);
     }
 
@@ -189,6 +205,7 @@ public final class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(currentBgColor);
+        webView.setHapticFeedbackEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -283,7 +300,9 @@ public final class MainActivity extends Activity {
         ws.setLoadWithOverviewMode(true);
         ws.setUseWideViewPort(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
-        ws.setUserAgentString(ws.getUserAgentString() + " LearnAndroid/1.0");
+        ws.setSupportMultipleWindows(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(true);
+        ws.setUserAgentString(ws.getUserAgentString() + " LearnAndroid/1.0 LibAndroid/1.0");
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
@@ -306,7 +325,14 @@ public final class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 if (uri == null) return false;
                 String scheme = uri.getScheme();
-                if ("learn".equalsIgnoreCase(scheme)) {
+                if ("about".equalsIgnoreCase(scheme)) {
+                    // Allow about:blank & about:srcdoc for nested /canvas-sandbox & /excalidraw/ iframes
+                    return false;
+                }
+                if ("blob".equalsIgnoreCase(scheme)) {
+                    return false;
+                }
+                if ("lib".equalsIgnoreCase(scheme) || "kern".equalsIgnoreCase(scheme) || "learn".equalsIgnoreCase(scheme)) {
                     handleDeepLinkUri(uri);
                     return true;
                 }
@@ -314,11 +340,10 @@ public final class MainActivity extends Activity {
                     if (endpointManager.isConfiguredOrigin(uri)) {
                         return false;
                     }
-                    // Open external study/reference links cleanly in default Android browser
-                    try {
-                        Intent browserIntent = new Intent(Intent.ACTION_VIEW, uri);
-                        startActivity(browserIntent);
-                    } catch (Exception ignored) {
+                    // Open external links (e.g. Daily Bugle stories, citations) in an in-app Custom Tab
+                    // with close/back bar so the user is never trapped inside the app WebView.
+                    if (request.isForMainFrame() || request.hasGesture()) {
+                        openExternalUrl(uri);
                     }
                     return true;
                 }
@@ -331,6 +356,10 @@ public final class MainActivity extends Activity {
                 topProgressLine.setVisibility(View.GONE);
                 if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
                     endpointManager.mirrorSessionCookieFrom(url);
+                    if (!hasAutoCheckedUpdate && url.startsWith("https://") && !url.contains("/pair")) {
+                        hasAutoCheckedUpdate = true;
+                        mainHandler.postDelayed(() -> checkForAppUpdate(true), 3500L);
+                    }
                 }
             }
 
@@ -373,6 +402,42 @@ public final class MainActivity extends Activity {
             }
 
             @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                if (!isUserGesture || resultMsg == null) return false;
+
+                // Fast path for <a target="_blank" href="https://..."> (e.g. Daily Bugle articles)
+                WebView.HitTestResult hit = view != null ? view.getHitTestResult() : null;
+                if (hit != null && hit.getExtra() != null) {
+                    String extra = hit.getExtra().trim();
+                    if (extra.startsWith("http://") || extra.startsWith("https://")) {
+                        routePopupUri(Uri.parse(extra));
+                        return false;
+                    }
+                }
+
+                // Fallback for JS window.open(...) or target="_blank" inside nested iframes (/excalidraw/, /canvas-sandbox)
+                if (!(resultMsg.obj instanceof WebView.WebViewTransport)) return false;
+                final WebView tempWebView = new WebView(MainActivity.this);
+                tempWebView.setWebViewClient(new WebViewClient() {
+                    private boolean handled = false;
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView sub, WebResourceRequest req) {
+                        if (!handled && req != null && req.getUrl() != null) {
+                            handled = true;
+                            routePopupUri(req.getUrl());
+                        }
+                        sub.destroy();
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(tempWebView);
+                resultMsg.sendToTarget();
+                return true;
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
                                              FileChooserParams fileChooserParams) {
                 if (fileUploadCallback != null) {
@@ -383,14 +448,16 @@ public final class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
+                if (fileChooserParams != null
+                        && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
                 String[] accepts = fileChooserParams != null ? fileChooserParams.getAcceptTypes() : null;
                 if (accepts != null && accepts.length == 1 && accepts[0] != null && accepts[0].contains("/")) {
                     intent.setType(accepts[0]);
-                } else {
-                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "*/*"});
                 }
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Import JSON Backup"), REQ_FILE_UPLOAD);
+                    startActivityForResult(Intent.createChooser(intent, "Select file"), REQ_FILE_UPLOAD);
                     return true;
                 } catch (Exception e) {
                     fileUploadCallback = null;
@@ -407,6 +474,48 @@ public final class MainActivity extends Activity {
                 handleDownloadExport(url, contentDisposition, mimetype);
             }
         });
+    }
+
+    private void routePopupUri(Uri uri) {
+        if (uri == null) return;
+        String scheme = uri.getScheme();
+        if ("lib".equalsIgnoreCase(scheme) || "kern".equalsIgnoreCase(scheme) || "learn".equalsIgnoreCase(scheme)) {
+            handleDeepLinkUri(uri);
+            return;
+        }
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            if (endpointManager.isConfiguredOrigin(uri)) {
+                webView.loadUrl(uri.toString());
+            } else {
+                openExternalUrl(uri);
+            }
+        }
+    }
+
+    /**
+     * Opens external HTTP(S) URLs (e.g. Daily Bugle articles, arXiv/GitHub references) inside an
+     * in-app Chrome / Samsung Internet Custom Tab with matching dark/light toolbar and close button,
+     * falling back gracefully to standard ACTION_VIEW if no Custom Tabs provider is present.
+     */
+    private void openExternalUrl(Uri uri) {
+        if (uri == null) return;
+        String scheme = uri.getScheme();
+        if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            Bundle extras = new Bundle();
+            extras.putBinder("android.support.customtabs.extra.SESSION", null);
+            extras.putInt("android.support.customtabs.extra.TOOLBAR_COLOR", currentBgColor);
+            extras.putInt("androidx.browser.customtabs.extra.COLOR_SCHEME", isDarkTheme ? 2 : 1);
+            extras.putBoolean("android.support.customtabs.extra.SHARE_MENU_ITEM", true);
+            intent.putExtras(extras);
+            startActivity(intent);
+        } catch (Exception ignored) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (Exception ignored2) {
+            }
+        }
     }
 
     private void setWebCacheMode(int mode) {
@@ -443,7 +552,8 @@ public final class MainActivity extends Activity {
         String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
         String path = uri.getPath() != null ? uri.getPath() : "";
 
-        boolean isPairAction = ("learn".equals(scheme) && ("pair".equals(host) || path.startsWith("/pair")))
+        boolean isCustomScheme = "lib".equals(scheme) || "kern".equals(scheme) || "learn".equals(scheme);
+        boolean isPairAction = (isCustomScheme && ("pair".equals(host) || path.startsWith("/pair")))
                 || path.startsWith("/pair");
 
         if (isPairAction) {
@@ -496,9 +606,9 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        // General deep link into route (e.g. learn://review or learn://read/...)
+        // General deep link into route (e.g. lib://review or learn://read/...)
         String route = "/";
-        if ("learn".equals(scheme)) {
+        if ("lib".equals(scheme) || "kern".equals(scheme) || "learn".equals(scheme)) {
             StringBuilder rb = new StringBuilder("/");
             if (!host.isEmpty()) rb.append(host);
             if (!path.isEmpty()) rb.append(path);
@@ -579,11 +689,7 @@ public final class MainActivity extends Activity {
                 + "min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}"
                 + ".panel{width:100%;max-width:364px;background:" + surface + ";border:1px solid " + border + ";"
                 + "border-radius:10px;padding:20px}"
-                + ".mark{display:inline-grid;grid-template-columns:repeat(2,6px);gap:2px;margin-bottom:14px}"
-                + ".mark i{width:6px;height:6px;background:" + fg + ";display:block}"
-                + ".mark i:nth-child(4){background:" + accent + "}"
-                + ".kicker{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.08em;"
-                + "text-transform:uppercase;color:" + fg2 + ";margin-bottom:6px}"
+                + ".mark{display:block;width:28px;height:28px;margin-bottom:14px}"
                 + "h1{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}"
                 + "p{font-size:14px;line-height:1.55;color:" + fg2 + ";margin-bottom:16px}"
                 + "code{font-family:ui-monospace,monospace;font-size:12px;color:" + fg + "}"
@@ -592,11 +698,14 @@ public final class MainActivity extends Activity {
                 + "border:1px solid " + border + ";background:transparent;color:" + fg + "}"
                 + "button.primary{background:" + fg + ";color:" + bg + ";border-color:" + fg + "}"
                 + "</style></head><body><div class='panel'>"
-                + "<div class='mark'><i></i><i></i><i></i><i></i></div>"
-                + "<div class='kicker'>OFFLINE · NO CACHED COPY</div>"
-                + "<h1>Server unreachable</h1>"
-                + "<p>Could not reach <code>" + safeOrigin + "</code> over Wi-Fi LAN or Tailscale, "
-                + "and this page is not saved in offline cache yet.</p>"
+                + "<svg class='mark' viewBox='0 0 32 32' width='28' height='28' fill='none' aria-hidden='true'>"
+                + "<rect x='0.5' y='0.5' width='31' height='31' rx='7.5' fill='#0d0e10' stroke='#262930'/>"
+                + "<rect x='6.5' y='7' width='3.8' height='18' rx='1.1' fill='#f2f4f7'/>"
+                + "<rect x='12.1' y='8.5' width='3.8' height='16.5' rx='1.1' fill='#f2f4f7'/>"
+                + "<rect x='17.8' y='8.5' width='3.8' height='16.5' rx='1.1' fill='#6ea1ff' transform='rotate(12 17.8 25)'/>"
+                + "</svg>"
+                + "<h1>Offline</h1>"
+                + "<p>Could not reach <code>" + safeOrigin + "</code>, and this page is not saved in offline cache yet.</p>"
                 + "<div class='actions'>"
                 + "<button class='primary' id='btnRetry'>Retry connection</button>"
                 + "<button id='btnDesk'>Open cached Desk (/)</button>"
@@ -663,13 +772,27 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getAppVersion() {
+            return AppUpdater.getInstalledVersionName(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void checkForUpdates() {
+            mainHandler.post(() -> {
+                triggerHaptic("tick");
+                checkForAppUpdate(false);
+            });
+        }
+
+        @JavascriptInterface
         public String getDeviceInfo() {
             try {
                 JSONObject obj = new JSONObject();
                 obj.put("manufacturer", Build.MANUFACTURER);
                 obj.put("model", Build.MODEL);
                 obj.put("sdk", Build.VERSION.SDK_INT);
-                obj.put("version", "1.0.0");
+                obj.put("version", AppUpdater.getInstalledVersionName(MainActivity.this));
+                obj.put("versionCode", AppUpdater.getInstalledVersionCode(MainActivity.this));
                 obj.put("endpoint", getActiveEndpoint());
                 obj.put("offline", offlineMode);
                 return obj.toString();
@@ -701,6 +824,7 @@ public final class MainActivity extends Activity {
         if (webView == null) return;
         String k = kind != null ? kind.toLowerCase(Locale.US).trim() : "tick";
         int constant;
+        int fallbackConstant = HapticFeedbackConstants.VIRTUAL_KEY;
         if ("confirm".equals(k) || "success".equals(k) || "done".equals(k)) {
             constant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ? HapticFeedbackConstants.CONFIRM
@@ -709,14 +833,24 @@ public final class MainActivity extends Activity {
             constant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ? HapticFeedbackConstants.REJECT
                     : HapticFeedbackConstants.LONG_PRESS;
+            fallbackConstant = HapticFeedbackConstants.LONG_PRESS;
         } else if ("heavy".equals(k) || "long".equals(k)) {
             constant = HapticFeedbackConstants.LONG_PRESS;
+            fallbackConstant = HapticFeedbackConstants.LONG_PRESS;
         } else if ("medium".equals(k) || "impact".equals(k) || "click".equals(k)) {
             constant = HapticFeedbackConstants.CONTEXT_CLICK;
+            fallbackConstant = HapticFeedbackConstants.KEYBOARD_TAP;
         } else {
-            constant = HapticFeedbackConstants.CLOCK_TICK;
+            // Throttle ultra-rapid 60fps combo ticks (<22ms) and use KEYBOARD_TAP so Samsung A14 5G's
+            // ERM motor fires a crisp short pulse (CLOCK_TICK can be a silent no-op on A-series HALs).
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastTickHapticMs < 22L) return;
+            lastTickHapticMs = now;
+            constant = HapticFeedbackConstants.KEYBOARD_TAP;
         }
-        webView.performHapticFeedback(constant);
+        if (!webView.performHapticFeedback(constant)) {
+            webView.performHapticFeedback(fallbackConstant);
+        }
     }
 
     // ---------- Built-in Minimal Native Connection & Pairing Bottom Sheet ----------
@@ -725,6 +859,9 @@ public final class MainActivity extends Activity {
         if (isFinishing()) return;
         if (connectionSheet != null && connectionSheet.isShowing()) {
             connectionSheet.dismiss();
+        }
+        if (updateDialog != null && updateDialog.isShowing()) {
+            updateDialog.dismiss();
         }
 
         final boolean dark = isDarkTheme;
@@ -800,18 +937,18 @@ public final class MainActivity extends Activity {
 
         // Endpoint rows with live latency badges
         final TextView lanBadge = new TextView(this);
-        final EditText lanInput = addEndpointField(col, "1 · WI-FI LAN (FASTEST AT HOME)",
-                endpointManager.getLanUrl(), "http://192.168.100.78:4321", lanBadge,
+        final EditText lanInput = addEndpointField(col, "1 · CLOUD HTTPS (24/7 ANYWHERE)",
+                endpointManager.getLanUrl(), "https://lib.hieuleminh.com", lanBadge,
                 cSurface2, cBorder, cFg, cFg3);
 
         final TextView tsHttpsBadge = new TextView(this);
-        final EditText tsHttpsInput = addEndpointField(col, "2 · TAILSCALE HTTPS (5G ANYWHERE)",
-                endpointManager.getTailscaleHttpsUrl(), "https://hieule.tail12764f.ts.net", tsHttpsBadge,
+        final EditText tsHttpsInput = addEndpointField(col, "2 · WI-FI LAN (PC LOCAL)",
+                endpointManager.getTailscaleHttpsUrl(), "http://192.168.100.78:4321", tsHttpsBadge,
                 cSurface2, cBorder, cFg, cFg3);
 
         final TextView tsIpBadge = new TextView(this);
-        final EditText tsIpInput = addEndpointField(col, "3 · TAILSCALE DIRECT IP (FALLBACK)",
-                endpointManager.getTailscaleIpUrl(), "http://100.108.29.21:4321", tsIpBadge,
+        final EditText tsIpInput = addEndpointField(col, "3 · TAILSCALE HTTPS (PC)",
+                endpointManager.getTailscaleIpUrl(), "https://hieule.tail12764f.ts.net", tsIpBadge,
                 cSurface2, cBorder, cFg, cFg3);
 
         // Test connection button (also triggered automatically on sheet open)
@@ -993,6 +1130,19 @@ public final class MainActivity extends Activity {
         secondaryRow.addView(resetBtn, new LinearLayout.LayoutParams(0, dp(38), 1f));
         col.addView(secondaryRow, secRowLp);
 
+        TextView checkUpdateBtn = makeButton(
+                "Check updates (v" + AppUpdater.getInstalledVersionName(this) + ")",
+                cSurface2, cBorder, cFg2, false);
+        checkUpdateBtn.setOnClickListener(v -> {
+            triggerHaptic("tick");
+            dialog.dismiss();
+            checkForAppUpdate(false);
+        });
+        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(38));
+        updLp.topMargin = dp(8);
+        col.addView(checkUpdateBtn, updLp);
+
         dialog.setContentView(scroll);
         Window dw = dialog.getWindow();
         if (dw != null) {
@@ -1009,7 +1159,7 @@ public final class MainActivity extends Activity {
 
     private boolean validateInputsOrToast(String lan, String tsHttps, String tsIp) {
         String[] vals = new String[]{lan, tsHttps, tsIp};
-        String[] names = new String[]{"Wi-Fi LAN", "Tailscale HTTPS", "Tailscale IP"};
+        String[] names = new String[]{"Cloud HTTPS", "Wi-Fi LAN", "Tailscale HTTPS"};
         for (int i = 0; i < vals.length; i++) {
             if (!vals[i].isEmpty() && !EndpointManager.isAllowedEndpointUrl(vals[i])) {
                 Toast.makeText(this,
@@ -1127,10 +1277,11 @@ public final class MainActivity extends Activity {
             Uri dlUri = Uri.parse(url);
             // Strictly restrict authenticated in-app downloads to configured Learn origins
             if (!endpointManager.isConfiguredOrigin(dlUri)) {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, dlUri));
-                } catch (Exception ignored) {
-                }
+                openExternalUrl(dlUri);
+                return;
+            }
+            if (url.contains("/api/releases/download/") && url.toLowerCase(Locale.US).endsWith(".apk")) {
+                checkForAppUpdate(false);
                 return;
             }
 
@@ -1194,7 +1345,21 @@ public final class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_FILE_UPLOAD) {
             if (fileUploadCallback == null) return;
-            Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                ClipData clipData = data.getClipData();
+                if (clipData != null && clipData.getItemCount() > 0) {
+                    int count = clipData.getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        results[i] = clipData.getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                } else {
+                    results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                }
+            }
             fileUploadCallback.onReceiveValue(results);
             fileUploadCallback = null;
         } else if (requestCode == REQ_CREATE_EXPORT) {
@@ -1218,6 +1383,229 @@ public final class MainActivity extends Activity {
                     }
                 });
             }
+        } else if (requestCode == REQ_UNKNOWN_SOURCES) {
+            AppUpdater.UpdateInfo pending = pendingInstallAfterPermission;
+            pendingInstallAfterPermission = null;
+            if (pending != null) {
+                if (getPackageManager().canRequestPackageInstalls()) {
+                    showUpdateDialog(pending, true);
+                } else {
+                    Toast.makeText(this, "Install permission not granted", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
+    }
+
+    // ---------- Native Self-Updater (Cloudflare R2 + PackageInstaller) ----------
+
+    private String resolveUpdateOrigin() {
+        String cur = activeEndpoint;
+        if (cur != null && cur.startsWith("https://")) return cur;
+        return EndpointManager.DEFAULT_LAN_URL;
+    }
+
+    private void checkForAppUpdate(final boolean silent) {
+        if (updateBusy || isFinishing()) return;
+        if (!silent) {
+            Toast.makeText(this, "Checking for updates…", Toast.LENGTH_SHORT).show();
+        }
+        final String origin = resolveUpdateOrigin();
+        final String cookie = CookieManager.getInstance().getCookie(origin);
+        final String bearer = endpointManager.getBearerToken();
+
+        endpointManager.getExecutor().execute(() -> {
+            final AppUpdater.CheckResult res = AppUpdater.checkForUpdate(MainActivity.this, origin, cookie, bearer);
+            mainHandler.post(() -> {
+                if (isFinishing()) return;
+                if (res.unauthenticated) {
+                    if (!silent) Toast.makeText(this, "Sign in first", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (!res.ok) {
+                    if (!silent) Toast.makeText(this, "Update check failed: " + res.error, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (!res.updateAvailable || res.latest == null) {
+                    if (!silent) {
+                        Toast.makeText(this, "Up to date (v" + res.installedName + ")", Toast.LENGTH_SHORT).show();
+                    }
+                    return;
+                }
+                if (silent && AppUpdater.getDismissedVersionCode(this) == res.latest.versionCode) {
+                    return;
+                }
+                showUpdateDialog(res.latest, false);
+            });
+        });
+    }
+
+    private void showUpdateDialog(final AppUpdater.UpdateInfo info, final boolean autoStart) {
+        if (isFinishing() || info == null) return;
+        if (updateDialog != null && updateDialog.isShowing()) {
+            updateDialog.dismiss();
+        }
+
+        final boolean dark = isDarkTheme;
+        final int cSurface = dark ? 0xFF131417 : 0xFFFFFFFF;
+        final int cSurface2 = dark ? 0xFF1B1C20 : 0xFFF3F4F6;
+        final int cBorder = dark ? 0xFF2A2B2E : 0xFFE4E4E7;
+        final int cFg = dark ? 0xFFF2F4F7 : 0xFF18181B;
+        final int cFg2 = dark ? 0xFFA9B0BA : 0xFF52525B;
+
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(20), dp(18), dp(20), dp(22));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(cSurface);
+        bg.setStroke(dp(1), cBorder);
+        float rTop = dp(14);
+        bg.setCornerRadii(new float[]{rTop, rTop, rTop, rTop, 0f, 0f, 0f, 0f});
+        col.setBackground(bg);
+
+        TextView title = new TextView(this);
+        title.setText("Update available · v" + info.version);
+        title.setTextColor(cFg);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        col.addView(title);
+
+        String kbStr = info.size > 0 ? String.format(Locale.US, " · %.0f KB", info.size / 1024.0) : "";
+        final TextView meta = new TextView(this);
+        meta.setText("Installed v" + AppUpdater.getInstalledVersionName(this) + " → v" + info.version + kbStr);
+        meta.setTextColor(cFg2);
+        meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        LinearLayout.LayoutParams metaLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        metaLp.topMargin = dp(6);
+        col.addView(meta, metaLp);
+
+        if (info.notes != null && !info.notes.isEmpty()) {
+            TextView notesTv = new TextView(this);
+            notesTv.setText(info.notes);
+            notesTv.setTextColor(cFg2);
+            notesTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            LinearLayout.LayoutParams notesLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            notesLp.topMargin = dp(8);
+            col.addView(notesTv, notesLp);
+        }
+
+        final TextView updateBtn = makeButton("Update now", cFg, cFg, cSurface, true);
+        LinearLayout.LayoutParams updBtnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        updBtnLp.topMargin = dp(16);
+        col.addView(updateBtn, updBtnLp);
+
+        final TextView laterBtn = makeButton("Later", cSurface2, cBorder, cFg2, false);
+        LinearLayout.LayoutParams laterLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(38));
+        laterLp.topMargin = dp(8);
+        col.addView(laterBtn, laterLp);
+
+        final Runnable runInstall = () -> {
+            if (updateBusy) return;
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                pendingInstallAfterPermission = info;
+                dialog.dismiss();
+                Toast.makeText(this, "Allow 'Install unknown apps' for Lib", Toast.LENGTH_LONG).show();
+                try {
+                    Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName()));
+                    startActivityForResult(permIntent, REQ_UNKNOWN_SOURCES);
+                } catch (Exception e) {
+                    pendingInstallAfterPermission = null;
+                    Toast.makeText(this, "Cannot open install settings", Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+
+            updateBusy = true;
+            updateBtn.setEnabled(false);
+            laterBtn.setEnabled(false);
+            updateBtn.setText("Downloading…");
+            dialog.setCancelable(false);
+
+            final String origin = resolveUpdateOrigin();
+            final String cookie = CookieManager.getInstance().getCookie(origin);
+            final String bearer = endpointManager.getBearerToken();
+
+            endpointManager.getExecutor().execute(() -> {
+                try {
+                    File apkFile = AppUpdater.downloadAndVerifyApk(
+                            MainActivity.this, origin, info, cookie, bearer,
+                            pct -> mainHandler.post(() -> updateBtn.setText("Downloading " + pct + "%…")));
+                    mainHandler.post(() -> updateBtn.setText("Installing…"));
+                    AppUpdater.commitPackageInstall(MainActivity.this, apkFile);
+                    mainHandler.post(() -> {
+                        updateBusy = false;
+                        AppUpdater.setDismissedVersionCode(MainActivity.this, 0L);
+                        dialog.dismiss();
+                    });
+                } catch (Exception e) {
+                    final String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                    mainHandler.post(() -> {
+                        updateBusy = false;
+                        updateBtn.setEnabled(true);
+                        laterBtn.setEnabled(true);
+                        updateBtn.setText("Retry update");
+                        dialog.setCancelable(true);
+                        meta.setText("Failed: " + msg);
+                        Toast.makeText(MainActivity.this, "Update failed: " + msg, Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        };
+
+        updateBtn.setOnClickListener(v -> {
+            triggerHaptic("confirm");
+            runInstall.run();
+        });
+        laterBtn.setOnClickListener(v -> {
+            triggerHaptic("tick");
+            AppUpdater.setDismissedVersionCode(this, info.versionCode);
+            dialog.dismiss();
+        });
+
+        dialog.setContentView(col);
+        Window dw = dialog.getWindow();
+        if (dw != null) {
+            dw.setBackgroundDrawableResource(android.R.color.transparent);
+            dw.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dw.setGravity(Gravity.BOTTOM);
+        }
+        updateDialog = dialog;
+        dialog.show();
+        if (autoStart) {
+            runInstall.run();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void handleInstallSessionResult(Intent intent) {
+        int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ? intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
+                    : intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm != null) {
+                try {
+                    startActivity(confirm);
+                } catch (Exception e) {
+                    Toast.makeText(this, "Could not launch installer", Toast.LENGTH_SHORT).show();
+                }
+            }
+            return;
+        }
+        AppUpdater.cleanupCachedApk(this);
+        if (status == PackageInstaller.STATUS_SUCCESS) {
+            triggerHaptic("confirm");
+            Toast.makeText(this, "Lib updated", Toast.LENGTH_SHORT).show();
+        } else if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+            String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            Toast.makeText(this, "Install failed" + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1292,6 +1680,9 @@ public final class MainActivity extends Activity {
         if (connectionSheet != null && connectionSheet.isShowing()) {
             connectionSheet.dismiss();
         }
+        if (updateDialog != null && updateDialog.isShowing()) {
+            updateDialog.dismiss();
+        }
         if (webView != null) {
             rootContainer.removeView(webView);
             webView.destroy();
@@ -1342,7 +1733,7 @@ public final class MainActivity extends Activity {
 
     private static String defaultExportFilename() {
         String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        return "learn-backup-" + date + ".json";
+        return "lib-backup-" + date + ".json";
     }
 
     private static String resolveExportFilename(String url, String contentDisposition, String mimeType) {

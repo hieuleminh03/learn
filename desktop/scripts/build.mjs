@@ -17,7 +17,7 @@ import { packager } from '@electron/packager';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(DESKTOP_DIR, 'dist');
-const TARGET_DIR = path.join(DIST_DIR, 'win-unpacked');
+const TARGET_DIR = path.join(DIST_DIR, 'lib-win-x64');
 const ICON_PATH = path.join(DESKTOP_DIR, 'assets', 'learn.ico');
 
 async function main() {
@@ -31,7 +31,7 @@ async function main() {
     throw new Error(`Icon missing at ${ICON_PATH}`);
   }
 
-  console.log('[2/3] Packaging Learn.exe via @electron/packager...');
+  console.log('[2/3] Packaging Lib.exe via @electron/packager...');
   fs.rmSync(TARGET_DIR, { recursive: true, force: true });
 
   const pkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_DIR, 'package.json'), 'utf8'));
@@ -39,8 +39,8 @@ async function main() {
   const appPaths = await packager({
     dir: DESKTOP_DIR,
     out: DIST_DIR,
-    name: 'Learn',
-    executableName: 'Learn',
+    name: 'Lib',
+    executableName: 'Lib',
     platform: 'win32',
     arch: 'x64',
     overwrite: true,
@@ -52,16 +52,16 @@ async function main() {
     ignore: [
       /^\/dist($|\/)/,
       /^\/scripts($|\/)/,
-      /^\/Launch-Learn\.vbs$/,
+      /^\/Launch-(?:Learn|Kern|Lib)\.vbs$/,
       /^\/\.gitignore$/,
       /\.log$/,
     ],
     win32metadata: {
-      CompanyName: 'Learn',
-      FileDescription: 'Learn — Local-First Study Desktop',
-      OriginalFilename: 'Learn.exe',
-      ProductName: 'Learn',
-      InternalName: 'Learn',
+      CompanyName: 'Lib',
+      FileDescription: 'Lib — Personal Study Library',
+      OriginalFilename: 'Lib.exe',
+      ProductName: 'Lib',
+      InternalName: 'Lib',
     },
   });
 
@@ -76,7 +76,7 @@ async function main() {
     fs.renameSync(builtDir, TARGET_DIR);
   }
 
-  const exePath = path.join(TARGET_DIR, 'Learn.exe');
+  const exePath = path.join(TARGET_DIR, 'Lib.exe');
   if (!fs.existsSync(exePath)) {
     throw new Error(`Expected executable not found at ${exePath}`);
   }

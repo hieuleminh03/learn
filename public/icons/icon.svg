@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0d0e10" stroke="#2a2d34" stroke-width="2"/>
-  <rect x="15" y="15" width="14" height="14" rx="3" fill="#f2f4f7"/>
-  <rect x="35" y="15" width="14" height="14" rx="3" fill="#f2f4f7"/>
-  <rect x="15" y="35" width="14" height="14" rx="3" fill="#f2f4f7"/>
-  <rect x="35" y="35" width="14" height="14" rx="3" fill="#6ea1ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#0d0e10" stroke="#262930" />
+  <rect x="6.5" y="7" width="3.8" height="18" rx="1.1" fill="#f2f4f7" />
+  <rect x="12.1" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#f2f4f7" />
+  <rect x="17.8" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#6ea1ff" transform="rotate(12 17.8 25)" />
 </svg>

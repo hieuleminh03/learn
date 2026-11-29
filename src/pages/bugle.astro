@@ -1,0 +1,18 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import { renderBugleBroadsheetHtml } from '../components/bugle-renderer';
+import { resolveRequestLang } from '../lib/i18n';
+
+const { lang } = resolveRequestLang(Astro.request, Astro.url);
+const activeDate = Astro.url.searchParams.get('date')?.trim() || new Date().toISOString().slice(0, 10);
+const html = renderBugleBroadsheetHtml({
+  edition: null,
+  availableDates: [],
+  activeDate,
+  lang,
+});
+---
+
+<AppShell title={lang === 'vi' ? 'Nhật báo kỹ thuật' : 'The Daily Bugle'} nav="bugle">
+  <Fragment set:html={html} />
+</AppShell>

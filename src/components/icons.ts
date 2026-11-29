@@ -8,6 +8,7 @@ import bookOpen from '@phosphor-icons/core/regular/book-open.svg?raw';
 import bookmark from '@phosphor-icons/core/regular/bookmark-simple.svg?raw';
 import books from '@phosphor-icons/core/regular/books.svg?raw';
 import cards from '@phosphor-icons/core/regular/cards.svg?raw';
+import chatCircleText from '@phosphor-icons/core/regular/chat-circle-text.svg?raw';
 import caretDown from '@phosphor-icons/core/regular/caret-down.svg?raw';
 import caretLeft from '@phosphor-icons/core/regular/caret-left.svg?raw';
 import caretRight from '@phosphor-icons/core/regular/caret-right.svg?raw';
@@ -66,6 +67,7 @@ const RAW = {
   bookmark,
   books,
   cards,
+  'chat-circle-text': chatCircleText,
   'caret-down': caretDown,
   'caret-left': caretLeft,
   'caret-right': caretRight,

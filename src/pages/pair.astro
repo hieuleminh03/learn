@@ -4,48 +4,70 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource-variable/geist/wght.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/components.css';
+import { L, resolveRequestLang } from '../lib/i18n';
 
 const nextRaw = Astro.url.searchParams.get('next') ?? '/';
 const safeNext = nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/';
 const tokenParam = Astro.url.searchParams.get('token') ?? '';
+const { lang, setCookie } = resolveRequestLang(Astro.request, Astro.url);
+Astro.response.headers.set('Vary', 'Cookie');
+if (setCookie) Astro.response.headers.append('Set-Cookie', setCookie);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0e0f11" />
+    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <title>Pair device · learn</title>
+    <title>{L(lang, 'Pair device', 'Ghép thiết bị')} · lib</title>
     <script is:inline src="/theme-init.js"></script>
   </head>
   <body>
     <main class="pair-wrap" data-next={safeNext} data-token={tokenParam}>
       <section class="pair-card" aria-labelledby="pair-title">
         <header class="pair-head">
-          <span class="pair-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <p class="pair-kicker">learn · sync</p>
-            <h1 id="pair-title" class="pair-title">Pair this device</h1>
+          <div class="pair-head-brand">
+            <svg class="pair-mark" viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="#0d0e10" stroke="#262930" />
+              <rect x="6.5" y="7" width="3.8" height="18" rx="1.1" fill="#f2f4f7" />
+              <rect x="12.1" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#f2f4f7" />
+              <rect x="17.8" y="8.5" width="3.8" height="16.5" rx="1.1" fill="#6ea1ff" transform="rotate(12 17.8 25)" />
+            </svg>
+            <h1 id="pair-title" class="pair-title" data-en="Pair device" data-vi="Ghép thiết bị">
+              {L(lang, 'Pair device', 'Ghép thiết bị')}
+            </h1>
           </div>
+          <button
+            type="button"
+            class="icon-btn lang-btn mono"
+            data-lang-toggle
+            aria-label={L(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}
+            title={L(lang, 'Switch language (EN / VI)', 'Đổi ngôn ngữ (EN / VI)')}
+            data-aria-en="Switch language (EN / VI)"
+            data-aria-vi="Đổi ngôn ngữ (EN / VI)"
+          >
+            <span class="l-en">EN</span>
+            <span class="l-vi">VI</span>
+          </button>
         </header>
 
-        <p class="pair-desc" id="pairStatus">
-          {
-            tokenParam
-              ? 'Verifying pairing link…'
-              : 'Enter the 6-character code shown on your PC under Sync → Pair phone.'
-          }
+        <p class="pair-desc" id="pairStatus" hidden={!tokenParam}>
+          {tokenParam ? L(lang, 'Verifying…', 'Đang xác thực…') : ''}
         </p>
 
         <form id="pairForm" class="pair-form" hidden={Boolean(tokenParam)} novalidate>
           <label class="pair-field">
-            <span class="pair-label">Pairing code</span>
+            <span class="pair-label" data-en="Pairing code" data-vi="Mã ghép nối">
+              {L(lang, 'Pairing code', 'Mã ghép nối')}
+            </span>
             <input
               id="pairCode"
               name="code"
@@ -60,23 +82,18 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
             />
           </label>
 
-          <label class="pair-field">
-            <span class="pair-label">Device name</span>
-            <input id="pairName" name="deviceName" type="text" maxlength="80" placeholder="Galaxy A14 5G" />
-          </label>
-
-          <button id="pairSubmit" type="submit" class="pair-btn">Pair device</button>
+          <button id="pairSubmit" type="submit" class="pair-btn" data-en="Pair" data-vi="Ghép thiết bị">
+            {L(lang, 'Pair', 'Ghép thiết bị')}
+          </button>
         </form>
 
         <p id="pairError" class="pair-error" role="alert" hidden></p>
-
-        <footer class="pair-foot">
-          <span>Private LAN &amp; Tailscale only · session stored in an HttpOnly cookie.</span>
-        </footer>
       </section>
     </main>
 
     <script>
+      import { applyDomI18n, getLang, L, setLang } from '../islands/client/i18n';
+
       const wrap = document.querySelector<HTMLElement>('.pair-wrap');
       const form = document.getElementById('pairForm') as HTMLFormElement | null;
       const codeInput = document.getElementById('pairCode') as HTMLInputElement | null;
@@ -87,6 +104,13 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
 
       const nextUrl = wrap?.dataset.next || '/';
       const urlToken = wrap?.dataset.token || '';
+
+      document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
+        setLang(getLang() === 'vi' ? 'en' : 'vi');
+        applyDomI18n();
+      });
+      window.addEventListener('learn:lang', () => applyDomI18n());
+      applyDomI18n();
 
       function guessDeviceName(): string {
         const ua = navigator.userAgent || '';
@@ -104,7 +128,14 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
         nameInput.value = guessDeviceName();
       }
 
+      function setStatus(msg: string | null) {
+        if (!statusEl) return;
+        statusEl.textContent = msg ?? '';
+        statusEl.hidden = !msg;
+      }
+
       function showError(msg: string) {
+        setStatus(null);
         if (errorEl) {
           errorEl.textContent = msg;
           errorEl.hidden = false;
@@ -113,9 +144,10 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
       }
 
       async function claim(payload: { token?: string; code?: string; deviceName?: string }) {
+        const lang = getLang();
         if (errorEl) errorEl.hidden = true;
         if (submitBtn) submitBtn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Pairing…';
+        setStatus(L(lang, 'Pairing…', 'Đang ghép thiết bị…'));
         try {
           const res = await fetch('/api/sync/claim', {
             method: 'POST',
@@ -125,15 +157,13 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
           });
           const data = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string; error?: string };
           if (!res.ok || !data.ok) {
-            showError(data.error || `Pairing failed (HTTP ${res.status})`);
-            if (statusEl) statusEl.textContent = 'Enter a fresh 6-character code from Sync on your PC.';
+            showError(data.error || L(lang, `Pairing failed (HTTP ${res.status})`, `Ghép thiết bị thất bại (HTTP ${res.status})`));
             return;
           }
-          if (statusEl) statusEl.textContent = 'Paired. Opening learn…';
+          setStatus(L(lang, 'Paired.', 'Đã ghép thiết bị.'));
           window.location.replace(nextUrl);
         } catch {
-          showError('Could not reach the learn server. Check Wi-Fi or Tailscale and try again.');
-          if (statusEl) statusEl.textContent = 'Connection error.';
+          showError(L(lang, 'Connection failed.', 'Kết nối thất bại.'));
         } finally {
           if (submitBtn) submitBtn.disabled = false;
         }
@@ -151,9 +181,10 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
 
       form?.addEventListener('submit', (e) => {
         e.preventDefault();
+        const lang = getLang();
         const code = (codeInput?.value ?? '').trim().toUpperCase();
         if (code.length < 6) {
-          showError('Enter all 6 characters of the pairing code.');
+          showError(L(lang, 'Enter all 6 characters of the pairing code.', 'Nhập đủ 6 ký tự mã ghép nối.'));
           codeInput?.focus();
           return;
         }
@@ -173,52 +204,61 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
       }
       .pair-card {
         width: 100%;
-        max-width: 396px;
+        max-width: 404px;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--r-panel);
-        padding: 24px;
+        border-radius: var(--r-sheet);
+        padding: 26px;
         display: grid;
         gap: 18px;
       }
       .pair-head {
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .pair-head-brand {
+        display: inline-flex;
+        align-items: center;
         gap: 12px;
       }
       .pair-mark {
+        display: block;
         width: 32px;
         height: 32px;
-        border-radius: 7px;
-        background: #0d0e10;
-        border: 1px solid #2a2d34;
-        padding: 6px;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 3px;
         flex-shrink: 0;
       }
-      .pair-mark i {
-        display: block;
-        border-radius: 1.5px;
-        background: #f2f4f7;
-      }
-      .pair-mark i:last-child {
-        background: #6ea1ff;
-      }
-      .pair-kicker {
-        margin: 0;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--fg-3);
-      }
       .pair-title {
-        margin: 2px 0 0;
+        margin: 0;
         font-size: 18px;
         font-weight: 600;
         letter-spacing: -0.02em;
+      }
+      .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        min-width: 36px;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-control);
+        background: var(--surface);
+        color: var(--fg-2);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+      }
+      .lang-btn .l-vi {
+        display: none;
+      }
+      :root[data-lang='vi'] .lang-btn .l-en {
+        display: none;
+      }
+      :root[data-lang='vi'] .lang-btn .l-vi {
+        display: inline;
       }
       .pair-desc {
         margin: 0;
@@ -268,15 +308,15 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
         min-height: 44px;
         border: 1px solid transparent;
         border-radius: var(--r-control);
-        background: var(--accent);
-        color: #ffffff;
+        background: var(--fg);
+        color: var(--bg);
         font-size: 14px;
         font-weight: 500;
         cursor: pointer;
         transition: opacity var(--t-fast) var(--ease);
       }
       .pair-btn:hover {
-        opacity: 0.92;
+        opacity: 0.9;
       }
       .pair-btn:disabled {
         opacity: 0.5;
@@ -287,7 +327,7 @@ const tokenParam = Astro.url.searchParams.get('token') ?? '';
         padding: 10px 12px;
         border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
         border-radius: var(--r-control);
-        background: color-mix(in srgb, var(--danger) 10%, transparent);
+        background: var(--danger-weak);
         color: var(--danger);
         font-size: 13px;
       }

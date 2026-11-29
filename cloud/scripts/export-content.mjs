@@ -25,6 +25,8 @@ const MAX_BODY_EXCERPT = 3200;
 const BM25_K1 = 1.2;
 const BM25_B = 0.75;
 const SEARCH_ONLY = process.argv.includes('--search-only');
+const SOURCES_ARG = process.argv.find((a) => a.startsWith('--sources='));
+const ONLY_SOURCES = SOURCES_ARG ? new Set(SOURCES_ARG.slice('--sources='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 
 const MIME_TYPES = {
   pdf: 'application/pdf',
@@ -142,6 +144,9 @@ try {
     fs.rmSync(path.join(R2_DIR, 'search'), { recursive: true, force: true });
     fs.mkdirSync(path.join(R2_DIR, 'search', 'idx'), { recursive: true });
     fs.mkdirSync(path.join(R2_DIR, 'search', 'chunks'), { recursive: true });
+  } else if (ONLY_SOURCES) {
+    fs.mkdirSync(path.join(R2_DIR, 'meta', 'toc'), { recursive: true });
+    fs.mkdirSync(path.join(R2_DIR, 'packs'), { recursive: true });
   } else {
     fs.rmSync(R2_DIR, { recursive: true, force: true });
     fs.mkdirSync(path.join(R2_DIR, 'meta', 'toc'), { recursive: true });
@@ -213,9 +218,15 @@ try {
   const problems = [];
 
   if (!SEARCH_ONLY) {
-    console.log(`[export] Exporting ${sources.length} sources...`);
+    const targetSources = ONLY_SOURCES ? sources.filter((s) => ONLY_SOURCES.has(s.id)) : sources;
+    console.log(`[export] Exporting ${targetSources.length} source(s)${ONLY_SOURCES ? ' (incremental --sources)' : ''}...`);
 
-    for (const src of sources) {
+    if (ONLY_SOURCES && fs.existsSync(RAW_MANIFEST_FILE)) {
+      const prev = JSON.parse(fs.readFileSync(RAW_MANIFEST_FILE, 'utf8'));
+      for (const item of prev.items ?? []) rawMap.set(item.key, item);
+    }
+
+    for (const src of targetSources) {
       const docs = src.kind === 'link' ? [] : getDocs(src.id);
       const toc = src.kind === 'link' ? [] : getToc(src.id);
       totalDocsCount += docs.length;
@@ -236,6 +247,9 @@ try {
       if (nonPdfDocs.length > 0) {
         const srcPackDir = path.join(R2_DIR, 'packs', src.id);
         fs.mkdirSync(srcPackDir, { recursive: true });
+        if (ONLY_SOURCES) {
+          for (const f of fs.readdirSync(srcPackDir)) fs.rmSync(path.join(srcPackDir, f), { force: true });
+        }
 
         let packIdx = 0;
         let currentPack = {};
@@ -308,34 +322,51 @@ try {
     }
 
     // ---------- Stage 2: Pre-render all 52 Problems & Write meta/catalog.json ----------
-    const defs = problemDefs();
-    for (const def of defs) {
-      const prob = await getProblem(def.id);
-      if (!prob) {
-        throw new Error(`Failed to pre-render problem ${def.id}`);
+    if (!ONLY_SOURCES) {
+      const defs = problemDefs();
+      for (const def of defs) {
+        const prob = await getProblem(def.id);
+        if (!prob) {
+          throw new Error(`Failed to pre-render problem ${def.id}`);
+        }
+        scanHtmlRawRefs(prob.promptHtml);
+        for (const sec of prob.sections) scanHtmlRawRefs(sec.html);
+        problems.push({
+          id: prob.id,
+          title: prob.title,
+          category: prob.category,
+          sourceId: prob.sourceId,
+          sourceTitle: getSource(prob.sourceId)?.title ?? prob.sourceId,
+          docPath: prob.docPath,
+          promptHtml: prob.promptHtml,
+          sections: prob.sections,
+        });
       }
-      scanHtmlRawRefs(prob.promptHtml);
-      for (const sec of prob.sections) scanHtmlRawRefs(sec.html);
-      problems.push({
-        id: prob.id,
-        title: prob.title,
-        category: prob.category,
-        sourceId: prob.sourceId,
-        sourceTitle: getSource(prob.sourceId)?.title ?? prob.sourceId,
-        docPath: prob.docPath,
-        promptHtml: prob.promptHtml,
-        sections: prob.sections,
-      });
-    }
 
-    const catalog = {
-      generatedAt: new Date().toISOString(),
-      sources: catalogSources,
-      paths: getPaths(),
-      problems,
-    };
-    fs.writeFileSync(path.join(R2_DIR, 'meta', 'catalog.json'), JSON.stringify(catalog), 'utf8');
-    console.log(`[export] Wrote meta/catalog.json (${catalogSources.length} sources, ${catalog.paths.length} paths, ${problems.length} pre-rendered problems)`);
+      const catalog = {
+        generatedAt: new Date().toISOString(),
+        sources: catalogSources,
+        paths: getPaths(),
+        problems,
+      };
+      fs.writeFileSync(path.join(R2_DIR, 'meta', 'catalog.json'), JSON.stringify(catalog), 'utf8');
+      console.log(`[export] Wrote meta/catalog.json (${catalogSources.length} sources, ${catalog.paths.length} paths, ${problems.length} pre-rendered problems)`);
+    }
+  }
+
+  if (ONLY_SOURCES) {
+    idb.close();
+    const rawItems = [...rawMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+    const rawTotalBytes = rawItems.reduce((s, r) => s + r.bytes, 0);
+    fs.writeFileSync(
+      RAW_MANIFEST_FILE,
+      JSON.stringify({ generatedAt: new Date().toISOString(), totalCount: rawItems.length, totalBytes: rawTotalBytes, items: rawItems }),
+      'utf8',
+    );
+    console.log(`[export] Incremental export done: ${renderedDocsCount} docs, ${totalPacksCount} packs, ${renderErrorCount} errors.`);
+    if (renderErrorCount > 0) process.exitCode = 1;
+    await close();
+    process.exit(process.exitCode ?? 0);
   }
 
   // ---------- Stage 3: Prefix-Sharded BM25 Search Index ----------

@@ -22,7 +22,7 @@ export default defineConfig({
         // pdf.js runs in a same-origin module worker; blob: covers its fallback worker.
         "worker-src 'self' blob:",
         "object-src 'none'",
-        "frame-src 'none'",
+        "frame-src 'self'",
         "base-uri 'none'",
         "form-action 'self'",
       ],

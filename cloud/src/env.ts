@@ -73,9 +73,15 @@ export interface Env {
   CONTENT: R2Bucket;
   USER_DB: D1Database;
   ASSETS: Fetcher;
+  AI?: {
+    run(model: string, inputs: Record<string, unknown>): Promise<unknown>;
+  };
+  GEMINI_RELAY?: DurableObjectNamespace;
   CLOUD_MODE?: string;
   /** Set via `wrangler secret put LEARN_ADMIN_PASSCODE` for owner bootstrap login. */
   LEARN_ADMIN_PASSCODE?: string;
+  /** Optional Google AI Studio API key (`gemini-4-hydrogen` Free Tier). Can also be set via UI in D1 `settings`. */
+  GEMINI_API_KEY?: string;
   /** Optional Cloudflare Access Zero Trust team domain (e.g. `myteam.cloudflareaccess.com`). */
   CF_ACCESS_TEAM_DOMAIN?: string;
   /** Optional Cloudflare Access Application Audience (AUD) tag. */

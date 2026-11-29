@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.hieule.learn"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="10001"
+    android:versionName="1.0.1">
 
     <uses-sdk
         android:minSdkVersion="26"
         android:targetSdkVersion="36" />
 
-    <!-- Strictly minimal permissions: network & connectivity check only. Zero telemetry. -->
+    <!-- Strictly minimal permissions: network, connectivity check, and self-update APK install. Zero telemetry. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -35,19 +36,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Custom scheme deep link: learn://pair?token=... -->
+            <!-- Custom scheme deep link: lib://pair?token=... (plus legacy kern:// & learn://) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lib" />
+                <data android:scheme="kern" />
                 <data android:scheme="learn" />
             </intent-filter>
 
-            <!-- Camera QR direct pairing deep links (Tailscale HTTPS, Tailscale IP, Wi-Fi LAN) -->
+            <!-- Camera QR direct pairing deep links (lib.hieuleminh.com, Cloud fallback, Tailscale, Wi-Fi LAN) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="lib.hieuleminh.com"
+                    android:pathPrefix="/pair"
+                    android:scheme="https" />
+                <data
+                    android:host="learn-app.mhieujobtest.workers.dev"
+                    android:pathPrefix="/pair"
+                    android:scheme="https" />
                 <data
                     android:host="hieule.tail12764f.ts.net"
                     android:pathPrefix="/pair"

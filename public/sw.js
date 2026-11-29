@@ -1,21 +1,28 @@
-// Service Worker for `learn`: offline-first reading, PDF Range support, and explicit offline packs.
-const CACHE_STATIC = 'learn-static-v1';
-const CACHE_PAGES = 'learn-pages-v1';
-const CACHE_API = 'learn-api-v1';
-const CACHE_PACKS = 'learn-packs-v1';
+// Service Worker for `learn`: offline-first reading, language-aware page cache, PDF Range support, and offline packs.
+const CACHE_STATIC = 'learn-static-v9';
+const CACHE_PAGES = 'learn-pages-v9';
+const CACHE_API = 'learn-api-v9';
+const CACHE_PACKS = 'learn-packs-v1'; // Keep v1 intact so user-saved offline PDFs/chapters survive upgrades.
 const VALID_CACHES = new Set([CACHE_STATIC, CACHE_PAGES, CACHE_API, CACHE_PACKS]);
 
-const PRECACHE_URLS = ['/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/theme-init.js'];
+const PRECACHE_URLS = ['/icons/icon.svg', '/icons/icon-192.png'];
+const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i;
 const MAX_AUTO_CACHE_BYTES = 15 * 1024 * 1024;
 
-const NEVER_CACHE_API = new Set([
-  '/api/sync/events',
-  '/api/sync/health',
-  '/api/sync/pair',
-  '/api/sync/claim',
-  '/api/sync/devices',
-  '/api/sync/export',
-]);
+function isNeverCacheApi(pathname) {
+  return (
+    pathname.startsWith('/api/ai/') ||
+    pathname.startsWith('/api/dsa/') ||
+    pathname.startsWith('/api/code/') ||
+    pathname.startsWith('/api/sync/') ||
+    pathname === '/api/bugle' ||
+    pathname.startsWith('/api/bugle/') ||
+    pathname === '/api/preview' ||
+    pathname === '/api/problems/grade'
+  );
+}
+
+let activeLang = 'en';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -35,26 +42,61 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-function isStaticAsset(pathname) {
+function isNetworkFirstStatic(pathname) {
+  if (
+    pathname === '/theme-init.js' ||
+    pathname === '/manifest.webmanifest' ||
+    pathname === '/assets/app.js' ||
+    pathname === '/assets/app.css' ||
+    pathname === '/assets/pair.js'
+  ) {
+    return true;
+  }
+  if (pathname.startsWith('/assets/') && !HASHED_ASSET.test(pathname)) return true;
+  return false;
+}
+
+function isImmutableStatic(pathname) {
   return (
     pathname.startsWith('/_astro/') ||
+    (pathname.startsWith('/assets/') && HASHED_ASSET.test(pathname)) ||
     pathname.startsWith('/fonts/') ||
     pathname.startsWith('/icons/') ||
     pathname.startsWith('/pdfjs/') ||
-    pathname === '/theme-init.js' ||
-    pathname === '/manifest.webmanifest' ||
     pathname === '/favicon.ico'
   );
 }
 
-async function fetchWithTimeout(request, ms) {
+async function fetchWithTimeout(request, ms, init) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), ms);
   try {
-    return await fetch(request, { signal: ctrl.signal });
+    return await fetch(request, { ...(init || {}), signal: ctrl.signal });
   } finally {
     clearTimeout(id);
   }
+}
+
+async function resolveSwLang(url) {
+  const q = url.searchParams.get('lang');
+  if (q === 'vi' || q === 'en') {
+    activeLang = q;
+    return q;
+  }
+  try {
+    if (typeof self.cookieStore !== 'undefined' && self.cookieStore && typeof self.cookieStore.get === 'function') {
+      const c = await self.cookieStore.get('learn_lang');
+      if (c && (c.value === 'vi' || c.value === 'en')) {
+        activeLang = c.value;
+        return c.value;
+      }
+    }
+  } catch {}
+  return activeLang;
+}
+
+function pageCacheKey(url, lang) {
+  return `${url.origin}/__page_cache/${lang}${url.pathname}${url.search}`;
 }
 
 /** Slices a cached 200 OK binary response (e.g. a PDF) to answer pdf.js HTTP Range requests offline. */
@@ -84,15 +126,30 @@ async function sliceRangeResponse(cached, rangeHeader) {
   return new Response(chunk, { status: 206, headers });
 }
 
-async function handleStatic(request) {
-  const hit = await caches.match(request);
+async function handleImmutableStatic(request) {
+  const cache = await caches.open(CACHE_STATIC);
+  const hit = await cache.match(request);
   if (hit) return hit;
   const res = await fetch(request);
   if (res.ok && res.status === 200) {
-    const cache = await caches.open(CACHE_STATIC);
     cache.put(request, res.clone()).catch(() => {});
   }
   return res;
+}
+
+async function handleNetworkFirstStatic(request) {
+  const cache = await caches.open(CACHE_STATIC);
+  try {
+    const res = await fetchWithTimeout(request, 2000, { cache: 'no-cache' });
+    if (res.ok && res.status === 200) {
+      cache.put(request, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch {
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    return fetch(request);
+  }
 }
 
 async function handleRaw(request) {
@@ -139,9 +196,17 @@ async function handleApiGet(request) {
   }
 }
 
-function offlineHtmlFallback(pathname) {
+function offlineHtmlFallback(pathname, lang) {
+  const safePath = pathname.replace(/[<>&"]/g, '');
+  const vi = lang === 'vi';
+  const title = vi ? 'Ngoại tuyến · lib' : 'Offline · lib';
+  const heading = vi ? 'Ngoại tuyến' : 'Offline';
+  const desc = vi
+    ? `Trang này (${safePath}) chưa được lưu ngoại tuyến trên thiết bị. Hãy mở trang đã lưu trước đó hoặc quay về Bàn học.`
+    : `This page (${safePath}) is not cached on this device yet. Open a previously cached page or return to Desk.`;
+  const back = vi ? '← Quay về Bàn học' : '← Back to Desk';
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · learn</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0e10;color:#f2f4f7;font:15px/1.5 system-ui,sans-serif;padding:24px}main{max-width:420px;border:1px solid #23252a;border-radius:10px;padding:24px;background:#131417}h1{margin:0 0 8px;font-size:18px;font-weight:600}p{margin:0 0 16px;color:#a9b0ba;font-size:14px}a{color:#6ea1ff;text-decoration:none;font-weight:500}</style></head><body><main><h1>Offline</h1><p>This page (${pathname.replace(/[<>&"]/g, '')}) is not cached on this device yet. Open a previously cached page or return to Desk.</p><a href="/">← Back to Desk</a></main></body></html>`,
+    `<!doctype html><html lang="${vi ? 'vi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0e10;color:#f2f4f7;font:15px/1.5 system-ui,sans-serif;padding:24px}main{max-width:420px;border:1px solid #23252a;border-radius:16px;padding:24px;background:#131417}h1{margin:0 0 8px;font-size:18px;font-weight:600}p{margin:0 0 16px;color:#a9b0ba;font-size:14px}a{color:#6ea1ff;text-decoration:none;font-weight:500}</style></head><body><main><h1>${heading}</h1><p>${desc}</p><a href="/">${back}</a></main></body></html>`,
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
 }
@@ -149,19 +214,23 @@ function offlineHtmlFallback(pathname) {
 async function handlePage(request, url) {
   const pageCache = await caches.open(CACHE_PAGES);
   const packCache = await caches.open(CACHE_PACKS);
+  const lang = await resolveSwLang(url);
+  const langKey = pageCacheKey(url, lang);
+  const pathKey = `${url.origin}/__page_cache/${lang}${url.pathname}`;
+
   try {
     const res = await fetchWithTimeout(request, 5000);
     if (res.ok && res.status === 200 && res.type === 'basic' && !res.redirected && new URL(res.url).pathname !== '/pair') {
-      pageCache.put(request, res.clone()).catch(() => {});
+      pageCache.put(langKey, res.clone()).catch(() => {});
     }
     return res;
   } catch {
     const hit =
+      (await pageCache.match(langKey)) ||
+      (await pageCache.match(pathKey)) ||
       (await packCache.match(request)) ||
-      (await pageCache.match(request)) ||
-      (await packCache.match(url.pathname)) ||
-      (await pageCache.match(url.pathname));
-    return hit || offlineHtmlFallback(url.pathname);
+      (await packCache.match(url.pathname));
+    return hit || offlineHtmlFallback(url.pathname, lang);
   }
 }
 
@@ -170,11 +239,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/api/sync/events' || NEVER_CACHE_API.has(url.pathname)) return;
-  if (url.pathname === '/pair') return;
+  if (isNeverCacheApi(url.pathname)) return;
+  if (url.pathname === '/pair' || url.pathname === '/canvas-sandbox') return;
 
-  if (isStaticAsset(url.pathname)) {
-    event.respondWith(handleStatic(request));
+  if (isNetworkFirstStatic(url.pathname)) {
+    event.respondWith(handleNetworkFirstStatic(request));
+  } else if (isImmutableStatic(url.pathname)) {
+    event.respondWith(handleImmutableStatic(request));
   } else if (url.pathname.startsWith('/raw/')) {
     event.respondWith(handleRaw(request));
   } else if (url.pathname.startsWith('/api/')) {
@@ -193,6 +264,17 @@ self.addEventListener('message', (event) => {
     return;
   }
 
+  if (data.type === 'CLEAR_PAGE_CACHE') {
+    if (data.lang === 'vi' || data.lang === 'en') activeLang = data.lang;
+    event.waitUntil(
+      caches
+        .delete(CACHE_PAGES)
+        .catch(() => {})
+        .finally(() => port?.postMessage({ ok: true })),
+    );
+    return;
+  }
+
   if (data.type === 'CACHE_PACK') {
     const urls = Array.isArray(data.urls) ? data.urls : [];
     event.waitUntil(
@@ -201,7 +283,6 @@ self.addEventListener('message', (event) => {
         let cached = 0;
         let failed = 0;
         let totalBytes = 0;
-        // Fetch in small batches of 4 to stay gentle on mobile radios & memory.
         for (let i = 0; i < urls.length; i += 4) {
           const batch = urls.slice(i, i + 4);
           await Promise.all(

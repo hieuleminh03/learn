@@ -39,8 +39,7 @@ const doneDocs = rows.reduce((n, r) => n + r.t.done, 0);
 <AppShell title="Library" nav="library">
   <main class="page">
     <header class="page-head">
-      <p class="kicker">Library</p>
-      <h1 class="page-title">All sources</h1>
+      <h1 class="page-title">Library</h1>
       <p class="meta page-sub">
         {sources.length} sources · {totalDocs.toLocaleString('en')} docs · {doneDocs.toLocaleString('en')} done
       </p>

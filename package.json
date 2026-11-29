@@ -14,6 +14,7 @@
     "desktop": "npm --prefix desktop start",
     "desktop:build": "npm --prefix desktop run build",
     "android:apk": "node ./android/build-apk.mjs",
+    "release:publish": "node ./scripts/publish-release.mjs",
     "check": "astro check",
     "smoke": "node ./scripts/smoke.mjs",
     "index": "node ./scripts/index.mjs",

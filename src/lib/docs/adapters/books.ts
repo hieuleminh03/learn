@@ -138,7 +138,7 @@ function d2lAnchors(root: string): Map<string, AnchorTarget> {
       while (j >= 0 && !lines[j]!.trim()) j--;
       const prev = lines[j] ?? '';
       const title = m[1] === 'eqlabel' ? m[2]! : (prev.match(/^#+\s+(.*)$/)?.[1] ?? prev.match(/^!\[([^\]]*)\]/)?.[1] ?? m[2]!);
-      out.set(m[2]!, { path: rel, id: m[2]!, title: title.trim() });
+      out.set(m[2]!, { path: rel, id: m[2]!, title: title.trim().replace(/\.$/, '') });
     });
   }
   return out;
@@ -225,11 +225,11 @@ function d2lPreprocess(text: string, info: PreprocessInfo, anchors: Map<string, 
     (p) =>
       p
         // `[**text**]` / `(**text**)` are d2l slide markers (often spanning wrapped lines): keep the text, drop brackets.
-        .replace(/^(#+\s+)\[(.*)\]\s*$/gm, '$1$2')
+        .replace(/^(#+\s+)\[(.*)\][ \t]*$/gm, '$1$2')
         .replace(/\[\*\*((?:(?!\n\s*\n)[\s\S])+?)\*\*\](?![(:[])|\(\*\*((?:(?!\n\s*\n)[\s\S])+?)\*\*\)/g, (_, a: string | undefined, b: string | undefined) => `**${(a ?? b!).replace(/\s+/g, ' ').trim()}**`)
         .replace(/\[\*\*|\*\*\](?![(:[])|\(\*\*|\*\*\)/g, '**')
-        .replace(/^:(?:label|eqlabel):`([^`]+)`\s*$/gm, '<a id="$1"></a>')
-        .replace(/^:(?:width|bibliography):`[^`]*`\s*$/gm, '')
+        .replace(/^:(?:label|eqlabel):`([^`]+)`[ \t]*$/gm, '<a id="$1"></a>')
+        .replace(/^:(?:width|bibliography):`[^`]*`[ \t]*$/gm, '')
         .replace(/:(?:numref|ref):`([^`]+)`/g, (_, r: string) => {
           const m = r.match(/^(.*?)\s*<([^>]+)>$/);
           return m ? ref(m[2]!, m[1]) : ref(r);
@@ -951,8 +951,8 @@ const eloquentJs: Adapter = {
     let chaps = ejChapCache.get(info.root);
     if (!chaps) ejChapCache.set(info.root, (chaps = eloquentChapters(info.root)));
     const filtered = ejFilterBlocks(text)
-      .replace(/^\{\{hint\s*$/gm, '<details>\n<summary>Display hints</summary>\n')
-      .replace(/^\s*hint\}\}\s*$/gm, '\n</details>');
+      .replace(/^\{\{hint[ \t]*$/gm, '<details>\n<summary>Display hints</summary>\n')
+      .replace(/^[ \t]*hint\}\}[ \t]*$/gm, '\n</details>');
     const body = mapProse(
       filtered,
       (prose) => {
