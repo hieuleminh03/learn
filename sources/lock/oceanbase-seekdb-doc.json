@@ -1,0 +1,30 @@
+{
+  "id": "oceanbase-seekdb-doc",
+  "kind": "git",
+  "title": "OceanBase SeekDB (Multi-Model & Vector Engine) Docs",
+  "domain": "distributed-systems",
+  "license": null,
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:40:55.961Z",
+  "urls": [
+    "https://github.com/oceanbase/seekdb-doc.git"
+  ],
+  "items": [
+    {
+      "url": "https://github.com/oceanbase/seekdb-doc.git",
+      "final_url": null,
+      "path": "git/oceanbase-seekdb-doc",
+      "bytes": 7676832,
+      "sha256": null,
+      "content_type": null
+    }
+  ],
+  "error": null,
+  "final_url": "https://github.com/oceanbase/seekdb-doc.git",
+  "git": {
+    "commit": "687db2549962ca727a3f46f7155983062977a090",
+    "commit_date": "2026-07-10T19:35:09Z",
+    "branch": "V1.1.0"
+  },
+  "license_detected": null
+}

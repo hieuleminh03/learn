@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-paetica-2023",
+  "kind": "file",
+  "title": "OceanBase Paetica: A Hybrid Shared-Nothing/Shared-Everything Database",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:41:30.433Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol16/p3728-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol16/p3728-xu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol16/p3728-xu.pdf",
+      "path": "files/paper-oceanbase-paetica-2023/p3728-xu.pdf",
+      "bytes": 2573996,
+      "sha256": "157de12b99a1be23df925b81816cb5c4eb624534067907c212487d4a8e75f8ea",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-lsm-survey-2025",
+  "kind": "file",
+  "title": "Rethinking LSM-Tree Based Key-Value Stores: A Survey (OceanBase)",
+  "domain": "papers/systems",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:40:46.927Z",
+  "urls": [
+    "https://arxiv.org/pdf/2507.09642"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2507.09642",
+      "final_url": "https://arxiv.org/pdf/2507.09642",
+      "path": "files/paper-lsm-survey-2025/2507.09642.pdf",
+      "bytes": 1651353,
+      "sha256": "f758a8f69db0fb43a88fa3b8d88bf8e49bad2d8565f45bbf92f5669afd7cefd3",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

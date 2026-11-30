@@ -686,13 +686,16 @@ async function highlight(tree: HastRoot): Promise<void> {
       onError: () => {},
     }) as (tree: HastRoot) => unknown,
   );
-  // Huge blocks stay plain: highlighting them would take seconds.
+  // Huge blocks or pathological single lines stay plain: TextMate regexes stall on 10k+ char lines.
   visit(tree, 'element', (node) => {
-    if (node.tagName === 'pre' && hastToString(node).length > MAX_HIGHLIGHT_CHARS) {
-      node.properties.className = ['plain'];
-      const code = node.children.find(isElement);
-      if (code) code.properties.className = [];
-      return SKIP;
+    if (node.tagName === 'pre') {
+      const text = hastToString(node);
+      if (text.length > MAX_HIGHLIGHT_CHARS || /[^\n]{4000}/.test(text)) {
+        node.properties.className = ['plain'];
+        const code = node.children.find(isElement);
+        if (code) code.properties.className = [];
+        return SKIP;
+      }
     }
   });
   await (await shikiTransform)(tree);

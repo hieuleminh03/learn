@@ -21,9 +21,11 @@ const DOC_EXT: Record<string, DocFormat> = {
   pdf: 'pdf',
 };
 
-const TEXT_EXT = new Set(['txt', 'text', 'log', 'csv', 'tsv', 'srt', 'sbv', 'vtt']);
+const TEXT_EXT = new Set(['txt', 'text', 'log', 'csv', 'tsv', 'srt', 'sbv', 'vtt', 'tla']);
 
 const LANG_BY_EXT: Record<string, string> = {
+  bib: 'bibtex',
+  tex: 'latex',
   h: 'c',
   hh: 'cpp',
   hpp: 'cpp',

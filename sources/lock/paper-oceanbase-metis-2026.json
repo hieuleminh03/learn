@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-metis-2026",
+  "kind": "file",
+  "title": "Metis: Workload-Aware Multi-Dimensional Histograms for Cardinality Estimation (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:57.548Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol20/p122-huang.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol20/p122-huang.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol20/p122-huang.pdf",
+      "path": "files/paper-oceanbase-metis-2026/p122-huang.pdf",
+      "bytes": 1569625,
+      "sha256": "7bf61026e70762c2a6b85d57979a74ea5a95442002dbac41fe7ef3a92cf5baba",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

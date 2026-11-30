@@ -11,7 +11,7 @@ import { partText, splitMarkdown, type Split, type SplitPart } from './split';
 import { dropBuiltOutputs, walkDocs } from './walk';
 
 /** Bump when doc listing, ordering or titles change, so persisted registries rebuild. */
-const ADAPTER_VERSION = 16;
+const ADAPTER_VERSION = 18;
 
 /** Sources with more docs than this never ship their whole TOC in a page; use getTocSlice. */
 export const TOC_FULL_LIMIT = 400;

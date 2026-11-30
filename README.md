@@ -1,6 +1,6 @@
 # lib (`lib.hieuleminh.com`)
 
-Thư viện học kỹ thuật cá nhân (Cloudflare Always Free + local fallback, đồng bộ 24/7 giữa Windows Desktop và Android). Nội dung lấy trực tiếp từ 244 nguồn công khai thật trong `sources/manifest.json` — không AI bịa nội dung, không quảng cáo, không branding thừa. Thiết kế chi tiết nằm trong `DESIGN.md`.
+Thư viện học kỹ thuật cá nhân (Cloudflare Always Free + local fallback, đồng bộ 24/7 giữa Windows Desktop và Android). Nội dung lấy trực tiếp từ 266 nguồn công khai thật trong `sources/manifest.json` — không AI bịa nội dung, không quảng cáo, không branding thừa. Thiết kế chi tiết nằm trong `DESIGN.md`.
 
 ## Tính năng học hàng ngày
 
@@ -37,7 +37,7 @@ Xem hướng dẫn chi tiết tại [`MOBILE_SETUP.md`](MOBILE_SETUP.md) và [`C
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `sources/manifest.json`, `sources/lock/` | Danh sách 244 nguồn công khai & snapshot provenance (tracked trong Git) |
+| `sources/manifest.json`, `sources/lock/` | Danh sách 266 nguồn công khai & snapshot provenance (tracked trong Git) |
 | `sources/git/`, `sources/files/`, `sources/web/`, `sources/assets/` | Nội dung đã tải (~6 GB, ignored bởi Git) |
 | `curation/paths.yaml`, `curation/problems.yaml` | Lộ trình học & 52 bài luyện đề (tracked trong Git) |
 | `data/user.db` | **Dữ liệu cá nhân** (tiến độ, ghi chú, highlight, flashcard, bookmark, luyện đề, thiết bị ghép cặp — ignored bởi Git, sao lưu qua `/sync` Export JSON) |

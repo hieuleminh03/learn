@@ -1826,6 +1826,196 @@ const spinningup: Adapter = {
     }),
 };
 
+// ---------- OceanBase documentation & internals ----------
+
+function dedentBlock(s: string): string {
+  const lines = s.replace(/\r\n?/g, '\n').split('\n');
+  const indents = lines.filter((l) => l.trim()).map((l) => l.replace(/\t/g, '  ').match(/^[ ]*/)![0].length);
+  const min = indents.length ? Math.min(...indents) : 0;
+  return lines
+    .map((l) => (l.trim() ? l.replace(/\t/g, '  ').slice(min) : ''))
+    .join('\n')
+    .trim();
+}
+
+function prettyOceanBaseSeg(seg: string): string {
+  return prettyName(seg.replace(/^\d+\./, '').replace(/\.(?:md|mdx)$/i, ''));
+}
+
+function oceanbasePreprocess(text: string): string {
+  // 1. Strip OceanBase leading metadata table (`|description|...| \n |---|---| ...`).
+  let cur = text.replace(/^\s*\|[ \t]*(?:description|keywords|dir-name|dir-name-en|tenant-type|machine-translation|slug)\b[^\n]*\r?\n(?:\|[^\n]*\r?\n)+/i, '');
+
+  // 2. Unwrap Docusaurus `<TabItem>` blocks before `mapProse` so indented code fences inside tabs are dedented to column 0.
+  if (cur.includes('<TabItem')) {
+    cur = cur.replace(/<TabItem\b([^>]*)>([\s\S]*?)<\/TabItem>/gi, (_all, attrs: string, body: string) => {
+      const label = attrs.match(/\blabel\s*=\s*["']([^"']+)["']/i)?.[1] ?? attrs.match(/\bvalue\s*=\s*["']([^"']+)["']/i)?.[1] ?? 'Option';
+      return `\n\n#### ${label.trim()}\n\n${dedentBlock(body)}\n\n`;
+    });
+  }
+
+  return mapProse(cur, (prose) =>
+    prose
+      .replace(/^import[ \t]+(?:\{[^}]{0,500}\}|[^\n;]+?)[ \t]+from[ \t]+['"][^'"\n]+['"];?[ \t]*$/gm, '')
+      .replace(/<\/?Tabs\b[^>]*>/gi, '')
+      .replace(/<\/?DocsCards\b[^>]*>/gi, '')
+      .replace(/<DocsCard\b([^>]*)>([\s\S]*?)<\/DocsCard>/gi, (_all, attrs: string, inner: string) => {
+        const header = attrs.match(/\bheader\s*=\s*["']([^"']+)["']/i)?.[1]?.trim() ?? 'Guide';
+        const href = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1]?.trim() ?? '';
+        const desc = stripTags(inner);
+        const link = href ? `[${header}](${href})` : header;
+        return `\n- **${link}**${desc ? ` — ${desc}` : ''}\n`;
+      })
+      .replace(/^[ \t]*<main\b([^>]*)>([\s\S]*?)<\/main>/gim, (_all, attrs: string, inner: string) => {
+        const rawType = attrs.match(/\btype\s*=\s*['"]?([a-zA-Z]+)['"]?/i)?.[1]?.toLowerCase() ?? '';
+        let body = inner;
+        let label = '';
+        const h4 = body.match(/^\s*<h4\b[^>]*>([\s\S]*?)<\/h4>\s*/i);
+        if (h4) {
+          label = stripTags(h4[1]!);
+          body = body.slice(h4[0].length);
+        }
+        const kind =
+          rawType === 'alert' || /^warning|caution|danger$/i.test(label)
+            ? 'warning'
+            : rawType === 'notice' || /^notice|important$/i.test(label)
+              ? 'important'
+              : 'note';
+        const finalLabel = label || (kind === 'warning' ? 'Warning' : kind === 'important' ? 'Notice' : 'Note');
+        const safeLabel = finalLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `\n\n<div class="callout callout-${kind}">\n<p class="callout-title">${safeLabel}</p>\n\n${dedentBlock(body)}\n\n</div>\n\n`;
+      }),
+    // Trim 65,535-column VARCHAR2 padding in MySQL CLI sample outputs (e.g. ASH_REPORT).
+    (fence) =>
+      fence.length > 10_000
+        ? fence
+            .replace(/^(\+-{120})-+(\+\r?)$/gm, '$1$2')
+            .replace(/^(\|[^\n]{0,160}?)[ ]{80,}(\|\r?)$/gm, '$1 $2')
+        : fence,
+  );
+}
+
+function oceanbaseDoc(menuCandidates: string[]): Adapter {
+  return {
+    toc: (_src, root) => {
+      const enRoot = path.join(root, 'en-US');
+      if (!fs.existsSync(enRoot)) return null;
+      const byDirName = new Map<string, string>();
+      const menuRank = new Map<string, number>();
+      const menuRel = firstFile(root, menuCandidates);
+      if (menuRel) {
+        let rank = 0;
+        for (const line of (readIn(root, menuRel) ?? '').split(/\r?\n/)) {
+          const m = line.match(/^\s*([^=\s]+)\s*=\s*(.+?)\s*$/);
+          if (!m) continue;
+          rank++;
+          if (!byDirName.has(m[1]!)) byDirName.set(m[1]!, m[2]!);
+          if (!menuRank.has(m[1]!)) menuRank.set(m[1]!, rank);
+        }
+      }
+      const sortKey = (name: string): [number, number, number] => {
+        if (/^(?:\d+\.)?(?:bp-version-change-record|product-updates|release-notes?)\b/i.test(name)) {
+          return [2, Number(name.match(/^(\d+)\./)?.[1] ?? 9000), menuRank.get(name) ?? 9000];
+        }
+        const num = name.match(/^(\d+)\./)?.[1];
+        if (num !== undefined) return [0, Number(num), menuRank.get(name) ?? 0];
+        return [1, menuRank.get(name) ?? 5000, 0];
+      };
+      const walkDir = (absDir: string, relDir: string): TocSpec[] => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(absDir, { withFileTypes: true });
+        } catch {
+          return [];
+        }
+        const visible = entries
+          .filter((e) => !e.name.startsWith('.') && (e.isDirectory() || (e.isFile() && /\.(?:md|mdx)$/i.test(e.name))))
+          .sort((a, b) => {
+            const [ga, na, ma] = sortKey(a.name);
+            const [gb, nb, mb] = sortKey(b.name);
+            if (ga !== gb) return ga - gb;
+            if (na !== nb) return na - nb;
+            if (ma !== mb) return ma - mb;
+            return collator.compare(a.name, b.name);
+          });
+        const specs: TocSpec[] = [];
+        for (const e of visible) {
+          const childRel = `${relDir}/${e.name}`;
+          if (e.isDirectory()) {
+            const children = walkDir(path.join(absDir, e.name), childRel);
+            if (children.length) {
+              specs.push({ title: byDirName.get(e.name) ?? prettyOceanBaseSeg(e.name), children });
+            }
+          } else {
+            specs.push({ path: childRel });
+          }
+        }
+        return specs;
+      };
+      return walkDir(enRoot, 'en-US');
+    },
+    preprocess: oceanbasePreprocess,
+  };
+}
+
+const oceanbaseKernelDocs: Adapter = {
+  siteBase: 'https://oceanbase.github.io/oceanbase/',
+  toc: (_src, root) => {
+    const base = 'docs/docs/en';
+    const preferred = [
+      'README.md',
+      'architecture.md',
+      'memory.md',
+      'logging.md',
+      'toolchain.md',
+      'build-and-run.md',
+      'container.md',
+      'ide-settings.md',
+      'coding-convention.md',
+      'coding_standard.md',
+      'unittest.md',
+      'mysqltest.md',
+      'debug.md',
+      'contributing.md',
+    ];
+    const all = listFiles(root, base, /\.mdx?$/i);
+    if (!all.length) return null;
+    const set = new Set(all);
+    const ordered = [
+      ...preferred.map((f) => `${base}/${f}`).filter((p) => set.has(p)),
+      ...all.filter((p) => !preferred.includes(p.slice(base.length + 1))).sort(collator.compare),
+    ];
+    return ordered.map((p) => (p === `${base}/README.md` ? { title: 'Overview', path: p } : { path: p }));
+  },
+};
+
+const oceanbaseFormalVerification: Adapter = {
+  toc: (_src, root) => {
+    const top: TocSpec[] = [];
+    if (fileIn(root, 'README.md')) top.push({ title: 'Overview', path: 'README.md' });
+    const protoRoot = path.join(root, 'protocols');
+    if (fs.existsSync(protoRoot)) {
+      const dirs = fs
+        .readdirSync(protoRoot, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+        .map((e) => e.name)
+        .sort(collator.compare);
+      for (const d of dirs) {
+        const prefix = `protocols/${d}`;
+        const kids: TocSpec[] = [];
+        if (fileIn(root, `${prefix}/README.md`)) kids.push({ title: `${prettyName(d)} Overview`, path: `${prefix}/README.md` });
+        for (const pdf of listFiles(root, `${prefix}/proof`, /\.pdf$/i).filter((p) => !p.includes('/figures/'))) {
+          kids.push({ title: `${prettyName(d)} Safety & Liveness Proof (PDF)`, path: pdf });
+        }
+        if (fileIn(root, `${prefix}/tla/README.md`)) kids.push({ title: 'TLA+ Specification & Model Checking', path: `${prefix}/tla/README.md` });
+        if (fileIn(root, `${prefix}/tla/results.md`)) kids.push({ title: 'TLC Model Checking Results', path: `${prefix}/tla/results.md` });
+        if (kids.length) top.push({ title: `${prettyName(d)} Protocol`, children: kids });
+      }
+    }
+    return top.length ? top : null;
+  },
+};
+
 export const bookAdapters: Record<string, Adapter> = {
   'rust-book': mdBook('https://doc.rust-lang.org/book/'),
   'rust-nomicon': mdBook('https://doc.rust-lang.org/nomicon/'),
@@ -1883,4 +2073,11 @@ export const bookAdapters: Record<string, Adapter> = {
   spinningup,
   underactuated: htmlbook('underactuated.csail.mit.edu'),
   manipulation: htmlbook('manipulation.csail.mit.edu'),
+  'oceanbase-doc': oceanbaseDoc(['.menu_en.yml', '.menu_map_en-US.yml', '.menu_map_en.yml']),
+  'oceanbase-proxy-doc': oceanbaseDoc(['.menu_map_en.yml', '.menu_map_en-US.yml', '.menu_en.yml']),
+  'oceanbase-tutorials': oceanbaseDoc(['.menu_en.yml', '.menu_map_en.yml']),
+  'oceanbase-obdiag-doc': oceanbaseDoc(['.menu_map_en-US.yml', '.menu_map_en.yml', '.menu_en.yml']),
+  'oceanbase-seekdb-doc': oceanbaseDoc(['.menu_map_en-US.yml', '.menu_map_en.yml', '.menu_en.yml']),
+  'oceanbase-kernel-docs': oceanbaseKernelDocs,
+  'oceanbase-formal-verification': oceanbaseFormalVerification,
 };

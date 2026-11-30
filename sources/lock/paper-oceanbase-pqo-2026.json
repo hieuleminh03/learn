@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-pqo-2026",
+  "kind": "file",
+  "title": "Towards Industrial-Scale Parametric Query Optimization (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:36.823Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol19/p4303-mo.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol19/p4303-mo.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol19/p4303-mo.pdf",
+      "path": "files/paper-oceanbase-pqo-2026/p4303-mo.pdf",
+      "bytes": 793001,
+      "sha256": "2cd9030e56ae8a39d5324c4f1fdcdf8c8ae724eca15884148647b0a8667e7476",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

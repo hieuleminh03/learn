@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-tree-2pc-2026",
+  "kind": "file",
+  "title": "A Tree-Structured Two-Phase Commit Framework for OceanBase",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:32.718Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol19/p4250-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol19/p4250-xu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol19/p4250-xu.pdf",
+      "path": "files/paper-oceanbase-tree-2pc-2026/p4250-xu.pdf",
+      "bytes": 767151,
+      "sha256": "f9ebb64d8a339b7a1bccc1f5b33c3b8c32e24a29c77c34f4b2847ce73538a9b0",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-2022",
+  "kind": "file",
+  "title": "OceanBase: A 707 Million tpmC Distributed Relational Database System",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:41:19.037Z",
+  "urls": [
+    "https://vldb.org/pvldb/vol15/p3385-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://vldb.org/pvldb/vol15/p3385-xu.pdf",
+      "final_url": "https://vldb.org/pvldb/vol15/p3385-xu.pdf",
+      "path": "files/paper-oceanbase-2022/p3385-xu.pdf",
+      "bytes": 2109435,
+      "sha256": "ec31776dc553e7caa614c63cf0cf771061a31cb5cd66398f8bd4455c32a06697",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

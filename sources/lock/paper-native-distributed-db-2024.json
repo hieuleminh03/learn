@@ -1,0 +1,23 @@
+{
+  "id": "paper-native-distributed-db-2024",
+  "kind": "file",
+  "title": "Native Distributed Databases: Problems, Challenges and Opportunities (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:06.713Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol17/p4217-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol17/p4217-xu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol17/p4217-xu.pdf",
+      "path": "files/paper-native-distributed-db-2024/p4217-xu.pdf",
+      "bytes": 878761,
+      "sha256": "009c79ec7ac18dcec19ce319e556f28eb758a63321371927e27701dfd713fb66",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

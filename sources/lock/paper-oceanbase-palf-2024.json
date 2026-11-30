@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-palf-2024",
+  "kind": "file",
+  "title": "PALF: Replicated Write-Ahead Logging for Distributed Databases (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:01.349Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol17/p3745-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol17/p3745-xu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol17/p3745-xu.pdf",
+      "path": "files/paper-oceanbase-palf-2024/p3745-xu.pdf",
+      "bytes": 2629838,
+      "sha256": "f09909ce10bf2bab81899e0ec09461f42b24f5bff41953c9d570b66948de48b2",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

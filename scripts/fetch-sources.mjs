@@ -241,6 +241,7 @@ function dirBytes(d) {
 async function doGit(s, L) {
   const rel = path.join('git', s.id), dir = abs(rel);
   const sparse = Array.isArray(s.sparse) && s.sparse.length ? s.sparse : null;
+  const br = s.branch ? ['-b', s.branch] : [];
   await gitSlot(async () => {
     if (UPDATE && fs.existsSync(path.join(dir, '.git'))) {
       L.urls.push(arr(s.url)[0]);
@@ -248,7 +249,7 @@ async function doGit(s, L) {
         await git(['sparse-checkout', 'init', '--cone'], dir);
         await git(['sparse-checkout', 'set', ...sparse], dir);
       }
-      await git(['fetch', '--depth', '1', 'origin'], dir);
+      await git(['fetch', '--depth', '1', 'origin', ...(s.branch ? [s.branch] : [])], dir);
       await git(sparse ? ['-c', 'core.protectNTFS=false', 'reset', '--hard', 'FETCH_HEAD'] : ['reset', '--hard', 'FETCH_HEAD'], dir);
     } else {
       let done = false, err;
@@ -259,12 +260,12 @@ async function doGit(s, L) {
           fs.rmSync(dir, { recursive: true, force: true });
           try {
             if (sparse) {
-              await git(['clone', '--depth', '1', '--filter=blob:none', '--no-checkout', u, dir]);
+              await git(['clone', '--depth', '1', ...br, '--filter=blob:none', '--no-checkout', u, dir]);
               await git(['sparse-checkout', 'init', '--cone'], dir);
               await git(['sparse-checkout', 'set', ...sparse], dir);
               await git(['-c', 'core.protectNTFS=false', 'checkout'], dir);
             } else {
-              await git(['clone', '--depth', '1', u, dir]);
+              await git(['clone', '--depth', '1', ...br, u, dir]);
             }
             done = true; L.final_url = u;
           } catch (e) { err = e; log(`  ${s.id} clone ${u} attempt ${i + 1} failed: ${e.message}`); }

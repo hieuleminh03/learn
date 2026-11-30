@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-mercury-2026",
+  "kind": "file",
+  "title": "OceanBase Mercury: Building a Distributed Real-Time Analytical Processing Database",
+  "domain": "papers/systems",
+  "license": "arxiv",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:41:12.031Z",
+  "urls": [
+    "https://arxiv.org/pdf/2602.07584"
+  ],
+  "items": [
+    {
+      "url": "https://arxiv.org/pdf/2602.07584",
+      "final_url": "https://arxiv.org/pdf/2602.07584",
+      "path": "files/paper-oceanbase-mercury-2026/2602.07584.pdf",
+      "bytes": 1425744,
+      "sha256": "043ac3fdc503aeb43330ca2c11965b59f2894d6d3907f9b11c2772f786c078f1",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

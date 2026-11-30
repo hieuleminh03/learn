@@ -103,9 +103,10 @@ export function walkDocs(root: string): string[] {
       return;
     }
     const dirs = entries.filter((e) => e.isDirectory());
-    const langDirs = dirs.filter((e) => e.name.toLowerCase() !== 'en' && LANG_DIR.test(e.name));
-    // A language folder is a translation when an `en` sibling exists or several languages sit side by side.
-    const skipLang = dirs.some((e) => e.name.toLowerCase() === 'en') || langDirs.length >= 2;
+    const isEnDir = (name: string) => /^en(?:[-_][a-z]{2,4})?$/i.test(name);
+    const langDirs = dirs.filter((e) => !isEnDir(e.name) && LANG_DIR.test(e.name));
+    // A language folder is a translation when an `en`/`en-US` sibling exists or several languages sit side by side.
+    const skipLang = dirs.some((e) => isEnDir(e.name)) || langDirs.length >= 2;
     const names = new Set(entries.filter((e) => e.isFile()).map((e) => e.name.toLowerCase()));
     for (const e of entries) {
       const childRel = rel ? `${rel}/${e.name}` : e.name;

@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-dbpecker-2025",
+  "kind": "file",
+  "title": "DBPecker: Graph-Based Compound Anomaly Diagnosis for Distributed RDBMSs (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:15.137Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol18/p5383-wu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol18/p5383-wu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol18/p5383-wu.pdf",
+      "path": "files/paper-oceanbase-dbpecker-2025/p5383-wu.pdf",
+      "bytes": 2144516,
+      "sha256": "741cba96ac528c78d0828bf481fca4e2f1dd267d70f993fc883efe03ab15782b",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

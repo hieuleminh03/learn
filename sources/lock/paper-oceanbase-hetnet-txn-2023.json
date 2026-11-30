@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-hetnet-txn-2023",
+  "kind": "file",
+  "title": "Efficient Distributed Transaction Processing in Heterogeneous Networks (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:41:48.744Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol16/p1372-lu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol16/p1372-lu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol16/p1372-lu.pdf",
+      "path": "files/paper-oceanbase-hetnet-txn-2023/p1372-lu.pdf",
+      "bytes": 1525656,
+      "sha256": "a2f300d1c7803bf4a7ad0835bb4408286673fda3fca302c7fe25d48e1b49ba5a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

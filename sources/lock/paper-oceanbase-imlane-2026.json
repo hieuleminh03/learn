@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-imlane-2026",
+  "kind": "file",
+  "title": "IMLane: Composable Framework for Efficient AI Function Execution in Database Engine (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:42:43.504Z",
+  "urls": [
+    "https://www.vldb.org/pvldb/vol19/p4223-xu.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol19/p4223-xu.pdf",
+      "final_url": "https://www.vldb.org/pvldb/vol19/p4223-xu.pdf",
+      "path": "files/paper-oceanbase-imlane-2026/p4223-xu.pdf",
+      "bytes": 1625555,
+      "sha256": "c2e5334d532385384f5df85033f302bfc7f1493b272757998110621aeb248a8a",
+      "content_type": "application/pdf"
+    }
+  ],
+  "error": null
+}

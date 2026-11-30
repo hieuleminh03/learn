@@ -10,6 +10,8 @@ interface ManifestEntry {
   domain: string;
   title: string;
   url: string | string[];
+  branch?: string;
+  sparse?: string[];
   license?: string | null;
   manual?: boolean;
   notes?: string;

@@ -214,6 +214,15 @@ async function checkApis() {
   await qCheck('distill recovers KaTeX & clean title', 'distill', '2021/understanding-gnns/index.html', (d) =>
     d.html.includes('class="katex"') && !String(d.title ?? '').includes('Ameya Daigavane'),
   );
+  await qCheck('oceanbase-doc strips meta table & converts notice callouts', 'oceanbase-doc', 'en-US/100.learn-more-about-oceanbase/300.system-architecture.md', (d) =>
+    d.html.includes('callout') && d.html.includes('/read/oceanbase-doc/') && !/dir-name|tenant-type|<main\b/i.test(d.html),
+  );
+  await qCheck('oceanbase-doc mirrors architecture diagrams locally', 'oceanbase-doc', 'en-US/700.reference/100.oceanbase-database-concepts/100.architecture-of-oceanbase.md', (d) =>
+    d.html.includes('/raw/assets/') && !/dir-name|tenant-type/i.test(d.html),
+  );
+  await qCheck('oceanbase-seekdb-doc unwraps DocsCards & TabItem code blocks', 'oceanbase-seekdb-doc', 'en-US/10.doc-overview.md', (d) =>
+    d.html.includes('/read/oceanbase-seekdb-doc/') && d.html.includes('<pre') && !/\bimport\s+DocsCard|<TabItem\b/i.test(d.html),
+  );
   return out;
 }
 

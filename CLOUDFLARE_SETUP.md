@@ -3,7 +3,7 @@
 Web app cá nhân đang chạy trực tiếp bằng tên miền riêng trên Cloudflare Always Free (\$0/tháng):
 
 - **URL chính thức:** `https://lib.hieuleminh.com` *(đã gắn Custom Domain + TLS tự động + `robots.txt` chặn crawl)*
-- **Tài nguyên Cloudflare:** Worker `learn-app`, D1 `learn-user` (`ce4fb67e-5487-48d5-af4b-a5b00f09fd4c`, region APAC), R2 `learn-content` (9.405 file, 3,32 GB).
+- **Tài nguyên Cloudflare:** Worker `learn-app`, D1 `learn-user` (`ce4fb67e-5487-48d5-af4b-a5b00f09fd4c`, region APAC), R2 `learn-content` (10.281 file, 3,63 GB).
 
 ---
 
@@ -56,6 +56,6 @@ Hiện tại hệ thống đã khóa bằng Owner passcode + phiên thiết bị
 ## 4. Ghi chú hạn mức Always Free
 
 - **Workers:** 100.000 request/ngày, gói hiện tại ~166 KiB gzip.
-- **R2:** 10 GB lưu trữ miễn phí (đang dùng ~3,32 GB cho 244 nguồn / 17.589 tài liệu & PDF), không tính phí egress. Các file PDF lớn (như sách 144 MB) được stream từng đoạn qua HTTP `Range` (`206 Partial Content`).
+- **R2:** 10 GB lưu trữ miễn phí (đang dùng ~3,63 GB cho 266 nguồn / 28.497 tài liệu & PDF), không tính phí egress. Các file PDF lớn (như sách 144 MB) được stream từng đoạn qua HTTP `Range` (`206 Partial Content`).
 - **D1:** 5 GB lưu trữ, 5 triệu lượt đọc & 100 nghìn lượt ghi/ngày.
 - **Cloudflare Access:** miễn phí tối đa 50 người dùng.

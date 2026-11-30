@@ -73,7 +73,58 @@
     - source: paper-monarch-2020
     - source: paper-foundationdb-2021
     - source: paper-dynamodb-2022
+    - source: paper-oceanbase-2022
     - source: paper-container-loading-2023
+    - source: paper-oceanbase-paetica-2023
+    - source: paper-oceanbase-lcl-2023
+    - source: paper-oceanbase-hetnet-txn-2023
+    - source: paper-oceanbase-palf-2024
+    - source: paper-native-distributed-db-2024
+    - source: paper-oceanbase-dbpecker-2025
+    - source: paper-vodka-htap-2025
+    - source: paper-lsm-survey-2025
+    - source: paper-oceanbase-bacchus-2026
+    - source: paper-oceanbase-tree-2pc-2026
+    - source: paper-oceanbase-mercury-2026
+    - source: paper-oceanbase-pqo-2026
+    - source: paper-oceanbase-imlane-2026
+    - source: paper-oceanbase-metis-2026
+
+- id: oceanbase
+  title: OceanBase & distributed SQL
+  steps:
+    - { source: oceanbase-doc, prefix: en-US/100.learn-more-about-oceanbase, title: "OceanBase Overview & System Architecture" }
+    - source: paper-oceanbase-2022
+    - source: oceanbase-kernel-docs
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/1200.observer-node-architecture, title: "OBServer Node, Memory & Thread Architecture" }
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/300.multi-tenant-architecture, title: "Multi-Tenant Architecture & Resource Isolation" }
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/500.distributed-database-objects, title: "Partitions, Tablets & Log Streams" }
+    - source: paper-oceanbase-paetica-2023
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/900.storage-architecture, title: "LSM-Tree Storage Engine, SSTables & Compaction" }
+    - source: paper-lsm-survey-2025
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/1000.high-data-reliability-and-availability, title: "Multi-Paxos, Arbitration, Backup & High Availability" }
+    - source: paper-oceanbase-palf-2024
+    - source: oceanbase-formal-verification
+    - { source: oceanbase-doc, prefix: en-US/700.reference/100.oceanbase-database-concepts/800.transaction-management, title: "MVCC, Concurrency Control & Distributed Transactions" }
+    - source: paper-oceanbase-tree-2pc-2026
+    - source: paper-oceanbase-lcl-2023
+    - source: paper-oceanbase-hetnet-txn-2023
+    - source: oceanbase-proxy-doc
+    - { source: oceanbase-doc, prefix: en-US/700.reference/1000.performance-tuning-guide, title: "SQL Optimizer, Execution Plans & Performance Tuning" }
+    - source: paper-oceanbase-pqo-2026
+    - source: paper-oceanbase-metis-2026
+    - { source: oceanbase-doc, prefix: en-US/620.obap, title: "OceanBase AP: Columnar Storage & HTAP" }
+    - source: paper-oceanbase-mercury-2026
+    - source: paper-vodka-htap-2025
+    - { source: oceanbase-doc, prefix: en-US/660.ob-shared-storage, title: "Cloud-Native Shared Storage Mode" }
+    - source: paper-oceanbase-bacchus-2026
+    - source: oceanbase-tutorials
+    - source: oceanbase-obdiag-doc
+    - source: paper-oceanbase-dbpecker-2025
+    - { source: oceanbase-doc, prefix: en-US/640.ob-vector-search, title: "OceanBase Vector Search & AI Workloads" }
+    - source: oceanbase-seekdb-doc
+    - source: paper-oceanbase-imlane-2026
+    - source: paper-native-distributed-db-2024
 
 - id: performance-and-concurrency
   title: Performance, concurrency & internals

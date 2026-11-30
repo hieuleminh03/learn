@@ -3,7 +3,7 @@ import type { CatalogData, CatalogSource, DocPackData, Env, SourceTocData } from
 
 export const TOC_FULL_LIMIT = 400;
 
-const CACHE_ORIGIN = 'https://r2-cache.learn.internal/r24/';
+const CACHE_ORIGIN = 'https://r2-cache.learn.internal/r25/';
 const MEM_TTL_MS = 60_000;
 
 interface MemEntry<T> {

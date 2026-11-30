@@ -1,0 +1,23 @@
+{
+  "id": "paper-oceanbase-lcl-2023",
+  "kind": "file",
+  "title": "LCL: Lock Chain Length-Based Distributed Deadlock Detection (OceanBase)",
+  "domain": "papers/systems",
+  "license": "free-online",
+  "status": "ok",
+  "retrieved_at": "2026-11-30T05:40:31.504Z",
+  "urls": [
+    "https://raw.githubusercontent.com/oceanbase/LCL/master/LCL_full.pdf"
+  ],
+  "items": [
+    {
+      "url": "https://raw.githubusercontent.com/oceanbase/LCL/master/LCL_full.pdf",
+      "final_url": "https://raw.githubusercontent.com/oceanbase/LCL/master/LCL_full.pdf",
+      "path": "files/paper-oceanbase-lcl-2023/oceanbase-lcl-2023.pdf",
+      "bytes": 1193011,
+      "sha256": "c90fccbdab58086c813c7e943c29e02621ba39d44a6a3eba1ca35ccb3735f9d9",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "error": null
+}
