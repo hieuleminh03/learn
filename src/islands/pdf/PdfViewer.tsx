@@ -1,6 +1,6 @@
-import * as pdfjs from 'pdfjs-dist';
-import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { L, useLang } from '../client/i18n';
 import { overlayOpen } from '../client/keys';
@@ -361,14 +361,22 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
   useEffect(() => {
     if (!doc || !base) return;
     if (!restored.current) anchor.current = Math.min(Math.max(1, initialPage), doc.numPages);
-    const raf = requestAnimationFrame(() => {
+    let ran = false;
+    const run = () => {
+      if (ran) return;
+      ran = true;
       const keepMoved = userMoved.current;
       scrollToPage(anchor.current);
       userMoved.current = keepMoved;
       restored.current = true;
       update();
-    });
-    return () => cancelAnimationFrame(raf);
+    };
+    const raf = requestAnimationFrame(run);
+    const timer = window.setTimeout(run, 50);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc, base, scale]);
 

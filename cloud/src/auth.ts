@@ -141,7 +141,7 @@ export function buildCspHeader(): string {
     "base-uri 'none'",
     "form-action 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
   ].join('; ');
 }
 

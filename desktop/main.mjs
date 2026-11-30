@@ -470,6 +470,7 @@ function createWindow() {
     minWidth: 520,
     minHeight: 420,
     show: false,
+    paintWhenInitiallyHidden: IS_SMOKE_TEST,
     backgroundColor: spec.color,
     icon: path.join(ASSETS_DIR, 'learn.ico'),
     autoHideMenuBar: true,
@@ -487,6 +488,7 @@ function createWindow() {
       webSecurity: true,
       allowRunningInsecureContent: false,
       spellcheck: false,
+      backgroundThrottling: !IS_SMOKE_TEST,
       devTools: IS_DEV,
     },
   };
@@ -764,9 +766,10 @@ async function runSmokeTest() {
 
   try {
     const wc = mainWindow.webContents;
-    wc.on('console-message', (_e, level, message) => {
-      // level 3 = error
-      if (level >= 3) errors.push(`console-error: ${message}`);
+    wc.on('console-message', (ev, level, message) => {
+      const msg = typeof ev?.message === 'string' ? ev.message : message;
+      const isErr = ev?.level === 'error' || ev?.level === 3 || level >= 3;
+      if (isErr && msg) errors.push(`console-error: ${msg}`);
     });
     wc.on('preload-error', (_e, preloadPath, err) => {
       errors.push(`preload-error (${preloadPath}): ${err?.message || String(err)}`);
@@ -824,6 +827,43 @@ async function runSmokeTest() {
     if (checks.desktopAppAttr !== '1') errors.push('html[data-desktop-app="1"] not set');
     if (checks.docSpellcheck !== false || checks.sessionSpellcheckEnabled !== false) {
       errors.push('Spellcheck was not disabled');
+    }
+
+    // Verify PDF rendering in Chromium 134 (catches pdfjs-dist ES2026 built-in regressions like Uint8Array.prototype.toHex)
+    await wc.loadURL(`${LOCAL_URL_ORIGIN}/read/ostep/preface.pdf`);
+    const pdfCheck = await wc.executeJavaScript(`
+      (async () => {
+        const deadline = Date.now() + 8000;
+        while (Date.now() < deadline) {
+          const errEl = document.querySelector('.pdfv-error');
+          if (errEl) {
+            return { ok: false, errorText: errEl.textContent?.trim() || 'pdfv-error' };
+          }
+          const canvas = document.querySelector('.pdfv canvas');
+          const st = window.__learnPdfState;
+          if (canvas && canvas.width > 0 && st && st.total > 0) {
+            return { ok: true, pages: st.total, canvasWidth: canvas.width, canvasHeight: canvas.height };
+          }
+          await new Promise((r) => setTimeout(r, 150));
+        }
+        const errEl = document.querySelector('.pdfv-error');
+        const pdfEl = document.querySelector('.pdfv');
+        const canvas = document.querySelector('.pdfv canvas');
+        return {
+          ok: false,
+          url: location.href,
+          title: document.title,
+          hasPdfEl: Boolean(pdfEl),
+          dataTotal: pdfEl?.getAttribute('data-total') ?? null,
+          canvasWidth: canvas ? canvas.width : null,
+          hasLearnPdfState: Boolean(window.__learnPdfState),
+          errorText: errEl ? errEl.textContent?.trim() : 'Timed out waiting for PDF canvas render',
+        };
+      })()
+    `);
+    report.pdfCheck = pdfCheck;
+    if (!pdfCheck?.ok) {
+      errors.push(`PDF viewer failed on /read/ostep/preface.pdf: ${pdfCheck?.errorText || 'unknown'}`);
     }
 
     report.ok = errors.length === 0;

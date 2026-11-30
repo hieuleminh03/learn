@@ -28,8 +28,8 @@ export default defineConfig({
       ],
       // Shiki colours and component styles are inline style attributes, which hashes cannot cover.
       styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
-      // No inline event handlers anywhere: listeners live in bundled scripts.
-      scriptDirective: { resources: ["'self'"] },
+      // No inline event handlers anywhere: listeners live in bundled scripts; wasm-unsafe-eval allows pdf.js WASM decoders.
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
     },
   },
   vite: {
