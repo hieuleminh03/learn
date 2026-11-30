@@ -92,6 +92,8 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
   const [scanning, setScanning] = useState(false);
   const [selDraft, setSelDraft] = useState<PdfSelectionDraft | null>(null);
 
+  const pdfRootRef = useRef<HTMLDivElement>(null);
+  const sideRef = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const pageEls = useRef<HTMLDivElement[]>([]);
   const findInput = useRef<HTMLInputElement>(null);
@@ -693,11 +695,79 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
 
   const pages = useMemo(() => Array.from({ length: total }, (_, i) => i + 1), [total]);
 
+  const onSideResizeStart = useCallback((ev: PointerEvent) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    const root = document.documentElement;
+    const isSolo = Boolean(document.getElementById('appReader')?.classList.contains('reader-solo'));
+    const startLeft = sideRef.current?.getBoundingClientRect().left ?? 0;
+    let lastPx = Math.round(sideRef.current?.getBoundingClientRect().width || (isSolo ? 268 : 208));
+    let snappedMin = false;
+    root.dataset.navResizing = '1';
+
+    const onMove = (e: PointerEvent) => {
+      const w = e.clientX - startLeft;
+      if (isSolo && w < 120) {
+        if (!snappedMin) {
+          snappedMin = true;
+          root.classList.add('nav-collapsed');
+          root.dataset.navMode = 'min';
+        }
+        return;
+      }
+      if (snappedMin) {
+        snappedMin = false;
+        root.classList.remove('nav-collapsed');
+      }
+      if (isSolo) {
+        const maxW = Math.min(560, Math.floor(window.innerWidth * 0.44));
+        const clamped = Math.max(180, Math.min(maxW, Math.round(w)));
+        lastPx = clamped;
+        root.dataset.navMode = 'custom';
+        root.style.setProperty('--nav-w', `${clamped}px`);
+        if (clamped >= 360) root.dataset.navWrap = '1';
+        else delete root.dataset.navWrap;
+      } else {
+        const maxW = Math.min(520, Math.floor(window.innerWidth * 0.42));
+        const clamped = Math.max(160, Math.min(maxW, Math.round(w)));
+        lastPx = clamped;
+        pdfRootRef.current?.style.setProperty('--pdf-side-w', `${clamped}px`);
+      }
+    };
+
+    const onUp = () => {
+      delete root.dataset.navResizing;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      if (isSolo) {
+        if (snappedMin) window.__setNavSidebar?.('min');
+        else window.__setNavSidebar?.('custom', lastPx);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }, []);
+
+  const onSideResizeDblClick = useCallback((ev: MouseEvent) => {
+    ev.preventDefault();
+    const isSolo = Boolean(document.getElementById('appReader')?.classList.contains('reader-solo'));
+    if (isSolo) {
+      const cur = document.documentElement.dataset.navMode || 'normal';
+      window.__setNavSidebar?.(cur === 'normal' ? 'max' : 'normal');
+    } else {
+      const curW = sideRef.current?.getBoundingClientRect().width || 208;
+      pdfRootRef.current?.style.setProperty('--pdf-side-w', curW < 300 ? '360px' : '208px');
+    }
+  }, []);
+
   const renderOutline = (nodes: OutlineNode[]) => (
     <ul class="pdfv-outline-list">
       {nodes.map((o) => (
         <li class="pdfv-outline-item">
-          <button type="button" class="pdfv-outline-link" onClick={() => void openDest(o.dest)}>
+          <button type="button" class="pdfv-outline-link" title={o.title} onClick={() => void openDest(o.dest)}>
             {o.title}
           </button>
           {o.items?.length > 0 && renderOutline(o.items)}
@@ -709,7 +779,7 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
   if (error) return <p class="pdfv-error">{L(lang, `Could not open this PDF: ${error}`, `Không mở được tệp PDF này: ${error}`)}</p>;
 
   return (
-    <div class={`pdfv${dark ? ' pdfv-dark' : ''}`} data-page={page} data-total={total}>
+    <div ref={pdfRootRef} class={`pdfv${dark ? ' pdfv-dark' : ''}`} data-page={page} data-total={total}>
       <div class="pdfv-toolbar" role="toolbar" aria-label={L(lang, `${title}: PDF controls`, `${title}: Thanh công cụ PDF`)}>
         <form
           class="pdfv-pagenav"
@@ -796,7 +866,21 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
         </button>
       </div>
       <div class="pdfv-body">
-        <nav class="pdfv-side" aria-label={outline ? L(lang, 'Outline', 'Mục lục') : L(lang, 'Pages', 'Danh sách trang')}>
+        <nav ref={sideRef} class="pdfv-side" aria-label={outline ? L(lang, 'Outline', 'Mục lục') : L(lang, 'Pages', 'Danh sách trang')}>
+          <div class="pdfv-side-head">
+            <span class="label">{outline ? L(lang, 'Outline', 'Mục lục') : L(lang, 'Pages', 'Danh sách trang')}</span>
+            <div class="nav-mode-seg mono" role="group" aria-label={L(lang, 'Sidebar width', 'Độ rộng mục lục')}>
+              <button type="button" class="nav-mode-btn" data-nav-mode-btn="min" title={L(lang, 'Minimize sidebar (t)', 'Thu gọn mục lục (t)')}>
+                {L(lang, 'Min', 'Thu')}
+              </button>
+              <button type="button" class="nav-mode-btn" data-nav-mode-btn="normal" title={L(lang, 'Normal sidebar width', 'Độ rộng mặc định')}>
+                {L(lang, 'Norm', 'Vừa')}
+              </button>
+              <button type="button" class="nav-mode-btn" data-nav-mode-btn="max" title={L(lang, 'Maximize sidebar & show full titles', 'Mở rộng & hiện trọn tiêu đề')}>
+                {L(lang, 'Max', 'Rộng')}
+              </button>
+            </div>
+          </div>
           {outline ? (
             renderOutline(outline)
           ) : (
@@ -811,6 +895,14 @@ export default function PdfViewer({ src, docKey, title, initialPage = 1 }: PdfVi
             </ol>
           )}
         </nav>
+        <div
+          class="pdfv-side-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          title={L(lang, 'Drag to resize outline · Double-click to toggle wide', 'Kéo để chỉnh độ rộng · Nhấp đúp để mở rộng')}
+          onPointerDown={onSideResizeStart}
+          onDblClick={onSideResizeDblClick}
+        />
         <div class="pdfv-scroller" ref={scroller} tabIndex={0}>
           {pages.map((n) => {
             const s = sizeOf(n);

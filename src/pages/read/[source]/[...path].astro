@@ -259,16 +259,24 @@ const FORMAT_NAME: Record<string, string> = { html: 'saved web page', asciidoc: 
       {
         docs.length > 10 && (
           <div class="nav-filter-wrap">
-            <input class="field nav-filter" type="search" placeholder="Filter contents…" aria-label="Filter contents" data-toc-filter autocomplete="off" />
+            <input class="field nav-filter" type="search" placeholder="Filter contents…" aria-label="Filter contents" data-toc-filter autocomplete="off" spellcheck={false} />
           </div>
         )
       }
-      <p class="label">Contents</p>
+      <div class="reader-toc-bar">
+        <p class="label" data-en="Contents" data-vi="Mục lục">Contents</p>
+        <div class="nav-mode-seg mono" role="group" aria-label="Sidebar width">
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="min" data-en="Min" data-vi="Thu" title="Minimize sidebar (t)" aria-label="Minimize sidebar (t)">Min</button>
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="normal" data-en="Norm" data-vi="Vừa" title="Normal sidebar width" aria-label="Normal sidebar width">Norm</button>
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="max" data-en="Max" data-vi="Rộng" title="Maximize sidebar & show full titles" aria-label="Maximize sidebar & show full titles">Max</button>
+        </div>
+      </div>
       <div id="appNavTree">
         {toc.length > 0 && <TocTree nodes={toc} sourceId={src.id} current={docPath} progress={progress} counts={counts} openAll={docs.length <= 24} />}
       </div>
       <ul class="tree" id="appNavSearch" role="list" hidden />
     </nav>
+    <div class="reader-nav-resizer" data-nav-resizer role="separator" aria-orientation="vertical" title="Drag to resize sidebar · Double-click to toggle wide" aria-label="Drag to resize sidebar · Double-click to toggle wide" />
 
     {
       isPdf ? (

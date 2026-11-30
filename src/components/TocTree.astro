@@ -35,15 +35,15 @@ const statusOf = (p: string) => progress?.get(p)?.status ?? 'none';
         <li>
           {group ? (
             <details open={open} data-lazy={n.collapsed ? n.key : undefined}>
-              <summary class="tree-item">
+              <summary class="tree-item" title={n.title}>
                 <span class="chev" aria-hidden="true"></span>
                 {n.number && <span class="num">{n.number}</span>}
                 {n.path ? (
-                  <a class="tree-title" href={docHref(sourceId, n.path)} data-path={n.path} aria-current={isCur ? 'page' : undefined}>
+                  <a class="tree-title" href={docHref(sourceId, n.path)} data-path={n.path} title={n.title} aria-current={isCur ? 'page' : undefined}>
                     {n.title}
                   </a>
                 ) : (
-                  <span class="tree-title">{n.title}</span>
+                  <span class="tree-title" title={n.title}>{n.title}</span>
                 )}
                 {t ? <Count done={t.done} total={t.total} /> : n.count ? <span class="count">{n.count}</span> : null}
               </summary>
@@ -64,14 +64,14 @@ const statusOf = (p: string) => progress?.get(p)?.status ?? 'none';
               )}
             </details>
           ) : n.path ? (
-            <a class="tree-item" href={docHref(sourceId, n.path)} data-path={n.path} aria-current={isCur ? 'page' : undefined}>
+            <a class="tree-item" href={docHref(sourceId, n.path)} data-path={n.path} title={n.title} aria-current={isCur ? 'page' : undefined}>
               {!nested && <span class="chev-space" />}
               {n.number && <span class="num">{n.number}</span>}
               <span class="tree-title">{n.title}</span>
               <StatusTick status={statusOf(n.path)} />
             </a>
           ) : (
-            <span class="tree-item">
+            <span class="tree-item" title={n.title}>
               <span class="tree-title">{n.title}</span>
             </span>
           )}

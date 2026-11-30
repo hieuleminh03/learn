@@ -30,18 +30,18 @@ function item(source: string, n: Node, status: Map<string, string>, withBatchTr 
   const current = n.path && location.pathname === href(source, n.path) ? ' aria-current="page"' : '';
   if (n.children.length || n.collapsed) {
     const title = n.path
-      ? `<a class="tree-title" href="${href(source, n.path)}" data-path="${esc(n.path)}"${current}>${esc(n.title)}</a>`
-      : `<span class="tree-title">${esc(n.title)}</span>`;
+      ? `<a class="tree-title" href="${href(source, n.path)}" data-path="${esc(n.path)}" title="${esc(n.title)}"${current}>${esc(n.title)}</a>`
+      : `<span class="tree-title" title="${esc(n.title)}">${esc(n.title)}</span>`;
     const lazy = n.collapsed && n.key ? ` data-lazy="${esc(n.key)}"` : '';
     const trBtn = withBatchTr
       ? `<button type="button" class="tree-tr-btn mono" data-batch-translate${n.key ? ` data-node-key="${esc(n.key)}"` : ''} title="Dịch toàn bộ chương này sang tiếng Việt">VI</button>`
       : '';
     const kids = n.collapsed ? '' : n.children.map((c) => item(source, c, status, withBatchTr)).join('');
-    return `<li><details${lazy}><summary class="tree-item"><span class="chev" aria-hidden="true"></span>${title}${trBtn}${n.count ? `<span class="count">${n.count}</span>` : ''}</summary><ul role="list">${kids}</ul></details></li>`;
+    return `<li><details${lazy}><summary class="tree-item" title="${esc(n.title)}"><span class="chev" aria-hidden="true"></span>${title}${trBtn}${n.count ? `<span class="count">${n.count}</span>` : ''}</summary><ul role="list">${kids}</ul></details></li>`;
   }
-  if (!n.path) return `<li><span class="tree-item"><span class="tree-title">${esc(n.title)}</span></span></li>`;
+  if (!n.path) return `<li><span class="tree-item" title="${esc(n.title)}"><span class="tree-title">${esc(n.title)}</span></span></li>`;
   const s = status.get(n.path) ?? 'none';
-  return `<li><a class="tree-item" href="${href(source, n.path)}" data-path="${esc(n.path)}"${current}><span class="tree-title">${esc(n.title)}</span><span class="tick tick-${s}" role="img" aria-label="${TICK[s]}" title="${TICK[s]}"></span></a></li>`;
+  return `<li><a class="tree-item" href="${href(source, n.path)}" data-path="${esc(n.path)}" title="${esc(n.title)}"${current}><span class="tree-title">${esc(n.title)}</span><span class="tick tick-${s}" role="img" aria-label="${TICK[s]}" title="${TICK[s]}"></span></a></li>`;
 }
 
 document.addEventListener(

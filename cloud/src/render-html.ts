@@ -182,21 +182,21 @@ export function tocTree(o: TocTreeOpts): string {
         const lazyAttr = n.collapsed && n.key ? ` data-lazy="${esc(n.key)}"` : '';
         const num = n.number ? `<span class="num">${esc(n.number)}</span>` : '';
         const title = n.path
-          ? `<a class="tree-title" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}"${curAttr}>${esc(n.title)}</a>`
-          : `<span class="tree-title">${esc(n.title)}</span>`;
+          ? `<a class="tree-title" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}" title="${esc(n.title)}"${curAttr}>${esc(n.title)}</a>`
+          : `<span class="tree-title" title="${esc(n.title)}">${esc(n.title)}</span>`;
         const trBtn = batchTranslate
           ? `<button type="button" class="tree-tr-btn mono" data-batch-translate${n.key ? ` data-node-key="${esc(n.key)}"` : ''} ${i18nAria(lang, 'Translate this chapter to Vietnamese', 'Dịch toàn bộ chương này sang tiếng Việt')}>VI</button>`
           : '';
         const cnt = t ? countHtml(t.done, t.total) : n.count ? `<span class="count">${n.count}</span>` : '';
         const kids = n.collapsed ? '<ul role="list"></ul>' : tocTree({ ...o, nodes: n.children, nested: true });
-        return `<li><details${open ? ' open' : ''}${lazyAttr}><summary class="tree-item"><span class="chev" aria-hidden="true"></span>${num}${title}${trBtn}${cnt}</summary>${kids}</details></li>`;
+        return `<li><details${open ? ' open' : ''}${lazyAttr}><summary class="tree-item" title="${esc(n.title)}"><span class="chev" aria-hidden="true"></span>${num}${title}${trBtn}${cnt}</summary>${kids}</details></li>`;
       }
       if (n.path) {
         const chevSpace = !nested ? '<span class="chev-space"></span>' : '';
         const num = n.number ? `<span class="num">${esc(n.number)}</span>` : '';
-        return `<li><a class="tree-item" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}"${curAttr}>${chevSpace}${num}<span class="tree-title">${esc(n.title)}</span>${statusTick(statusOf(n.path), undefined, lang)}</a></li>`;
+        return `<li><a class="tree-item" href="${esc(docHref(sourceId, n.path))}" data-path="${esc(n.path)}" title="${esc(n.title)}"${curAttr}>${chevSpace}${num}<span class="tree-title">${esc(n.title)}</span>${statusTick(statusOf(n.path), undefined, lang)}</a></li>`;
       }
-      return `<li><span class="tree-item"><span class="tree-title">${esc(n.title)}</span></span></li>`;
+      return `<li><span class="tree-item" title="${esc(n.title)}"><span class="tree-title">${esc(n.title)}</span></span></li>`;
     })
     .join('');
 

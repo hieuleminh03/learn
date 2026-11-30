@@ -499,16 +499,115 @@ function init(el: HTMLElement) {
 
   const wide = () => matchMedia('(min-width: 960px)').matches;
   const scrim = document.getElementById('appReaderScrim');
+  const navToggleBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]')];
+  const navModeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-nav-mode-btn]')];
+  const navResizer = document.querySelector<HTMLElement>('[data-nav-resizer]');
+
+  function setNavSidebar(mode: 'min' | 'normal' | 'max' | 'custom' | 'toggle', customPx?: number) {
+    if (window.__setNavSidebar) {
+      return window.__setNavSidebar(mode, customPx);
+    }
+    const isMin = mode === 'min' || (mode === 'toggle' && !root.classList.contains('nav-collapsed'));
+    root.classList.toggle('nav-collapsed', isMin);
+    root.dataset.navMode = isMin ? 'min' : mode === 'toggle' ? 'normal' : mode;
+    return { mode: (isMin ? 'min' : 'normal') as 'min' | 'normal' | 'max' | 'custom', width: customPx ?? 268 };
+  }
+
+  function paintNavSidebarChrome() {
+    const curMode = root.dataset.navMode || (root.classList.contains('nav-collapsed') ? 'min' : 'normal');
+    const isCollapsed = curMode === 'min' || root.classList.contains('nav-collapsed');
+    for (const b of navToggleBtns) {
+      b.setAttribute('aria-pressed', String(!isCollapsed));
+      if (isCollapsed) {
+        setDynamicAria(b, 'Show contents sidebar (t)', 'Hiện thanh mục lục (t)');
+      } else {
+        setDynamicAria(b, 'Contents (t)', 'Mục lục (t)');
+      }
+    }
+    for (const b of navModeBtns) {
+      const m = b.dataset.navModeBtn;
+      const active = m === curMode;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    }
+  }
+  paintNavSidebarChrome();
+  window.addEventListener('learn:nav-sidebar', paintNavSidebarChrome);
+
   function toggleNav() {
     if (wide()) {
-      const c = root.classList.toggle('nav-collapsed');
-      try {
-        localStorage.setItem('navCollapsed', c ? '1' : '0');
-      } catch {}
+      setNavSidebar('toggle');
+      paintNavSidebarChrome();
     } else {
       const open = root.classList.toggle('nav-open');
       scrim?.classList.toggle('is-open', open);
     }
+  }
+
+  if (navResizer) {
+    let dragging = false;
+    let lastPx = 268;
+    let snappedMin = false;
+
+    const onMove = (ev: PointerEvent) => {
+      if (!dragging) return;
+      const x = ev.clientX;
+      if (x < 120) {
+        if (!snappedMin) {
+          snappedMin = true;
+          root.classList.add('nav-collapsed');
+          root.dataset.navMode = 'min';
+        }
+        return;
+      }
+      if (snappedMin) {
+        snappedMin = false;
+        root.classList.remove('nav-collapsed');
+      }
+      const maxW = Math.min(600, Math.floor(window.innerWidth * 0.46));
+      const clamped = Math.max(180, Math.min(maxW, Math.round(x)));
+      lastPx = clamped;
+      root.dataset.navMode = 'custom';
+      root.style.setProperty('--nav-w', `${clamped}px`);
+      if (clamped >= 360) root.dataset.navWrap = '1';
+      else delete root.dataset.navWrap;
+    };
+
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      delete root.dataset.navResizing;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      if (snappedMin) {
+        setNavSidebar('min');
+      } else {
+        setNavSidebar('custom', lastPx);
+      }
+      paintNavSidebarChrome();
+    };
+
+    navResizer.addEventListener('pointerdown', (ev: PointerEvent) => {
+      if (ev.button !== 0 || !wide()) return;
+      ev.preventDefault();
+      dragging = true;
+      snappedMin = false;
+      const navEl = document.querySelector<HTMLElement>('.reader-nav');
+      lastPx = Math.round(navEl?.getBoundingClientRect().width || 268);
+      root.dataset.navResizing = '1';
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+
+    navResizer.addEventListener('dblclick', (ev) => {
+      ev.preventDefault();
+      const cur = root.dataset.navMode || 'normal';
+      const next = cur === 'normal' ? 'max' : 'normal';
+      setNavSidebar(next);
+      haptic('tick');
+    });
   }
   function closeNavDrawer() {
     root.classList.remove('nav-open');
@@ -582,7 +681,7 @@ function init(el: HTMLElement) {
           : shown
               .map(
                 (e) =>
-                  `<li><a class="tree-item" href="${esc(e.href)}"${e.current ? ' aria-current="page"' : ''}><span class="tree-title">${esc(e.title)}</span></a></li>`,
+                  `<li><a class="tree-item" href="${esc(e.href)}" title="${esc(e.title)}"${e.current ? ' aria-current="page"' : ''}><span class="tree-title">${esc(e.title)}</span></a></li>`,
               )
               .join('') +
             (hits.length > shown.length
@@ -609,6 +708,7 @@ function init(el: HTMLElement) {
     paintOffline();
     paintFocus();
     paintTranslateDocBtn();
+    paintNavSidebarChrome();
     paintStaticReaderBtns();
     rerenderTocFilter?.();
   }
@@ -630,6 +730,16 @@ function init(el: HTMLElement) {
       return;
     }
     if (prefsPop && !prefsPop.hidden && !t.closest('.prefs-wrap, #appReaderPrefs')) togglePrefs(false);
+
+    const navModeBtn = t.closest<HTMLButtonElement>('[data-nav-mode-btn]');
+    if (navModeBtn) {
+      const m = navModeBtn.dataset.navModeBtn;
+      if (m === 'min' || m === 'normal' || m === 'max') {
+        setNavSidebar(m);
+        haptic('tick');
+      }
+      return;
+    }
 
     if (act === 'done') void setDone(status !== 'done');
     else if (act === 'done-only') void setDone(true);

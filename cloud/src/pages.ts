@@ -2126,10 +2126,18 @@ async function renderReaderPage(url: URL, env: Env, sourceId: string, rawSourceS
           ? `<div class="nav-filter-wrap"><input class="field nav-filter" type="search" ${i18nPlaceholder(lang, 'Filter contents…', 'Lọc mục lục…')} ${i18nAria(lang, 'Filter contents', 'Lọc mục lục', false)} data-toc-filter autocomplete="off" spellcheck="false" /></div>`
           : ''
       }
-      ${tx(lang, 'Contents', 'Mục lục', 'p', 'label')}
+      <div class="reader-toc-bar">
+        ${tx(lang, 'Contents', 'Mục lục', 'p', 'label')}
+        <div class="nav-mode-seg mono" role="group" ${i18nAria(lang, 'Sidebar width', 'Độ rộng mục lục', false)}>
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="min" ${i18nAttrs('Min', 'Thu')} ${i18nAria(lang, 'Minimize sidebar (t)', 'Thu gọn mục lục (t)')}>${esc(L(lang, 'Min', 'Thu'))}</button>
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="normal" ${i18nAttrs('Norm', 'Vừa')} ${i18nAria(lang, 'Normal sidebar width', 'Độ rộng mặc định')}>${esc(L(lang, 'Norm', 'Vừa'))}</button>
+          <button type="button" class="nav-mode-btn" data-nav-mode-btn="max" ${i18nAttrs('Max', 'Rộng')} ${i18nAria(lang, 'Maximize sidebar & show full titles', 'Mở rộng & hiện trọn tiêu đề')}>${esc(L(lang, 'Max', 'Rộng'))}</button>
+        </div>
+      </div>
       <div id="appNavTree">${toc.length > 0 ? tocTree({ nodes: toc, sourceId: src.id, current: docPath, progress, counts, openAll: docs.length <= 24, lang }) : ''}</div>
       <ul class="tree" id="appNavSearch" role="list" hidden></ul>
     </nav>
+    <div class="reader-nav-resizer" data-nav-resizer role="separator" aria-orientation="vertical" ${i18nAria(lang, 'Drag to resize sidebar · Double-click to toggle wide', 'Kéo để chỉnh độ rộng · Nhấp đúp để mở rộng')}></div>
     ${mainStageHtml}
     ${asideHtml}
   </div>

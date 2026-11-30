@@ -413,9 +413,104 @@
 /* ---------- Reader frame ---------- */
 
 .reader {
+  --nav-col-w: clamp(180px, var(--nav-w, 268px), min(580px, 46vw));
   display: grid;
-  grid-template-columns: 268px minmax(0, 1fr) 216px;
+  grid-template-columns: var(--nav-col-w) minmax(0, 1fr) 216px;
   min-height: calc(100dvh - var(--topbar-h) - var(--safe-top));
+}
+
+.reader-toc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.reader-toc-bar .label {
+  margin: 0;
+}
+.nav-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 1px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  flex: none;
+}
+.nav-mode-btn {
+  height: 16px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: calc(var(--r-xs) - 1px);
+  background: transparent;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.nav-mode-btn:hover {
+  color: var(--fg);
+}
+:root:not([data-nav-mode]) .nav-mode-btn[data-nav-mode-btn='normal'],
+:root[data-nav-mode='normal'] .nav-mode-btn[data-nav-mode-btn='normal'],
+:root[data-nav-mode='max'] .nav-mode-btn[data-nav-mode-btn='max'],
+:root[data-nav-mode='min'] .nav-mode-btn[data-nav-mode-btn='min'],
+.nav-mode-btn.is-active {
+  background: var(--surface-2);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.reader-nav-resizer {
+  display: none;
+}
+@media (min-width: 960px) {
+  .reader-nav-resizer {
+    display: block;
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--safe-top));
+    bottom: 0;
+    left: calc(var(--nav-col-w) - 3px);
+    width: 7px;
+    z-index: 30;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .reader-nav-resizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 1.5px;
+    background: transparent;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .reader-nav-resizer:hover::after,
+  :root[data-nav-resizing='1'] .reader-nav-resizer::after {
+    background: var(--accent);
+  }
+  .nav-collapsed .reader-nav-resizer,
+  :root.focus-mode .reader-nav-resizer,
+  .reader-solo .reader-nav-resizer {
+    display: none !important;
+  }
+}
+:root[data-nav-resizing='1'] {
+  user-select: none;
+  cursor: col-resize;
+}
+:root[data-nav-resizing='1'] iframe {
+  pointer-events: none;
 }
 
 .reader-nav {
@@ -692,7 +787,9 @@
   overflow: auto;
 }
 
-.nav-toggle,
+.nav-toggle {
+  display: inline-grid;
+}
 .aside-toggle {
   display: none;
 }
@@ -700,7 +797,8 @@
 /* 960–1199: right TOC behind a button. */
 @media (max-width: 1199px) {
   .reader {
-    grid-template-columns: 268px minmax(0, 1fr);
+    --nav-col-w: clamp(180px, var(--nav-w, 268px), 44vw);
+    grid-template-columns: var(--nav-col-w) minmax(0, 1fr);
   }
   .reader-aside {
     position: fixed;
@@ -757,6 +855,9 @@
 @media (max-width: 959px) {
   .reader {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .reader-toc-bar .nav-mode-seg {
+    display: none;
   }
   .reader-nav {
     position: fixed;
@@ -929,6 +1030,26 @@ summary.tree-item:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (min-width: 960px) {
+  :root[data-nav-wrap='1'] .reader-nav .tree-item {
+    align-items: flex-start;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .tree-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .chev,
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .chev-space,
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .num,
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .tick,
+  :root[data-nav-wrap='1'] .reader-nav .tree-item .count {
+    margin-top: 2px;
+  }
 }
 .tree-item .num {
   width: 18px;
@@ -1222,7 +1343,8 @@ summary.tree-item:hover {
     box-sizing: border-box;
   }
   :root[data-ai-dock='open'] .reader {
-    grid-template-columns: 240px minmax(0, 1fr);
+    --nav-col-w: clamp(180px, var(--nav-w, 240px), 34vw);
+    grid-template-columns: var(--nav-col-w) minmax(0, 1fr);
   }
   :root[data-ai-dock='open'] .reader.reader-solo {
     grid-template-columns: minmax(0, 1fr);

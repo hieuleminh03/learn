@@ -46,6 +46,10 @@ declare global {
   interface Window {
     __setTheme?: (p: Pref) => void;
     __setReader?: (k: string, v: string) => void;
+    __setNavSidebar?: (
+      mode: 'min' | 'normal' | 'max' | 'custom' | 'toggle',
+      customPx?: number,
+    ) => { mode: 'min' | 'normal' | 'max' | 'custom'; width: number };
     __setLang?: (l: 'en' | 'vi') => void;
     learnDesktop?: LearnDesktopBridge;
     learnAndroid?: LearnAndroidBridge;

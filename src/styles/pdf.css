@@ -1,13 +1,12 @@
 /* PDF reader: frame around PdfViewer island, styled through pdfv-* classes. */
 
 .reader-pdf {
-  grid-template-columns: 268px minmax(0, 1fr);
+  grid-template-columns: var(--nav-col-w, clamp(180px, var(--nav-w, 268px), min(580px, 46vw))) minmax(0, 1fr);
 }
 .reader-solo {
   grid-template-columns: minmax(0, 1fr);
 }
-.reader-solo .reader-nav,
-.shell-reader:has(~ #appMain .reader-solo) .nav-toggle {
+.reader-solo .reader-nav {
   display: none;
 }
 @media (min-width: 960px) {
@@ -159,23 +158,68 @@
 
 /* Outline / page list */
 .pdf-stage .pdfv-side {
+  width: clamp(160px, var(--pdf-side-w, 208px), min(520px, 42vw));
   padding: 16px 8px 32px 12px;
   border-right: 1px solid var(--border);
   background: var(--bg);
   font-size: 13px;
 }
-:root.focus-mode .pdf-stage .pdfv-side {
+.reader-solo .pdf-stage .pdfv-side {
+  width: clamp(180px, var(--nav-w, 268px), min(560px, 44vw));
+}
+.reader-pdf:not(.reader-solo) .pdf-stage .pdfv-side-head .nav-mode-seg {
   display: none;
 }
-.pdf-stage .pdfv-side::before {
-  content: attr(aria-label);
-  display: block;
-  margin: 0 0 8px 8px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-3);
+:root.focus-mode .pdf-stage .pdfv-side,
+:root.nav-collapsed .reader-solo .pdf-stage .pdfv-side,
+:root.nav-collapsed .reader-solo .pdf-stage .pdfv-side-resizer {
+  display: none;
+}
+.pdf-stage .pdfv-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 4px 8px 8px;
+}
+.pdf-stage .pdfv-side-head .label {
+  margin: 0;
+}
+.pdf-stage .pdfv-side-resizer {
+  width: 6px;
+  margin-left: -3px;
+  margin-right: -3px;
+  flex: none;
+  cursor: col-resize;
+  position: relative;
+  z-index: 5;
+  touch-action: none;
+}
+.pdf-stage .pdfv-side-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1.5px;
+  background: transparent;
+  transition: background-color var(--t-fast) var(--ease);
+}
+.pdf-stage .pdfv-side-resizer:hover::after,
+:root[data-nav-resizing='1'] .pdf-stage .pdfv-side-resizer::after {
+  background: var(--accent);
+}
+@media (max-width: 959px) {
+  .pdf-stage .pdfv-side,
+  .pdf-stage .pdfv-side-resizer {
+    display: none;
+  }
+}
+:root[data-nav-wrap='1'] .pdf-stage .pdfv-outline-link {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .pdf-stage .pdfv-outline-list,
 .pdf-stage .pdfv-pagelist {

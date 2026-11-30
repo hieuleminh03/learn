@@ -83,12 +83,82 @@
     window.dispatchEvent(new CustomEvent('learn:reader-pref', { detail: { key: k, value: v } }));
   };
 
+  const NAV_NORMAL = 268;
+  const NAV_MAX = 440;
+  const NAV_MIN_PX = 180;
+  const NAV_MAX_PX = 600;
+  const NAV_WRAP_PX = 360;
+  const clampNavPx = (n) => Math.max(NAV_MIN_PX, Math.min(NAV_MAX_PX, Math.round(Number(n) || NAV_NORMAL)));
+
+  const applyNavSidebar = (mode, customPx) => {
+    const validMode = mode === 'min' || mode === 'normal' || mode === 'max' || mode === 'custom' ? mode : 'normal';
+    const px = validMode === 'max' ? NAV_MAX : validMode === 'custom' ? clampNavPx(customPx) : NAV_NORMAL;
+    d.dataset.navMode = validMode;
+    d.classList.toggle('nav-collapsed', validMode === 'min');
+    if (validMode !== 'min') {
+      d.style.setProperty('--nav-w', `${px}px`);
+    }
+    if (validMode === 'max' || (validMode === 'custom' && px >= NAV_WRAP_PX)) {
+      d.dataset.navWrap = '1';
+    } else {
+      delete d.dataset.navWrap;
+    }
+    return { mode: validMode, width: px };
+  };
+
   try {
-    if (localStorage.getItem('navCollapsed') === '1') d.classList.add('nav-collapsed');
+    let savedMode = localStorage.getItem('navMode');
+    const savedWidth = clampNavPx(localStorage.getItem('navWidth'));
+    if (!savedMode) {
+      savedMode = localStorage.getItem('navCollapsed') === '1' ? 'min' : 'normal';
+    }
+    if (savedMode === 'min') {
+      const prevOpen = localStorage.getItem('navLastOpenMode') || 'normal';
+      const restorePx = prevOpen === 'max' ? NAV_MAX : prevOpen === 'custom' ? savedWidth : NAV_NORMAL;
+      d.style.setProperty('--nav-w', `${restorePx}px`);
+    }
+    applyNavSidebar(savedMode, savedWidth);
     if (sessionStorage.getItem('focusMode') === '1' && location.pathname.startsWith('/read/')) {
       d.classList.add('focus-mode');
     }
   } catch {}
+
+  window.__setNavSidebar = (mode, customPx) => {
+    let targetMode = mode;
+    let widthPx = customPx;
+    try {
+      if (targetMode === 'toggle') {
+        const cur = d.dataset.navMode || (d.classList.contains('nav-collapsed') ? 'min' : 'normal');
+        if (cur === 'min') {
+          targetMode = localStorage.getItem('navLastOpenMode') || 'normal';
+          widthPx = clampNavPx(localStorage.getItem('navWidth'));
+        } else {
+          targetMode = 'min';
+        }
+      }
+      if (widthPx === undefined) {
+        widthPx = clampNavPx(localStorage.getItem('navWidth'));
+      }
+      const prevCur = d.dataset.navMode;
+      if (targetMode === 'min' && prevCur && prevCur !== 'min') {
+        localStorage.setItem('navLastOpenMode', prevCur);
+      } else if (targetMode && targetMode !== 'min') {
+        localStorage.setItem('navLastOpenMode', targetMode);
+      }
+      const applied = applyNavSidebar(targetMode, widthPx);
+      localStorage.setItem('navMode', applied.mode);
+      localStorage.setItem('navCollapsed', applied.mode === 'min' ? '1' : '0');
+      if (applied.mode === 'custom') {
+        localStorage.setItem('navWidth', String(applied.width));
+      }
+      window.dispatchEvent(new CustomEvent('learn:nav-sidebar', { detail: applied }));
+      return applied;
+    } catch {
+      const applied = applyNavSidebar(targetMode, widthPx);
+      window.dispatchEvent(new CustomEvent('learn:nav-sidebar', { detail: applied }));
+      return applied;
+    }
+  };
 
   // Language preference (en | vi) before first paint — zero-reset lockstep across URL, localStorage, cookie & SSR DOM.
   const normLang = (raw) => {

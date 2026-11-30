@@ -866,6 +866,38 @@ async function runSmokeTest() {
       errors.push(`PDF viewer failed on /read/ostep/preface.pdf: ${pdfCheck?.errorText || 'unknown'}`);
     }
 
+    const sidebarCheck = await wc.executeJavaScript(`
+      (() => {
+        const nav = document.querySelector('.reader-nav');
+        if (!nav || typeof window.__setNavSidebar !== 'function') {
+          return { ok: false, reason: 'missing .reader-nav or __setNavSidebar' };
+        }
+        window.__setNavSidebar('max');
+        const maxW = Math.round(nav.getBoundingClientRect().width);
+        const maxWrap = document.documentElement.dataset.navWrap || null;
+        window.__setNavSidebar('custom', 380);
+        const customW = Math.round(nav.getBoundingClientRect().width);
+        window.__setNavSidebar('min');
+        const minW = Math.round(nav.getBoundingClientRect().width);
+        window.__setNavSidebar('normal');
+        const normW = Math.round(nav.getBoundingClientRect().width);
+        return {
+          ok: maxW >= 420 && maxWrap === '1' && customW === 380 && minW === 0 && normW === 268,
+          maxW,
+          maxWrap,
+          customW,
+          minW,
+          normW,
+          hasResizer: Boolean(document.querySelector('[data-nav-resizer]')),
+          modeButtons: document.querySelectorAll('.reader-nav [data-nav-mode-btn]').length,
+        };
+      })()
+    `);
+    report.sidebarCheck = sidebarCheck;
+    if (!sidebarCheck?.ok) {
+      errors.push(`Sidebar resize check failed: ${JSON.stringify(sidebarCheck)}`);
+    }
+
     report.ok = errors.length === 0;
   } catch (err) {
     errors.push(`smoke-exception: ${err?.stack || err?.message || String(err)}`);
