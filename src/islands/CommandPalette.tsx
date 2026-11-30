@@ -458,6 +458,7 @@ export default function CommandPalette() {
             )}
             aria-label={L(lang, 'Search', 'Tìm kiếm')}
             role="combobox"
+            spellcheck={false}
             aria-expanded={items.length > 0}
             aria-controls="appPaletteList"
             aria-activedescendant={items.length ? `appPal${sel}` : undefined}

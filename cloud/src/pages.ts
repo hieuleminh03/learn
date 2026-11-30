@@ -682,7 +682,7 @@ async function renderLibraryPage(env: Env, lang: Lang, ctx?: ExecutionContext): 
         <label class="lib-q">
           ${icon('search')}
           <span class="sr-only" ${i18nAttrs('Search library', 'Tìm trong thư viện')}>${esc(L(lang, 'Search library', 'Tìm trong thư viện'))}</span>
-          <input class="field" type="search" name="q" data-i18n-placeholder="lib.searchAll" placeholder="${esc(tr(lang, 'lib.searchAll'))}" autocomplete="off" />
+          <input class="field" type="search" name="q" data-i18n-placeholder="lib.searchAll" placeholder="${esc(tr(lang, 'lib.searchAll'))}" autocomplete="off" spellcheck="false" />
         </label>
         <div class="tabs lib-mode-tabs" role="group" ${i18nAria(lang, 'View', 'Chế độ xem', false)}>
           <button type="button" data-lib-mode="hubs" aria-pressed="true" data-i18n="lib.hubsView">${esc(tr(lang, 'lib.hubsView', 'Topic hubs'))}</button>
@@ -918,7 +918,7 @@ async function renderProblemsPage(url: URL, env: Env, lang: Lang, ctx?: Executio
           <label class="prob-q">
             ${icon('search')}
             <span class="sr-only" ${i18nAttrs('Filter DSA problems', 'Lọc bài thuật toán')}>${esc(L(lang, 'Filter DSA problems', 'Lọc bài thuật toán'))}</span>
-            <input class="field" type="search" id="prob-dsa-filter" ${i18nPlaceholder(lang, 'Filter 200 DSA problems…', 'Lọc trong 200 bài thuật toán…')} autocomplete="off" />
+            <input class="field" type="search" id="prob-dsa-filter" ${i18nPlaceholder(lang, 'Filter 200 DSA problems…', 'Lọc trong 200 bài thuật toán…')} autocomplete="off" spellcheck="false" />
           </label>
           <div class="tabs" role="group" ${i18nAria(lang, 'Difficulty', 'Độ khó', false)}>
             <button type="button" data-prob-diff="" aria-pressed="true" ${i18nAttrs('All', 'Tất cả')}>${esc(L(lang, 'All', 'Tất cả'))}</button>
@@ -998,7 +998,7 @@ async function renderProblemsPage(url: URL, env: Env, lang: Lang, ctx?: Executio
           <label class="prob-q">
             ${icon('search')}
             <span class="sr-only" ${i18nAttrs('Filter design problems', 'Lọc bài thiết kế')}>${esc(L(lang, 'Filter design problems', 'Lọc bài thiết kế'))}</span>
-            <input class="field" type="search" id="prob-filter" ${i18nPlaceholder(lang, 'Filter design problems…', 'Lọc bài thiết kế…')} autocomplete="off" />
+            <input class="field" type="search" id="prob-filter" ${i18nPlaceholder(lang, 'Filter design problems…', 'Lọc bài thiết kế…')} autocomplete="off" spellcheck="false" />
           </label>
           <div class="tabs" role="group" ${i18nAria(lang, 'Status', 'Trạng thái', false)}>
             <button type="button" data-prob-status="" aria-pressed="true" ${i18nAttrs('All', 'Tất cả')}>${esc(L(lang, 'All', 'Tất cả'))}</button>
@@ -1293,7 +1293,7 @@ async function renderPapersPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionC
       <label class="papers-q">
         ${icon('search')}
         <span class="sr-only" ${i18nAttrs('Filter papers', 'Lọc bài báo')}>${esc(L(lang, 'Filter papers', 'Lọc bài báo'))}</span>
-        <input class="field" type="search" id="papers-filter" ${i18nPlaceholder(lang, 'Filter by title or year…', 'Lọc theo tên hoặc năm…')} autocomplete="off" />
+        <input class="field" type="search" id="papers-filter" ${i18nPlaceholder(lang, 'Filter by title or year…', 'Lọc theo tên hoặc năm…')} autocomplete="off" spellcheck="false" />
       </label>
       <div class="tabs" role="group" ${i18nAria(lang, 'Domain', 'Chủ đề', false)}>
         <a href="${esc(link({ domain: '' }))}"${domain === '' ? ' aria-current="true"' : ''} ${i18nAttrs('All', 'Tất cả')}>${esc(L(lang, 'All', 'Tất cả'))}</a>
@@ -1351,7 +1351,7 @@ async function renderNotesPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionCo
       <label class="nb-q">
         ${icon('search')}
         <span class="sr-only" ${i18nAttrs('Filter study items', 'Lọc ghi chú và đánh dấu')}>${esc(L(lang, 'Filter study items', 'Lọc ghi chú và đánh dấu'))}</span>
-        <input class="field" type="search" id="nb-filter" ${i18nPlaceholder(lang, 'Filter notes, highlights, bookmarks…', 'Lọc ghi chú, đoạn tô sáng, đánh dấu…')} autocomplete="off" />
+        <input class="field" type="search" id="nb-filter" ${i18nPlaceholder(lang, 'Filter notes, highlights, bookmarks…', 'Lọc ghi chú, đoạn tô sáng, đánh dấu…')} autocomplete="off" spellcheck="false" />
       </label>
     </div>
 
@@ -1625,7 +1625,7 @@ async function renderSearchPage(url: URL, env: Env, lang: Lang, ctx?: ExecutionC
         <label class="search-q">
           ${icon('search', 18)}
           <span class="sr-only" data-i18n="nav.search">${esc(tr(lang, 'nav.search', 'Search'))}</span>
-          <input class="field" type="search" name="q" value="${esc(q)}" ${i18nPlaceholder(lang, 'Search docs, PDFs, papers, problems, notes', 'Tìm trong tài liệu, PDF, bài báo, bài thiết kế, ghi chú…')}${!q ? ' autofocus' : ''} />
+          <input class="field" type="search" name="q" value="${esc(q)}" ${i18nPlaceholder(lang, 'Search docs, PDFs, papers, problems, notes', 'Tìm trong tài liệu, PDF, bài báo, bài thiết kế, ghi chú…')} spellcheck="false"${!q ? ' autofocus' : ''} />
         </label>
         ${kind !== 'all' ? `<input type="hidden" name="kind" value="${esc(kind)}" />` : ''}
         <select class="select" name="source" ${i18nAria(lang, 'Source', 'Nguồn', false)}>
@@ -1797,7 +1797,7 @@ async function renderSourcePage(env: Env, sourceId: string, lang: Lang, ctx?: Ex
                 <label class="src-filter-box">
                   ${icon('search')}
                   <span class="sr-only" ${i18nAttrs('Filter chapters', 'Lọc chương')}>${esc(L(lang, 'Filter chapters', 'Lọc chương'))}</span>
-                  <input class="field" type="search" id="src-filter" ${i18nPlaceholder(lang, 'Filter chapters…', 'Lọc chương…')} autocomplete="off" />
+                  <input class="field" type="search" id="src-filter" ${i18nPlaceholder(lang, 'Filter chapters…', 'Lọc chương…')} autocomplete="off" spellcheck="false" />
                 </label>
                 ${
                   !hasLazy
@@ -2123,7 +2123,7 @@ async function renderReaderPage(url: URL, env: Env, sourceId: string, rawSourceS
       </div>
       ${
         docs.length > 10
-          ? `<div class="nav-filter-wrap"><input class="field nav-filter" type="search" ${i18nPlaceholder(lang, 'Filter contents…', 'Lọc mục lục…')} ${i18nAria(lang, 'Filter contents', 'Lọc mục lục', false)} data-toc-filter autocomplete="off" /></div>`
+          ? `<div class="nav-filter-wrap"><input class="field nav-filter" type="search" ${i18nPlaceholder(lang, 'Filter contents…', 'Lọc mục lục…')} ${i18nAria(lang, 'Filter contents', 'Lọc mục lục', false)} data-toc-filter autocomplete="off" spellcheck="false" /></div>`
           : ''
       }
       ${tx(lang, 'Contents', 'Mục lục', 'p', 'label')}

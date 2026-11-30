@@ -40,7 +40,7 @@ const practiced = [...states.values()].filter((s) => s.status !== 'new').length;
             <label class="prob-q">
               <Icon name="search" />
               <span class="sr-only">Filter problems</span>
-              <input class="field" type="search" id="prob-filter" placeholder="Filter problems…" autocomplete="off" />
+              <input class="field" type="search" id="prob-filter" placeholder="Filter problems…" autocomplete="off" spellcheck="false" />
             </label>
             <div class="tabs" role="group" aria-label="Status">
               <button type="button" data-prob-status="" aria-pressed="true">All</button>

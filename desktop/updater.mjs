@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { promisify } from 'node:util';
@@ -28,25 +27,29 @@ export function compareSemver(a, b) {
   return 0;
 }
 
-function fmtMb(bytes) {
+function fmtSize(bytes) {
   if (!bytes || bytes <= 0) return '';
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export class DesktopUpdater {
-  constructor({ cloudOrigin, getWindow, getDismissedVersion, setDismissedVersion, onStateChange, quitForInstall }) {
+  constructor({ cloudOrigin, stateDir, getWindow, getDismissedVersion, setDismissedVersion, onStateChange, quitForInstall }) {
     this.cloudOrigin = cloudOrigin.replace(/\/+$/, '');
+    this.stageRoot = path.join(stateDir || path.join(app.getPath('appData'), 'learn-desktop'), 'staged-update');
     this.getWindow = getWindow;
     this.getDismissedVersion = getDismissedVersion;
     this.setDismissedVersion = setDismissedVersion;
     this.onStateChange = onStateChange;
     this.quitForInstall = quitForInstall;
+    this.spawnedApply = false;
 
+    const staged = this._readValidStaged();
     this.state = {
-      status: 'idle', // idle | checking | available | downloading | applying | up-to-date | error
+      status: staged ? 'ready' : 'idle', // idle | checking | available | downloading | ready | applying | up-to-date | error
       currentVersion: app.getVersion(),
-      latest: null,
-      progress: 0,
+      latest: staged ? staged.info : null,
+      progress: staged ? 1 : 0,
       error: null,
     };
     this.busy = false;
@@ -71,6 +74,61 @@ export class DesktopUpdater {
     return win.webContents.session;
   }
 
+  _stagedMetaPath() {
+    return path.join(this.stageRoot, 'staged.json');
+  }
+
+  _clearStaged() {
+    try {
+      fs.rmSync(this.stageRoot, { recursive: true, force: true });
+    } catch {
+      // ignore cleanup error
+    }
+  }
+
+  _readValidStaged() {
+    try {
+      const metaPath = this._stagedMetaPath();
+      if (!fs.existsSync(metaPath)) return null;
+      const raw = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      if (!raw || typeof raw.version !== 'string' || compareSemver(raw.version, app.getVersion()) <= 0) {
+        this._clearStaged();
+        return null;
+      }
+      if (raw.kind === 'app') {
+        if (!raw.payloadDir || !fs.existsSync(path.join(raw.payloadDir, 'main.mjs'))) {
+          this._clearStaged();
+          return null;
+        }
+      } else if (raw.kind === 'setup') {
+        if (!raw.setupExe || !fs.existsSync(raw.setupExe)) {
+          this._clearStaged();
+          return null;
+        }
+      } else if (raw.kind === 'full') {
+        if (!raw.payloadDir || !fs.existsSync(path.join(raw.payloadDir, 'Lib.exe'))) {
+          this._clearStaged();
+          return null;
+        }
+      } else {
+        this._clearStaged();
+        return null;
+      }
+      return raw;
+    } catch {
+      this._clearStaged();
+      return null;
+    }
+  }
+
+  _canUseAppDelta(info) {
+    if (!info?.appDownloadUrl || !info?.appSha256) return false;
+    if (!info.appDownloadUrl.startsWith('/api/releases/download/')) return false;
+    if (info.electronVersion && info.electronVersion !== process.versions.electron) return false;
+    const appDir = path.join(process.resourcesPath, 'app');
+    return fs.existsSync(path.join(appDir, 'package.json'));
+  }
+
   async check({ silent = false } = {}) {
     if (this.busy) {
       return { ok: false, busy: true, state: this.getState() };
@@ -91,7 +149,8 @@ export class DesktopUpdater {
       });
 
       if (res.status === 401 || res.status === 403) {
-        this._emit({ status: 'idle', error: null });
+        const staged = this._readValidStaged();
+        this._emit({ status: staged ? 'ready' : 'idle', error: null });
         if (!silent) {
           await this._showInfo('Sign in first', 'Sign in to lib.hieuleminh.com before checking for updates.');
         }
@@ -124,30 +183,56 @@ export class DesktopUpdater {
       const isNewer = compareSemver(desktop.version, current) > 0;
       const latestInfo = {
         version: desktop.version,
+        electronVersion: typeof desktop.electronVersion === 'string' ? desktop.electronVersion : null,
         asset: desktop.asset,
         size: Number(desktop.size) || 0,
         sha256: desktop.sha256.toLowerCase(),
         downloadUrl: desktop.downloadUrl,
+        appAsset: typeof desktop.appAsset === 'string' ? desktop.appAsset : null,
+        appSize: Number(desktop.appSize) || 0,
+        appSha256: typeof desktop.appSha256 === 'string' ? desktop.appSha256.toLowerCase() : null,
+        appDownloadUrl: typeof desktop.appDownloadUrl === 'string' ? desktop.appDownloadUrl : null,
         releasedAt: data.releasedAt || null,
         notes: typeof data.notes === 'string' ? data.notes.trim() : '',
       };
 
       if (!isNewer) {
-        this._emit({ status: 'up-to-date', currentVersion: current, latest: latestInfo, error: null });
+        this._clearStaged();
+        this._emit({ status: 'up-to-date', currentVersion: current, latest: latestInfo, progress: 0, error: null });
         if (!silent) {
           await this._showInfo('Up to date', `Lib v${current} is the latest version.`);
         }
         return { ok: true, updateAvailable: false, currentVersion: current, latest: latestInfo };
       }
 
+      // Already downloaded & staged for this exact version?
+      const existingStaged = this._readValidStaged();
+      if (existingStaged && existingStaged.version === latestInfo.version) {
+        this._emit({ status: 'ready', currentVersion: current, latest: latestInfo, progress: 1, error: null });
+        if (!silent) {
+          this.busy = false;
+          const choice = await this._promptUpdate(latestInfo, current, true);
+          if (choice === 'install') {
+            return await this.downloadAndInstall(latestInfo);
+          }
+        }
+        return { ok: true, updateAvailable: true, staged: true, currentVersion: current, latest: latestInfo };
+      }
+
+      // Silent background auto-staging: download & verify without interrupting the user; applies automatically on quit/restart!
+      if (silent && app.isPackaged) {
+        this.busy = false;
+        return await this._stageUpdate(latestInfo, { silent: true });
+      }
+
       this._emit({ status: 'available', currentVersion: current, latest: latestInfo, error: null });
 
-      if (silent && this.getDismissedVersion?.() === latestInfo.version) {
-        return { ok: true, updateAvailable: true, dismissed: true, currentVersion: current, latest: latestInfo };
+      if (silent) {
+        return { ok: true, updateAvailable: true, currentVersion: current, latest: latestInfo };
       }
 
       this.busy = false;
-      const choice = await this._promptUpdate(latestInfo, current);
+      const choice = await this._promptUpdate(latestInfo, current, false);
       if (choice === 'install') {
         return await this.downloadAndInstall(latestInfo);
       }
@@ -167,53 +252,41 @@ export class DesktopUpdater {
     }
   }
 
-  async downloadAndInstall(targetInfo = null) {
-    const info = targetInfo || this.state.latest;
-    if (!info) {
-      return await this.check({ silent: false });
-    }
-    if (this.busy) {
-      return { ok: false, busy: true };
-    }
-    if (!app.isPackaged) {
-      await this._showInfo(
-        'Development build',
-        `Update v${info.version} is available. Run "npm run desktop:build" to rebuild Lib.exe locally.`,
-      );
-      return { ok: false, devMode: true };
-    }
+  async _stageUpdate(info, { silent = true } = {}) {
+    if (this.busy) return { ok: false, busy: true };
+    if (!app.isPackaged) return { ok: false, devMode: true };
 
     const installDir = path.dirname(process.execPath);
     if (!fs.existsSync(path.join(installDir, 'Lib.exe'))) {
-      await this._showError('Update aborted', `Lib.exe was not found in ${installDir}.`);
       return { ok: false, error: 'Install directory check failed' };
     }
 
     const session = this._getSession();
-    if (!session) {
-      return { ok: false, error: 'Window unavailable' };
-    }
+    if (!session) return { ok: false, error: 'Window unavailable' };
 
     this.busy = true;
     const win = this.getWindow();
-    const safeVer = info.version.replace(/[^0-9A-Za-z._-]/g, '');
-    const stageDir = path.join(os.tmpdir(), `lib-update-${safeVer}-${Date.now()}`);
-    const zipPath = path.join(stageDir, 'update.zip');
-    const extractDir = path.join(stageDir, 'extracted');
+    const useDelta = this._canUseAppDelta(info);
+    const dlPath = useDelta ? info.appDownloadUrl : info.downloadUrl;
+    const expectedSha = (useDelta ? info.appSha256 : info.sha256).toLowerCase();
+    const expectedSize = (useDelta ? info.appSize : info.size) || 0;
 
-    this._emit({ status: 'downloading', progress: 0, error: null });
-    if (win && !win.isDestroyed()) win.setProgressBar(0.02);
+    const workDir = `${this.stageRoot}-tmp-${Date.now()}`;
+    const zipPath = path.join(workDir, 'update.zip');
+    const extractDir = path.join(workDir, 'extracted');
+
+    this._emit({ status: 'downloading', latest: info, progress: 0, error: null });
+    if (!silent && win && !win.isDestroyed()) win.setProgressBar(0.02);
 
     try {
       fs.mkdirSync(extractDir, { recursive: true });
 
-      const downloadUrl = `${this.cloudOrigin}${info.downloadUrl}`;
-      const res = await session.fetch(downloadUrl, { method: 'GET', cache: 'no-store' });
+      const res = await session.fetch(`${this.cloudOrigin}${dlPath}`, { method: 'GET', cache: 'no-store' });
       if (!res.ok || !res.body) {
         throw new Error(`Download failed (HTTP ${res.status})`);
       }
 
-      const total = Number(res.headers.get('content-length')) || info.size || 0;
+      const total = Number(res.headers.get('content-length')) || expectedSize;
       const hash = crypto.createHash('sha256');
       const out = fs.createWriteStream(zipPath);
       let received = 0;
@@ -229,7 +302,7 @@ export class DesktopUpdater {
             lastReport = now;
             const pct = Math.min(0.99, received / total);
             this._emit({ status: 'downloading', progress: pct });
-            if (win && !win.isDestroyed()) win.setProgressBar(pct);
+            if (!silent && win && !win.isDestroyed()) win.setProgressBar(pct);
           }
         });
         nodeStream.on('error', reject);
@@ -239,39 +312,142 @@ export class DesktopUpdater {
       });
 
       const actualSha = hash.digest('hex').toLowerCase();
-      if (actualSha !== info.sha256.toLowerCase()) {
-        throw new Error(`Checksum mismatch (expected ${info.sha256.slice(0, 12)}, got ${actualSha.slice(0, 12)})`);
+      if (actualSha !== expectedSha) {
+        throw new Error(`Checksum mismatch (expected ${expectedSha.slice(0, 12)}, got ${actualSha.slice(0, 12)})`);
       }
-
-      this._emit({ status: 'applying', progress: 1 });
-      if (win && !win.isDestroyed()) win.setProgressBar(2); // indeterminate during extract
 
       await this._extractZip(zipPath, extractDir);
+      fs.rmSync(zipPath, { force: true });
 
-      const payloadDir = this._locatePayloadDir(extractDir);
-      if (!payloadDir) {
-        throw new Error('Update archive does not contain Lib.exe');
+      this._clearStaged();
+      fs.mkdirSync(path.dirname(this.stageRoot), { recursive: true });
+      fs.renameSync(workDir, this.stageRoot);
+
+      const finalExtracted = path.join(this.stageRoot, 'extracted');
+      let meta;
+      if (useDelta) {
+        const appPayload = this._locateAppBundleDir(finalExtracted);
+        if (!appPayload) throw new Error('App update bundle missing main.mjs');
+        meta = { version: info.version, kind: 'app', payloadDir: appPayload, info };
+      } else {
+        const setupExe = this._locateSetupExe(finalExtracted);
+        if (setupExe) {
+          meta = { version: info.version, kind: 'setup', setupExe, info };
+        } else {
+          const fullPayload = this._locatePayloadDir(finalExtracted);
+          if (!fullPayload) throw new Error('Update archive does not contain Lib Setup.exe or Lib.exe');
+          meta = { version: info.version, kind: 'full', payloadDir: fullPayload, info };
+        }
       }
 
-      const psScriptPath = path.join(stageDir, 'apply-update.ps1');
+      fs.writeFileSync(this._stagedMetaPath(), JSON.stringify(meta, null, 2), 'utf8');
+      if (!silent && win && !win.isDestroyed()) win.setProgressBar(-1);
+      this._emit({ status: 'ready', latest: info, progress: 1, error: null });
+      return { ok: true, staged: true, version: info.version };
+    } catch (err) {
+      const msg = err?.message || String(err);
+      if (!silent && win && !win.isDestroyed()) win.setProgressBar(-1);
+      try {
+        fs.rmSync(workDir, { recursive: true, force: true });
+      } catch {}
+      this._emit({ status: silent ? 'available' : 'error', progress: 0, error: silent ? null : msg });
+      if (!silent) {
+        await this._showError('Update failed', msg);
+      }
+      return { ok: false, error: msg };
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async downloadAndInstall(targetInfo = null) {
+    const info = targetInfo || this.state.latest;
+    if (!info) {
+      return await this.check({ silent: false });
+    }
+    if (!app.isPackaged) {
+      await this._showInfo(
+        'Development build',
+        `Update v${info.version} is available. Run "npm run desktop:build" to rebuild Lib.exe locally.`,
+      );
+      return { ok: false, devMode: true };
+    }
+
+    let staged = this._readValidStaged();
+    if (!staged || staged.version !== info.version) {
+      const res = await this._stageUpdate(info, { silent: false });
+      if (!res.ok) return res;
+      staged = this._readValidStaged();
+    }
+    if (!staged) {
+      return { ok: false, error: 'Staged update unavailable' };
+    }
+
+    this._emit({ status: 'applying', progress: 1 });
+    const ok = this.applyStagedOnQuit({ relaunch: true });
+    if (!ok) {
+      this._emit({ status: 'error', error: 'Could not launch updater helper' });
+      return { ok: false, error: 'Could not launch updater helper' };
+    }
+
+    this.setDismissedVersion?.(null);
+    this.quitForInstall?.();
+    return { ok: true, installing: true, version: info.version };
+  }
+
+  /**
+   * Spawns a detached helper to apply any verified staged update as soon as this process exits.
+   * Called automatically on normal app quit (`relaunch: false`) or on explicit Update & Restart (`relaunch: true`).
+   */
+  applyStagedOnQuit({ relaunch = false } = {}) {
+    if (this.spawnedApply || !app.isPackaged) return false;
+    const staged = this._readValidStaged();
+    if (!staged) return false;
+
+    const installDir = path.dirname(process.execPath);
+    if (!fs.existsSync(path.join(installDir, 'Lib.exe'))) return false;
+
+    try {
+      if (staged.kind === 'setup' && staged.setupExe && fs.existsSync(staged.setupExe)) {
+        const setupArgs = [
+          '--silent',
+          `--wait-pid=${process.pid}`,
+          `--install-dir=${installDir}`,
+          `--cleanup-dir=${this.stageRoot}`,
+          ...(relaunch ? ['--relaunch'] : []),
+        ];
+        const child = spawn(staged.setupExe, setupArgs, {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        });
+        child.unref();
+        this.spawnedApply = true;
+        return true;
+      }
+
+      const targetCopyDir = staged.kind === 'app' ? path.join(installDir, 'resources', 'app') : installDir;
+      const psScriptPath = path.join(this.stageRoot, 'apply-update.ps1');
       const psScript = [
         'param(',
         '  [int]$ParentPid,',
         '  [string]$SourceDir,',
         '  [string]$TargetDir,',
-        '  [string]$StageDir',
+        '  [string]$InstallDir,',
+        '  [string]$StageDir,',
+        '  [int]$Relaunch',
         ')',
         "$ErrorActionPreference = 'SilentlyContinue'",
         'for ($i = 0; $i -lt 120; $i++) {',
         '  if (-not (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue)) { break }',
-        '  Start-Sleep -Milliseconds 250',
+        '  Start-Sleep -Milliseconds 200',
         '}',
-        'Start-Sleep -Milliseconds 350',
+        'Start-Sleep -Milliseconds 250',
         '$null = & robocopy.exe $SourceDir $TargetDir /MIR /R:10 /W:1 /NFL /NDL /NJH /NJS /NP',
-        'if ($LASTEXITCODE -lt 8) {',
-        "  $exe = Join-Path $TargetDir 'Lib.exe'",
+        'if ($LASTEXITCODE -lt 8 -and $Relaunch -eq 1) {',
+        "  $exe = Join-Path $InstallDir 'Lib.exe'",
         '  if (Test-Path $exe) {',
-        '    Start-Process -FilePath $exe -WorkingDirectory $TargetDir',
+        '    Start-Process -FilePath $exe -WorkingDirectory $InstallDir',
         '  }',
         '}',
         'Start-Sleep -Seconds 2',
@@ -294,11 +470,15 @@ export class DesktopUpdater {
           '-ParentPid',
           String(process.pid),
           '-SourceDir',
-          payloadDir,
+          staged.payloadDir,
           '-TargetDir',
+          targetCopyDir,
+          '-InstallDir',
           installDir,
           '-StageDir',
-          stageDir,
+          this.stageRoot,
+          '-Relaunch',
+          relaunch ? '1' : '0',
         ],
         {
           detached: true,
@@ -307,24 +487,10 @@ export class DesktopUpdater {
         },
       );
       child.unref();
-
-      if (win && !win.isDestroyed()) win.setProgressBar(-1);
-      this.setDismissedVersion?.(null);
-      this.quitForInstall?.();
-      return { ok: true, installing: true, version: info.version };
-    } catch (err) {
-      const msg = err?.message || String(err);
-      if (win && !win.isDestroyed()) win.setProgressBar(-1);
-      try {
-        fs.rmSync(stageDir, { recursive: true, force: true });
-      } catch {
-        // ignore cleanup error
-      }
-      this._emit({ status: 'error', progress: 0, error: msg });
-      await this._showError('Update failed', msg);
-      return { ok: false, error: msg };
-    } finally {
-      this.busy = false;
+      this.spawnedApply = true;
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -348,6 +514,29 @@ export class DesktopUpdater {
     }
   }
 
+  _locateAppBundleDir(extractDir) {
+    if (fs.existsSync(path.join(extractDir, 'main.mjs')) && fs.existsSync(path.join(extractDir, 'package.json'))) {
+      return extractDir;
+    }
+    for (const ent of fs.readdirSync(extractDir, { withFileTypes: true })) {
+      if (ent.isDirectory()) {
+        const sub = path.join(extractDir, ent.name);
+        if (fs.existsSync(path.join(sub, 'main.mjs')) && fs.existsSync(path.join(sub, 'package.json'))) {
+          return sub;
+        }
+      }
+    }
+    return null;
+  }
+
+  _locateSetupExe(extractDir) {
+    for (const name of ['Lib Setup.exe', 'Lib-Setup.exe']) {
+      const p = path.join(extractDir, name);
+      if (fs.existsSync(p)) return p;
+    }
+    return null;
+  }
+
   _locatePayloadDir(extractDir) {
     if (fs.existsSync(path.join(extractDir, 'Lib.exe'))) return extractDir;
     const entries = fs.readdirSync(extractDir, { withFileTypes: true });
@@ -360,18 +549,19 @@ export class DesktopUpdater {
     return null;
   }
 
-  async _promptUpdate(info, currentVersion) {
+  async _promptUpdate(info, currentVersion, alreadyReady = false) {
     const win = this.getWindow();
-    const sizeStr = fmtMb(info.size);
+    const useDelta = this._canUseAppDelta(info);
+    const sizeStr = alreadyReady ? 'downloaded & ready' : fmtSize(useDelta ? info.appSize : info.size);
     const detailLines = [`Installed: v${currentVersion}`, `Available: v${info.version}${sizeStr ? ` (${sizeStr})` : ''}`];
     if (info.notes) detailLines.push('', info.notes);
     const opts = {
       type: 'info',
-      buttons: ['Update & Restart', 'Later'],
+      buttons: [alreadyReady ? 'Restart Now' : 'Update & Restart', alreadyReady ? 'On Next Launch' : 'Later'],
       defaultId: 0,
       cancelId: 1,
       title: 'Lib Update',
-      message: `Lib v${info.version} is available`,
+      message: alreadyReady ? `Lib v${info.version} is ready to apply` : `Lib v${info.version} is available`,
       detail: detailLines.join('\n'),
       noLink: true,
     };

@@ -34,6 +34,22 @@ interface ReleaseArtifactInfo {
   size: number;
   sha256: string;
   downloadUrl: string;
+  appSize?: number;
+  appDownloadUrl?: string;
+}
+
+function compareSemverStr(a?: string | null, b?: string | null): number {
+  const parse = (v?: string | null) => {
+    const m = v?.trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i]! - pb[i]!;
+  }
+  return 0;
 }
 
 interface ReleaseFeed {
@@ -96,6 +112,7 @@ export default function CloudSyncHub({ initialStatus }: Props) {
   const [importing, setImporting] = useState(false);
   const [release, setRelease] = useState<ReleaseFeed | null>(null);
   const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [desktopUpdateStatus, setDesktopUpdateStatus] = useState<string>('idle');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -132,6 +149,7 @@ export default function CloudSyncHub({ initialStatus }: Props) {
         .getVersion()
         .then((v) => {
           if (v?.version) setAppVersion(v.version);
+          if (v?.updateState?.status) setDesktopUpdateStatus(v.updateState.status);
         })
         .catch(() => {});
     } else if (window.learnAndroid?.getAppVersion) {
@@ -140,6 +158,10 @@ export default function CloudSyncHub({ initialStatus }: Props) {
         if (v) setAppVersion(v);
       } catch {}
     }
+    const unsubDesktop = window.learnDesktop?.onUpdateState?.((st) => {
+      if (st?.status) setDesktopUpdateStatus(st.status);
+      if (st?.currentVersion) setAppVersion(st.currentVersion);
+    });
     const st = window.learnSync?.getStatus?.();
     if (st) {
       setSyncState(st.online === false ? 'offline' : st.state);
@@ -155,6 +177,7 @@ export default function CloudSyncHub({ initialStatus }: Props) {
     window.addEventListener('learn:offline-change', onOff);
     return () => {
       unsub?.();
+      unsubDesktop?.();
       window.removeEventListener('learn:offline-change', onOff);
     };
   }, [refreshStatus, refreshOffline]);
@@ -530,23 +553,55 @@ export default function CloudSyncHub({ initialStatus }: Props) {
           </div>
           {release?.available && (release.desktop || release.android) && (
             <ol class="rows" role="list" style="margin-top:14px">
-              {release.desktop && (
-                <li>
-                  <div class="row sync-url-row">
-                    <span style="min-width:0">
-                      <span class="row-title" style="display:block">
-                        Windows · v{release.desktop.version}
+              {release.desktop && (() => {
+                const desk = release.desktop;
+                const deskNewer = isDesktop && appVersion ? compareSemverStr(desk.version, appVersion) > 0 : false;
+                const deltaBytes = desk.appSize && desk.appSize > 0 ? desk.appSize : desk.size;
+                return (
+                  <li>
+                    <div class="row sync-url-row">
+                      <span style="min-width:0">
+                        <span class="row-title" style="display:block">
+                          {isDesktop ? `Windows · v${desk.version}` : `${L(lang, 'Windows Installer', 'Bộ cài Windows')} · v${desk.version}`}
+                        </span>
+                        <span class="count mono">
+                          {isDesktop
+                            ? deskNewer
+                              ? `${L(lang, 'Auto-update', 'Tự cập nhật')} · ${fmtBytes(deltaBytes)}`
+                              : L(lang, 'Installed · Auto-updates enabled', 'Đã cài đặt · Tự động cập nhật')
+                            : `Lib Setup.exe · ${fmtBytes(desk.size)}`}
+                        </span>
                       </span>
-                      <span class="count mono">
-                        {release.desktop.asset} · {fmtBytes(release.desktop.size)}
-                      </span>
-                    </span>
-                    <a class="btn btn-sm" href={release.desktop.downloadUrl} download>
-                      {L(lang, 'Download', 'Tải xuống')}
-                    </a>
-                  </div>
-                </li>
-              )}
+                      {isDesktop ? (
+                        deskNewer ? (
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-sm"
+                            disabled={desktopUpdateStatus === 'downloading' || desktopUpdateStatus === 'applying'}
+                            onClick={() => {
+                              void window.learnDesktop?.installUpdate?.();
+                            }}
+                          >
+                            {desktopUpdateStatus === 'downloading'
+                              ? L(lang, 'Downloading…', 'Đang tải…')
+                              : desktopUpdateStatus === 'applying'
+                                ? L(lang, 'Restarting…', 'Đang khởi động lại…')
+                                : desktopUpdateStatus === 'ready'
+                                  ? L(lang, 'Restart to apply', 'Khởi động lại để áp dụng')
+                                  : L(lang, 'Update & Restart', 'Cập nhật ngay')}
+                          </button>
+                        ) : (
+                          <span class="count">{L(lang, 'Up to date', 'Đã mới nhất')}</span>
+                        )
+                      ) : (
+                        <a class="btn btn-sm" href={desk.downloadUrl} download>
+                          {L(lang, 'Download', 'Tải bộ cài')}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })()}
               {release.android && (
                 <li>
                   <div class="row sync-url-row">

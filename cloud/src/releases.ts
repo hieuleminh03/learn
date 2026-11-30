@@ -3,10 +3,15 @@ import type { Env } from './env';
 export interface ReleaseArtifact {
   version: string;
   versionCode?: number;
+  electronVersion?: string;
   asset: string;
   size: number;
   sha256: string;
   downloadUrl?: string;
+  appAsset?: string;
+  appSize?: number;
+  appSha256?: string;
+  appDownloadUrl?: string;
 }
 
 export interface ReleaseManifest {
@@ -54,9 +59,17 @@ function parseRange(header: string | null, size: number): { start: number; end: 
 
 function enrichArtifact(art?: ReleaseArtifact | null): ReleaseArtifact | null {
   if (!art || typeof art.asset !== 'string' || !isSafeAssetName(art.asset)) return null;
+  const hasAppBundle =
+    typeof art.appAsset === 'string' &&
+    isSafeAssetName(art.appAsset) &&
+    typeof art.appSha256 === 'string' &&
+    art.appSha256.length === 64;
   return {
     ...art,
     downloadUrl: `/api/releases/download/${encodeURIComponent(art.asset)}`,
+    ...(hasAppBundle
+      ? { appDownloadUrl: `/api/releases/download/${encodeURIComponent(art.appAsset!)}` }
+      : {}),
   };
 }
 

@@ -10,6 +10,7 @@ import {
   nativeImage,
   nativeTheme,
   screen,
+  session,
   shell,
   Tray,
 } from 'electron';
@@ -329,6 +330,15 @@ function updateTrayMenu() {
       if (u?.status === 'applying') {
         return { label: 'Installing update…', enabled: false };
       }
+      if (u?.status === 'ready' && u.latest?.version) {
+        return {
+          label: `Restart to Apply Update (v${u.latest.version})`,
+          click: () => {
+            showAndFocusWindow();
+            void updater?.downloadAndInstall(u.latest);
+          },
+        };
+      }
       if (u?.status === 'available' && u.latest?.version) {
         return {
           label: `Update available: v${u.latest.version}`,
@@ -476,7 +486,7 @@ function createWindow() {
       sandbox: true,
       webSecurity: true,
       allowRunningInsecureContent: false,
-      spellcheck: true,
+      spellcheck: false,
       devTools: IS_DEV,
     },
   };
@@ -797,6 +807,7 @@ async function runSmokeTest() {
           platform: api?.platform ?? null,
           methods: hasApi ? Object.keys(api).sort() : [],
           desktopAppAttr: document.documentElement.dataset.desktopApp ?? null,
+          docSpellcheck: document.documentElement.spellcheck,
           nodeIntegrationLeak: typeof window.require !== 'undefined' || typeof window.process !== 'undefined',
           ipcServerHealthy: Boolean(info?.healthy),
           ipcServerMode: info?.mode ?? null,
@@ -804,12 +815,16 @@ async function runSmokeTest() {
       })()
     `);
 
+    checks.sessionSpellcheckEnabled = wc.session.isSpellCheckerEnabled();
     report.checks = checks;
     if (!checks.hasApi) errors.push('window.learnDesktop is missing');
     if (checks.isDesktop !== true) errors.push('window.learnDesktop.isDesktop !== true');
     if (checks.nodeIntegrationLeak) errors.push('Security violation: Node globals leaked into renderer');
     if (!checks.ipcServerHealthy) errors.push('IPC getServerInfo() did not report healthy server');
     if (checks.desktopAppAttr !== '1') errors.push('html[data-desktop-app="1"] not set');
+    if (checks.docSpellcheck !== false || checks.sessionSpellcheckEnabled !== false) {
+      errors.push('Spellcheck was not disabled');
+    }
 
     report.ok = errors.length === 0;
   } catch (err) {
@@ -844,6 +859,12 @@ if (!IS_SMOKE_TEST) {
 app.setAppUserModelId('com.hieule.learn.desktop');
 
 app.whenReady().then(async () => {
+  try {
+    session.defaultSession.setSpellCheckerEnabled(false);
+  } catch {
+    // non-fatal
+  }
+
   if (!IS_SMOKE_TEST && process.platform === 'win32') {
     try {
       app.setAsDefaultProtocolClient('lib');
@@ -860,13 +881,21 @@ app.whenReady().then(async () => {
 
   updater = new DesktopUpdater({
     cloudOrigin: CLOUD_URL_ORIGIN,
+    stateDir: STATE_DIR,
     getWindow: () => mainWindow,
     getDismissedVersion: () => windowState.dismissedUpdateVersion,
     setDismissedVersion: (v) => {
       windowState.dismissedUpdateVersion = v;
       saveWindowStateImmediate();
     },
-    onStateChange: () => updateTrayMenu(),
+    onStateChange: (st) => {
+      updateTrayMenu();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        try {
+          mainWindow.webContents.send('learn:update-state', st);
+        } catch {}
+      }
+    },
     quitForInstall: () => {
       isQuitting = true;
       app.quit();
@@ -897,16 +926,19 @@ app.whenReady().then(async () => {
   pendingDeepLinkPath = null;
   await bootAppContent(initial);
 
-  // Silent background check at startup if already signed in
-  setTimeout(() => {
-    if (!hasAutoCheckedUpdate && isCloudMode() && mainWindow && !mainWindow.isDestroyed()) {
-      const cur = mainWindow.webContents.getURL();
-      if (cur.startsWith(CLOUD_URL_ORIGIN) && !cur.includes('/pair')) {
-        hasAutoCheckedUpdate = true;
-        void updater?.check({ silent: true });
-      }
+  // Silent background check at startup if already signed in, plus every 2 hours while running in tray
+  const runSilentUpdateCheck = () => {
+    if (!isCloudMode() || !mainWindow || mainWindow.isDestroyed()) return;
+    const cur = mainWindow.webContents.getURL();
+    if (cur.startsWith(CLOUD_URL_ORIGIN) && !cur.includes('/pair')) {
+      hasAutoCheckedUpdate = true;
+      void updater?.check({ silent: true });
     }
+  };
+  setTimeout(() => {
+    if (!hasAutoCheckedUpdate) runSilentUpdateCheck();
   }, 6000);
+  setInterval(runSilentUpdateCheck, 2 * 60 * 60 * 1000).unref();
 });
 
 app.on('window-all-closed', () => {
@@ -922,6 +954,9 @@ app.on('before-quit', (event) => {
   if (tray && !tray.isDestroyed()) {
     tray.destroy();
     tray = null;
+  }
+  if (!IS_SMOKE_TEST) {
+    updater?.applyStagedOnQuit({ relaunch: false });
   }
   if (!quitCleanupStarted && serverManager?.getInfo()?.managed) {
     quitCleanupStarted = true;

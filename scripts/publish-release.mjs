@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Build & publish versioned Desktop (Windows zip) and Android (signed APK) releases
- * directly to Cloudflare R2 (`learn-content/releases/*`) for zero-cost private auto-updates.
+ * Build & publish versioned Desktop (clean single-file `Lib Setup.exe` zip + ~35 KB `Lib-app` delta zip)
+ * and Android (signed APK) releases directly to Cloudflare R2 (`learn-content/releases/*`).
  *
  * Usage:
  *   node scripts/publish-release.mjs
- *   node scripts/publish-release.mjs --version 1.0.2 --notes "Bug fixes"
+ *   node scripts/publish-release.mjs --version 1.0.6 --notes "Disable spellcheck & clean single-file auto-updating installer"
+ *   node scripts/publish-release.mjs --skip-android
  *   node scripts/publish-release.mjs --skip-build
  *   node scripts/publish-release.mjs --dry-run
  */
@@ -21,6 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DESKTOP_DIR = path.join(ROOT, 'desktop');
 const DESKTOP_PKG_PATH = path.join(DESKTOP_DIR, 'package.json');
 const DESKTOP_DIST_DIR = path.join(DESKTOP_DIR, 'dist', 'lib-win-x64');
+const DESKTOP_SETUP_EXE = path.join(DESKTOP_DIR, 'dist', 'Lib Setup.exe');
 const ANDROID_DIST_APK = path.join(ROOT, 'android', 'dist', 'Lib-A14.apk');
 const CLOUD_DIR = path.join(ROOT, 'cloud');
 const STAGE_DIR = path.join(CLOUD_DIR, 'out', 'releases');
@@ -70,7 +72,7 @@ function run(cmd, cmdArgs, { cwd = ROOT, shell = false } = {}) {
   }
 }
 
-function packCleanZip(sourceDir, outZipPath) {
+function packCleanZip(sourceDir, outZipPath, level = 'Optimal') {
   if (fs.existsSync(outZipPath)) fs.unlinkSync(outZipPath);
   if (process.platform === 'win32') {
     const psScript = [
@@ -80,11 +82,12 @@ function packCleanZip(sourceDir, outZipPath) {
       '$src = [System.IO.Path]::GetFullPath($env:LIB_ZIP_SRC)',
       'if (-not $src.EndsWith([System.IO.Path]::DirectorySeparatorChar)) { $src += [System.IO.Path]::DirectorySeparatorChar }',
       '$out = [System.IO.Path]::GetFullPath($env:LIB_ZIP_OUT)',
+      `$lvl = [System.IO.Compression.CompressionLevel]::${level}`,
       '$zip = [System.IO.Compression.ZipFile]::Open($out, [System.IO.Compression.ZipArchiveMode]::Create)',
       'try {',
       '  Get-ChildItem -LiteralPath $src -Recurse -File | Sort-Object FullName | ForEach-Object {',
       '    $rel = $_.FullName.Substring($src.Length).Replace("\\", "/")',
-      '    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)',
+      '    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, $lvl)',
       '  }',
       '} finally {',
       '  $zip.Dispose()',
@@ -99,6 +102,17 @@ function packCleanZip(sourceDir, outZipPath) {
     if (res.status !== 0) throw new Error(`Zip packing failed (${res.status})`);
   } else {
     run('zip', ['-r', '-q', outZipPath, '.'], { cwd: sourceDir });
+  }
+}
+
+function packSingleFileZip(singleFilePath, entryName, outZipPath) {
+  const stage = path.join(STAGE_DIR, `.single-zip-${Date.now()}`);
+  fs.mkdirSync(stage, { recursive: true });
+  try {
+    fs.copyFileSync(singleFilePath, path.join(stage, entryName));
+    packCleanZip(stage, outZipPath, 'Fastest');
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
   }
 }
 
@@ -122,9 +136,19 @@ function uploadR2Object(r2Key, localFile, contentType) {
   );
 }
 
+function readPackagedElectronVersion() {
+  try {
+    const verFile = path.join(DESKTOP_DIST_DIR, 'version');
+    if (fs.existsSync(verFile)) {
+      return fs.readFileSync(verFile, 'utf8').trim().replace(/^v/i, '');
+    }
+  } catch {}
+  return null;
+}
+
 function main() {
   const desktopPkg = JSON.parse(fs.readFileSync(DESKTOP_PKG_PATH, 'utf8'));
-  const version = (readArg('--version') || desktopPkg.version || '1.0.1').trim().replace(/^v/i, '');
+  const version = (readArg('--version') || desktopPkg.version || '1.0.6').trim().replace(/^v/i, '');
   const versionCode = semverToVersionCode(version);
 
   if (!SKIP_DESKTOP && desktopPkg.version !== version) {
@@ -137,10 +161,12 @@ function main() {
 
   const desktopZipName = `Lib-win-x64-${version}.zip`;
   const desktopZipPath = path.join(STAGE_DIR, desktopZipName);
+  const desktopAppZipName = `Lib-app-${version}.zip`;
+  const desktopAppZipPath = path.join(STAGE_DIR, desktopAppZipName);
   const androidApkName = `Lib-A14-${version}.apk`;
   const androidApkPath = path.join(STAGE_DIR, androidApkName);
 
-  // 1. Build Desktop & create clean flat zip
+  // 1. Build Desktop: single-file `Lib Setup.exe` inside `Lib-win-x64-<ver>.zip` + ~35 KB `Lib-app-<ver>.zip` delta
   let desktopArtifact = null;
   if (!SKIP_DESKTOP) {
     if (!SKIP_BUILD) {
@@ -150,19 +176,37 @@ function main() {
         shell: process.platform === 'win32',
       });
     }
-    if (!fs.existsSync(path.join(DESKTOP_DIST_DIR, 'Lib.exe'))) {
-      throw new Error(`Lib.exe missing at ${DESKTOP_DIST_DIR}`);
+    if (!fs.existsSync(DESKTOP_SETUP_EXE)) {
+      throw new Error(`Lib Setup.exe missing at ${DESKTOP_SETUP_EXE}`);
     }
-    console.log(`Packing ${desktopZipName}...`);
-    packCleanZip(DESKTOP_DIST_DIR, desktopZipPath);
-    const stat = fs.statSync(desktopZipPath);
+    const appBundleDir = path.join(DESKTOP_DIST_DIR, 'resources', 'app');
+    if (!fs.existsSync(path.join(appBundleDir, 'main.mjs'))) {
+      throw new Error(`resources/app/main.mjs missing at ${appBundleDir}`);
+    }
+
+    console.log(`Packing clean single-file installer zip ${desktopZipName} (contains only Lib Setup.exe)...`);
+    packSingleFileZip(DESKTOP_SETUP_EXE, 'Lib Setup.exe', desktopZipPath);
+
+    console.log(`Packing delta app bundle ${desktopAppZipName}...`);
+    packCleanZip(appBundleDir, desktopAppZipPath, 'Optimal');
+
+    const fullStat = fs.statSync(desktopZipPath);
+    const appStat = fs.statSync(desktopAppZipPath);
+    const electronVersion = readPackagedElectronVersion();
+
     desktopArtifact = {
       version,
+      ...(electronVersion ? { electronVersion } : {}),
       asset: desktopZipName,
-      size: stat.size,
+      size: fullStat.size,
       sha256: sha256File(desktopZipPath),
+      appAsset: desktopAppZipName,
+      appSize: appStat.size,
+      appSha256: sha256File(desktopAppZipPath),
     };
-    console.log(`Desktop zip ready: ${(stat.size / (1024 * 1024)).toFixed(1)} MB · sha256=${desktopArtifact.sha256.slice(0, 12)}…`);
+    console.log(
+      `Desktop installer zip ready: ${(fullStat.size / (1024 * 1024)).toFixed(1)} MB (1 file: Lib Setup.exe) · delta app bundle: ${(appStat.size / 1024).toFixed(1)} KB`,
+    );
   }
 
   // 2. Build Android APK
@@ -205,7 +249,7 @@ function main() {
     version,
     tag: `v${version}`,
     releasedAt: new Date().toISOString(),
-    notes: NOTES,
+    notes: NOTES || prevManifest?.notes || '',
     desktop: desktopArtifact || (SKIP_DESKTOP ? prevManifest?.desktop ?? null : null),
     android: androidArtifact || (SKIP_ANDROID ? prevManifest?.android ?? null : null),
   };
@@ -224,6 +268,7 @@ function main() {
     uploadR2Object(`releases/${androidApkName}`, androidApkPath, 'application/vnd.android.package-archive');
   }
   if (desktopArtifact) {
+    uploadR2Object(`releases/${desktopAppZipName}`, desktopAppZipPath, 'application/zip');
     uploadR2Object(`releases/${desktopZipName}`, desktopZipPath, 'application/zip');
   }
   uploadR2Object('releases/latest.json', manifestPath, 'application/json');

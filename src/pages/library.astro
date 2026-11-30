@@ -50,7 +50,7 @@ const doneDocs = rows.reduce((n, r) => n + r.t.done, 0);
         <label class="lib-q">
           <Icon name="search" />
           <span class="sr-only">Filter by title</span>
-          <input class="field" type="search" name="q" placeholder="Filter by title…" autocomplete="off" />
+          <input class="field" type="search" name="q" placeholder="Filter by title…" autocomplete="off" spellcheck="false" />
         </label>
         <button type="button" class="btn btn-sm lib-filter-toggle" id="lib-filter-toggle" aria-expanded="false" aria-controls="lib-filter-panel">
           <Icon name="sliders" />

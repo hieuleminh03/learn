@@ -7,6 +7,14 @@ import { toast } from './toast';
 
 type Pref = 'system' | 'light' | 'dark';
 
+export interface LearnDesktopUpdateState {
+  status?: string;
+  currentVersion?: string;
+  latest?: { version?: string } | null;
+  progress?: number;
+  error?: string | null;
+}
+
 export interface LearnDesktopBridge {
   isDesktop?: boolean;
   platform?: string;
@@ -14,9 +22,10 @@ export interface LearnDesktopBridge {
   openExternal?: (url: string) => void;
   getServerInfo?: () => Promise<unknown>;
   navigate?: (path: string) => void;
-  getVersion?: () => Promise<{ version?: string; packaged?: boolean } | null>;
+  getVersion?: () => Promise<{ version?: string; packaged?: boolean; updateState?: LearnDesktopUpdateState | null } | null>;
   checkForUpdates?: () => Promise<{ ok?: boolean; updateAvailable?: boolean; currentVersion?: string; error?: string }>;
   installUpdate?: () => Promise<{ ok?: boolean; error?: string }>;
+  onUpdateState?: (cb: (state: LearnDesktopUpdateState) => void) => () => void;
 }
 
 export interface LearnAndroidBridge {

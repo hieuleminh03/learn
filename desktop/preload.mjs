@@ -38,6 +38,12 @@ const learnDesktop = Object.freeze({
   installUpdate() {
     return ipcRenderer.invoke('learn:install-update');
   },
+  onUpdateState(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, state) => callback(state);
+    ipcRenderer.on('learn:update-state', handler);
+    return () => ipcRenderer.removeListener('learn:update-state', handler);
+  },
 });
 
 contextBridge.exposeInMainWorld('learnDesktop', learnDesktop);
@@ -50,6 +56,9 @@ function syncThemeFromDom() {
   if (!root) return;
   if (root.dataset.desktopApp !== '1') {
     root.dataset.desktopApp = '1';
+  }
+  if (root.spellcheck !== false) {
+    root.spellcheck = false;
   }
   const clean = normalizeTheme(root.dataset.theme);
   if (clean && clean !== lastSyncedTheme) {
@@ -67,6 +76,16 @@ if (typeof document !== 'undefined') {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
+    document.addEventListener(
+      'focusin',
+      (e) => {
+        const el = e.target;
+        if (el && typeof el === 'object' && 'spellcheck' in el && el.spellcheck !== false) {
+          el.spellcheck = false;
+        }
+      },
+      true,
+    );
   };
 
   if (document.readyState === 'loading') {

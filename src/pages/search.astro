@@ -46,7 +46,7 @@ const groups = [...grouped.values()];
         <label class="search-q">
           <Icon name="search" size={18} />
           <span class="sr-only">Search</span>
-          <input class="field" type="search" name="q" value={q} placeholder="Search docs, PDFs, papers, problems, notes" autofocus={!q} />
+          <input class="field" type="search" name="q" value={q} placeholder="Search docs, PDFs, papers, problems, notes" spellcheck="false" autofocus={!q} />
         </label>
         {kind !== 'all' && <input type="hidden" name="kind" value={kind} />}
         <select class="select" name="source" aria-label="Source">

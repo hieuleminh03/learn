@@ -13,7 +13,7 @@ Thư viện học kỹ thuật cá nhân (Cloudflare Always Free + local fallbac
 ## Chạy nhanh
 
 ### 1. App Native Windows (Electron — khuyên dùng)
-- Mở trực tiếp shortcut **`Lib`** trên Desktop (hoặc chạy `desktop/dist/lib-win-x64/Lib.exe`).
+- Mở trực tiếp shortcut **`Lib`** trên Desktop / Start Menu (`%LOCALAPPDATA%\Programs\Lib\Lib.exe`, cài một lần bằng `desktop/dist/Lib Setup.exe` và tự động cập nhật ngầm qua gói delta ~29 KB).
 - Mặc định kết nối thẳng **`https://lib.hieuleminh.com`** (đồng bộ 24/7 chung D1 với điện thoại); có thể chuyển sang server local (`127.0.0.1:4321`) bất cứ lúc nào từ menu System Tray.
 - Build lại app Windows khi cần:
 ```bash
