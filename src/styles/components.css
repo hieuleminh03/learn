@@ -1,69 +1,9 @@
 /* Component vocabulary (DESIGN.md §2). Thin, razor-sharp 1px hairlines, zero slop. */
 
-/* ---------- Smooth Cross-Document View Transitions (replaces legacy 2G route bar) ---------- */
+/* ---------- Route bar disabled (instant native navigation, zero blur/transition lag) ---------- */
 
 .route-bar {
   display: none !important;
-}
-
-@view-transition {
-  navigation: auto;
-}
-
-.topbar {
-  view-transition-name: shell-topbar;
-}
-
-.mobile-nav {
-  view-transition-name: shell-mobnav;
-}
-
-#appMain {
-  view-transition-name: shell-main;
-}
-
-@keyframes vt-slur-out {
-  from {
-    opacity: 1;
-    filter: blur(0);
-  }
-  to {
-    opacity: 0;
-    filter: blur(2px);
-  }
-}
-
-@keyframes vt-slur-in {
-  from {
-    opacity: 0;
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-::view-transition-old(shell-main) {
-  animation: 95ms cubic-bezier(0.4, 0, 1, 1) both vt-slur-out;
-}
-
-::view-transition-new(shell-main) {
-  animation: 125ms cubic-bezier(0, 0, 0.2, 1) both vt-slur-in;
-}
-
-::view-transition-old(shell-topbar),
-::view-transition-new(shell-topbar),
-::view-transition-old(shell-mobnav),
-::view-transition-new(shell-mobnav) {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(shell-main),
-  ::view-transition-new(shell-main) {
-    animation: none !important;
-  }
 }
 
 /* ---------- Kicker, meta, counts ---------- */

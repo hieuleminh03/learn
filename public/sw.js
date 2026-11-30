@@ -1,7 +1,7 @@
 // Service Worker for `learn`: offline-first reading, language-aware page cache, PDF Range support, and offline packs.
-const CACHE_STATIC = 'learn-static-v12';
-const CACHE_PAGES = 'learn-pages-v12';
-const CACHE_API = 'learn-api-v12';
+const CACHE_STATIC = 'learn-static-v13';
+const CACHE_PAGES = 'learn-pages-v13';
+const CACHE_API = 'learn-api-v13';
 const CACHE_PACKS = 'learn-packs-v1'; // Keep v1 intact so user-saved offline PDFs/chapters survive upgrades.
 const VALID_CACHES = new Set([CACHE_STATIC, CACHE_PAGES, CACHE_API, CACHE_PACKS]);
 

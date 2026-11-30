@@ -325,7 +325,7 @@ document.addEventListener('click', (e) => {
           );
           return;
         }
-        // Same-origin links use SW warm prefetch + CSS cross-document View Transitions (no legacy route bar).
+        // Same-origin links use SW warm prefetch for instant native navigation (zero blur/transition lag).
       } catch {}
     }
   }
